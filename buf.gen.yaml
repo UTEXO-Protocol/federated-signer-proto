@@ -1,0 +1,18 @@
+version: v2
+plugins:
+  - remote: buf.build/protocolbuffers/go
+    out: go-gen
+    opt:
+      - module=github.com/UTEXO-Protocol/federated-signer-proto/go-gen
+
+  - remote: buf.build/grpc/go
+    out: go-gen
+    opt:
+      - module=github.com/UTEXO-Protocol/federated-signer-proto/go-gen
+      - require_unimplemented_servers=false
+
+  # Rust — uncomment when rust-gen/ is added
+  # - remote: buf.build/community/neoeinstein-prost
+  #   out: rust-gen
+  # - remote: buf.build/community/neoeinstein-tonic
+  #   out: rust-gen

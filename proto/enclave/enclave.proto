@@ -1,0 +1,72 @@
+// Listener → Parent Adapter → Enclave (vsock:5000). Proto: listener-enclave.proto (Go → Rust).
+// Parent Adapter proxies TCP gRPC ↔ vsock gRPC. Enclave is passive (inbound only).
+// Sign/PublicKey reuse signer/signer.proto; Initialize/Clone are enclave lifecycle only.
+syntax = "proto3";
+
+package enclave;
+
+import "signer/signer.proto";
+
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave;enclavepb";
+
+// EnclaveService — runs inside Nitro Enclave on vsock:5000.
+// Parent Adapter proxies these calls transparently (TCP gRPC <-> vsock gRPC).
+// Enclave is PASSIVE: receives all data needed, does not initiate outbound queries.
+service EnclaveService {
+  // Signs data inside TEE after cross-checking amounts.
+  // data field contains enriched payload from Listener (validation results).
+  rpc Sign(signer.SignRequest) returns (signer.Signature);
+
+  // Returns HD-derived public key for specific network.
+  rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
+
+  // Generates new HD seed (BIP-39) and derives all keys. First start only.
+  rpc Initialize(InitializeRequest) returns (InitializeResponse);
+
+  // Requests HD seed from peer enclave (cluster cloning with attestation).
+  rpc Clone(CloneRequest) returns (CloneResponse);
+
+  // Returns the last block header stored in enclave's in-memory cache.
+  rpc GetLastSavedBlock(GetLastSavedBlockRequest) returns (GetLastSavedBlockResponse);
+
+  // Pushes a batch of Bitcoin block headers into the enclave's cache.
+  rpc SubmitHeaders(SubmitHeadersRequest) returns (SubmitHeadersResponse);
+}
+
+message InitializeRequest {
+  string cloning_secret = 1;
+}
+
+message InitializeResponse {
+  bytes attestation = 1;
+  bytes public_key = 2;
+}
+
+message CloneRequest {
+  bytes attestation = 1;
+  bytes encryption_pubkey = 2;
+}
+
+message CloneResponse {
+  bytes encrypted_seed = 1;
+}
+
+// --- SPV: Bitcoin header sync ---
+
+message GetLastSavedBlockRequest {}
+
+message GetLastSavedBlockResponse {
+  uint32 block_height = 1;
+  bytes  block_hash = 2;   // 32 bytes
+}
+
+message SubmitHeadersRequest {
+  repeated bytes headers = 1;   // raw 80-byte Bitcoin headers (batch of up to ~500)
+  uint32 start_height = 2;     // block number of the first header in this batch
+}
+
+message SubmitHeadersResponse {
+  uint32 last_block_height = 1;   // enclave's latest block after processing
+  bytes  last_block_hash = 2;     // 32 bytes
+  uint32 headers_accepted = 3;   // how many from the batch were valid
+}

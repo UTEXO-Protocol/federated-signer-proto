@@ -1,0 +1,26 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "proto/**"
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Bump version and tag
+        uses: mathieudutour/github-tag-action@v6.2
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          default_bump: patch
+          # Bump minor for new RPCs/messages; major bumps are blocked by buf breaking in CI
+          # and must be done manually via commit message: "feat!: ..." or "BREAKING CHANGE"
+          tag_prefix: v

@@ -1,0 +1,21 @@
+// Orchestrator → Listener / Signer Node (Go → Go). Proto: orchestrator-listener.proto.
+// FederatedSignerNode — one connection per federation partner; Orchestrator fans out to N.
+// Reuses signer/signer.proto messages only.
+syntax = "proto3";
+
+package listener;
+
+import "signer/signer.proto";
+
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener;listenerpb";
+
+// FederatedSignerNode — per-federation-partner Listener service.
+// Orchestrator connects to N of these in parallel.
+// Listener validates request, enriches with validation data,
+// forwards to Enclave via Parent Adapter.
+service FederatedSignerNode {
+  // Validates data, forwards enriched request to Enclave, returns signature.
+  rpc Sign(signer.SignRequest) returns (signer.Signature);
+  // Returns Enclave's public key (proxied).
+  rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
+}

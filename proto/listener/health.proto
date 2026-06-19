@@ -1,0 +1,20 @@
+// Operational health (separate gRPC service on the same port as FederatedSignerNode).
+syntax = "proto3";
+
+package listener;
+
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener/health;healthpb";
+
+service ListenerHealth {
+  rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool geth_syncing = 1;
+  uint64 geth_current_block = 2;
+  uint64 geth_highest_block = 3;
+  bool enclave_reachable = 4;
+  uint64 last_finalized_block = 5;
+}

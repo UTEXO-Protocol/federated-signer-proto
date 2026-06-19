@@ -1,0 +1,18 @@
+// Bridge → Orchestrator (Go → Go). Proto: bridge-orchestrator.proto.
+// FederatedSigner is a separate gRPC server from BridgeSigner;
+syntax = "proto3";
+
+package orchestrator;
+
+import "signer/signer.proto";
+
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator;orchestratorpb";
+
+// FederatedSigner — federated M-of-N signing service.
+// Separate server from existing BridgeSigner.
+service FederatedSigner {
+  // Dispatches sign request to N Listeners, collects M-of-N, aggregates.
+  rpc Sign(signer.SignRequest) returns (signer.Signature);
+  // Returns public key for specific network from federation registry.
+  rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
+}
