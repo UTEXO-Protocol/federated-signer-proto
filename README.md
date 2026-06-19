@@ -1,7 +1,7 @@
 # federated-signer-proto
 
 Source-of-truth repository for all Protobuf contracts in the **UTEXO Federated Signer** system.
-Contains `.proto` source files and checked-in generated code for Go, Rust.
+Contains `.proto` source files and checked-in generated code for Go (Rust planned).
 
 ## Architecture
 
@@ -9,30 +9,53 @@ The system is a federated M-of-N signing service. Requests flow through a chain 
 
 ```
 Bridge
-  │  bridge-orchestrator.proto  (Go → Go)
+  │  orchestrator/orchestrator.proto  (Go → Go)
   ▼
 Orchestrator
-  │  orchestrator-listener.proto         (Go → Go, fan-out to N Listeners)
-  │  orchestrator-listener-health.proto  (health check, same port)
+  │  listener/listener.proto  (Go → Go, fan-out to N Listeners)
+  │  listener/health.proto    (health check, same port)
   ▼
 Listener / Signer Node
-  │  listener-enclave.proto  (Go → Rust, proxied via Parent Adapter + vsock)
+  │  enclave/enclave.proto  (Go → Rust, proxied via Parent Adapter + vsock)
   ▼
-Enclave
+Enclave (AWS Nitro TEE, vsock:5000)
 ```
 
-`enriched/enriched-payload.proto` is message-only (no gRPC). The Listener serializes enriched validation data into `SignRequest.data`; the Enclave dispatches on `network_id` + `data_type` to determine which payload type to deserialize.
+`enriched/payload.proto` is message-only (no gRPC). The Listener serializes enriched validation data into `SignRequest.data`; the Enclave dispatches on `network_id` + `data_type` to determine which payload type to deserialize.
 
 ## Proto files
 
-| File | Service | Caller → Callee |
+| File | Package | Service | Caller → Callee |
+|---|---|---|---|
+| `signer/signer.proto` | `signer` | — (shared types) | imported by all service protos |
+| `orchestrator/orchestrator.proto` | `orchestrator` | `FederatedSigner` | Bridge → Orchestrator |
+| `listener/listener.proto` | `listener` | `FederatedSignerNode` | Orchestrator → Listener |
+| `listener/health.proto` | `listener` | `ListenerHealth` | Orchestrator → Listener (health) |
+| `enclave/enclave.proto` | `enclave` | `EnclaveService` | Listener → Enclave (via Parent Adapter) |
+| `enriched/payload.proto` | `enriched` | — (messages only) | packed into `SignRequest.data` |
+
+### Shared types (`signer/signer.proto`)
+
+All three service protos (`orchestrator`, `listener`, `enclave`) reuse these types:
+
+| Type | Description |
+|---|---|
+| `SignRequest` | `network_id`, `data_type`, `data` bytes, optional `inputs` + `algorithm` |
+| `Signature` | `network_id` + raw `signature` bytes |
+| `PublicKeyRequest` / `PublicKeyResponse` | HD-derived public key lookup by network + data type |
+| `DataType` enum | `TRANSACTION`, `SWAP`, `COMMISSION`, `SIGNATURE`, `UNSPENDABLE`, `OWNER_MULTIPLE_SIGNATURE`, `EVM_GAS_TX` |
+
+### Enriched payloads (`enriched/payload.proto`)
+
+Serialized into `SignRequest.data` by the Listener and deserialized by the Enclave:
+
+| Message | Direction | Description |
 |---|---|---|
-| `signer/signer.proto` | shared messages — `SignRequest`, `Signature`, `PublicKeyRequest/Response` | imported by all other protos |
-| `bridge-orchestrator.proto` | `FederatedSigner` | Bridge → Orchestrator |
-| `orchestrator-listener.proto` | `FederatedSignerNode` | Orchestrator → Listener |
-| `orchestrator-listener-health.proto` | `ListenerHealth` | Orchestrator → Listener (health) |
-| `listener-enclave.proto` | `EnclaveService` | Listener → Enclave (via Parent Adapter) |
-| `enriched/enriched-payload.proto` | messages only (`EnrichedPsbtPayload`, `EnrichedEvmPayload`) | packed into `SignRequest.data` |
+| `SignPsbtBootstrap` | Orchestrator → Listener | Minimal routing data before enrichment |
+| `SignEvmBootstrap` | Orchestrator → Listener | EVM routing data before enrichment |
+| `EnrichedPsbtPayload` | Listener → Enclave | Full PSBT signing context (EVM event + PSBT + RGB consignment) |
+| `EnrichedEvmPayload` | Listener → Enclave | Full EVM signing context (call data + RGB proof + Merkle proofs) |
+| `MerkleProofEntry` | inside `EnrichedEvmPayload` | SPV proof for a Bitcoin tx (txid + block height + Merkle path) |
 
 ## Versioning
 
@@ -44,7 +67,7 @@ A new Git tag is created automatically on every merge to `main` that touches `pr
 | New RPC or new message | **minor** | backward-compatible; old consumers don't call it |
 | Rename, remove, or change field type/number | **major** | `buf breaking` **blocks** this on every PR |
 
-A major bump requires a manual process: coordinate the breaking change with all consumers, land the consumer updates, then merge the proto change. `buf breaking` in CI prevents accidental breakage on any PR.
+A major bump requires a manual process: coordinate the breaking change with all consumers, land the consumer updates, then merge. `buf breaking` in CI prevents accidental breakage.
 
 ## Usage
 
@@ -60,12 +83,12 @@ Import paths:
 
 ```go
 import (
-    signerpb     "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer"
-    orchestpb    "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/bridge-orchestrator"
-    listenerpb   "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator-listener"
-    healthpb     "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator-listener-health"
-    enclavepb    "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listenerenclave"
-    enrichedpb   "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enriched"
+    signerpb      "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer"
+    orchestpb     "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator"
+    listenerpb    "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener"
+    healthpb      "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener/health"
+    enclavepb     "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave"
+    enrichedpb    "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enriched"
 )
 ```
 
@@ -104,7 +127,7 @@ CI will reject PRs where `go-gen/` is out of sync with `proto/`.
 After cloning or after adding new proto dependencies:
 
 ```sh
-make tidy   # runs go mod tidy inside go-gen/
+cd go-gen && go mod tidy
 git add go-gen/go.mod go-gen/go.sum
 git commit -m "chore: update go-gen dependencies"
 ```
@@ -116,7 +139,7 @@ git commit -m "chore: update go-gen dependencies"
 | `make gen` | Regenerate all code from protos |
 | `make lint` | Lint proto files with `buf lint` |
 | `make check` | Check for breaking changes against `main` |
-| `make tidy` | Run `go mod tidy` in `go-gen/` |
+| `make tidy` | Run `go mod tidy` |
 | `make install-buf` | Install the `buf` CLI |
 
 ## CI

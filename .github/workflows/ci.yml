@@ -24,6 +24,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go-gen/go.mod
+
       - uses: bufbuild/buf-action@v1
         with:
           lint: false
@@ -35,3 +39,10 @@ jobs:
 
       - name: Fail if generated code is out of sync with protos
         run: git diff --exit-code go-gen/
+
+      - name: Tidy go-gen module
+        working-directory: go-gen
+        run: go mod tidy
+
+      - name: Fail if go.mod or go.sum are out of sync
+        run: git diff --exit-code go-gen/go.mod go-gen/go.sum

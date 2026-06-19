@@ -11,7 +11,7 @@ check:
 	buf breaking --against "https://github.com/UTEXO-Protocol/federated-signer-proto.git#branch=main"
 
 tidy:
-	go mod tidy
+	cd go-gen && go mod tidy
 
 install-buf:
 	go install github.com/bufbuild/buf/cmd/buf@latest
