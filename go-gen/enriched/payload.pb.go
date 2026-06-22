@@ -169,28 +169,271 @@ func (x *SignEvmBootstrap) GetDeadline() uint64 {
 	return 0
 }
 
+type SourceProof struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	SourceNetworkId uint32                 `protobuf:"varint,1,opt,name=source_network_id,json=sourceNetworkId,proto3" json:"source_network_id,omitempty"`
+	// normalized, chain-agnostic
+	Token      string `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	Amount     uint64 `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
+	Commission uint64 `protobuf:"varint,4,opt,name=commission,proto3" json:"commission,omitempty"`
+	Recipient  string `protobuf:"bytes,5,opt,name=recipient,proto3" json:"recipient,omitempty"`
+	Finalized  bool   `protobuf:"varint,6,opt,name=finalized,proto3" json:"finalized,omitempty"`
+	// Types that are valid to be assigned to Chain:
+	//
+	//	*SourceProof_Evm
+	//	*SourceProof_Rgb
+	Chain         isSourceProof_Chain `protobuf_oneof:"chain"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SourceProof) Reset() {
+	*x = SourceProof{}
+	mi := &file_enriched_payload_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SourceProof) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SourceProof) ProtoMessage() {}
+
+func (x *SourceProof) ProtoReflect() protoreflect.Message {
+	mi := &file_enriched_payload_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SourceProof.ProtoReflect.Descriptor instead.
+func (*SourceProof) Descriptor() ([]byte, []int) {
+	return file_enriched_payload_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SourceProof) GetSourceNetworkId() uint32 {
+	if x != nil {
+		return x.SourceNetworkId
+	}
+	return 0
+}
+
+func (x *SourceProof) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *SourceProof) GetAmount() uint64 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *SourceProof) GetCommission() uint64 {
+	if x != nil {
+		return x.Commission
+	}
+	return 0
+}
+
+func (x *SourceProof) GetRecipient() string {
+	if x != nil {
+		return x.Recipient
+	}
+	return ""
+}
+
+func (x *SourceProof) GetFinalized() bool {
+	if x != nil {
+		return x.Finalized
+	}
+	return false
+}
+
+func (x *SourceProof) GetChain() isSourceProof_Chain {
+	if x != nil {
+		return x.Chain
+	}
+	return nil
+}
+
+func (x *SourceProof) GetEvm() *EvmSource {
+	if x != nil {
+		if x, ok := x.Chain.(*SourceProof_Evm); ok {
+			return x.Evm
+		}
+	}
+	return nil
+}
+
+func (x *SourceProof) GetRgb() *RgbSource {
+	if x != nil {
+		if x, ok := x.Chain.(*SourceProof_Rgb); ok {
+			return x.Rgb
+		}
+	}
+	return nil
+}
+
+type isSourceProof_Chain interface {
+	isSourceProof_Chain()
+}
+
+type SourceProof_Evm struct {
+	Evm *EvmSource `protobuf:"bytes,10,opt,name=evm,proto3,oneof"`
+}
+
+type SourceProof_Rgb struct {
+	Rgb *RgbSource `protobuf:"bytes,11,opt,name=rgb,proto3,oneof"`
+}
+
+func (*SourceProof_Evm) isSourceProof_Chain() {}
+
+func (*SourceProof_Rgb) isSourceProof_Chain() {}
+
+type EvmSource struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TxHash        []byte                 `protobuf:"bytes,1,opt,name=tx_hash,json=txHash,proto3" json:"tx_hash,omitempty"` // 32-byte EVM tx hash of the source FundsIn event
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvmSource) Reset() {
+	*x = EvmSource{}
+	mi := &file_enriched_payload_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvmSource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvmSource) ProtoMessage() {}
+
+func (x *EvmSource) ProtoReflect() protoreflect.Message {
+	mi := &file_enriched_payload_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvmSource.ProtoReflect.Descriptor instead.
+func (*EvmSource) Descriptor() ([]byte, []int) {
+	return file_enriched_payload_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *EvmSource) GetTxHash() []byte {
+	if x != nil {
+		return x.TxHash
+	}
+	return nil
+}
+
+type RgbSource struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Consignment     []byte                 `protobuf:"bytes,1,opt,name=consignment,proto3" json:"consignment,omitempty"`
+	ConsignmentHash []byte                 `protobuf:"bytes,2,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"` // keccak256(consignment)
+	RgbAmount       uint64                 `protobuf:"varint,3,opt,name=rgb_amount,json=rgbAmount,proto3" json:"rgb_amount,omitempty"`
+	RgbAssetId      string                 `protobuf:"bytes,4,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`
+	MerkleProofs    []*MerkleProofEntry    `protobuf:"bytes,5,rep,name=merkle_proofs,json=merkleProofs,proto3" json:"merkle_proofs,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *RgbSource) Reset() {
+	*x = RgbSource{}
+	mi := &file_enriched_payload_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RgbSource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RgbSource) ProtoMessage() {}
+
+func (x *RgbSource) ProtoReflect() protoreflect.Message {
+	mi := &file_enriched_payload_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RgbSource.ProtoReflect.Descriptor instead.
+func (*RgbSource) Descriptor() ([]byte, []int) {
+	return file_enriched_payload_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *RgbSource) GetConsignment() []byte {
+	if x != nil {
+		return x.Consignment
+	}
+	return nil
+}
+
+func (x *RgbSource) GetConsignmentHash() []byte {
+	if x != nil {
+		return x.ConsignmentHash
+	}
+	return nil
+}
+
+func (x *RgbSource) GetRgbAmount() uint64 {
+	if x != nil {
+		return x.RgbAmount
+	}
+	return 0
+}
+
+func (x *RgbSource) GetRgbAssetId() string {
+	if x != nil {
+		return x.RgbAssetId
+	}
+	return ""
+}
+
+func (x *RgbSource) GetMerkleProofs() []*MerkleProofEntry {
+	if x != nil {
+		return x.MerkleProofs
+	}
+	return nil
+}
+
 type EnrichedPsbtPayload struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	EvmTxHash         []byte                 `protobuf:"bytes,1,opt,name=evm_tx_hash,json=evmTxHash,proto3" json:"evm_tx_hash,omitempty"`
-	OperationIdx      uint64                 `protobuf:"varint,2,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
-	EvmEventValid     bool                   `protobuf:"varint,3,opt,name=evm_event_valid,json=evmEventValid,proto3" json:"evm_event_valid,omitempty"`
-	EvmEventFinalized bool                   `protobuf:"varint,4,opt,name=evm_event_finalized,json=evmEventFinalized,proto3" json:"evm_event_finalized,omitempty"`
-	EvmToken          []byte                 `protobuf:"bytes,5,opt,name=evm_token,json=evmToken,proto3" json:"evm_token,omitempty"`
-	EvmAmount         uint64                 `protobuf:"varint,6,opt,name=evm_amount,json=evmAmount,proto3" json:"evm_amount,omitempty"`
-	EvmRecipient      []byte                 `protobuf:"bytes,7,opt,name=evm_recipient,json=evmRecipient,proto3" json:"evm_recipient,omitempty"`
-	EvmCommission     uint64                 `protobuf:"varint,8,opt,name=evm_commission,json=evmCommission,proto3" json:"evm_commission,omitempty"`
-	PsbtBytes         []byte                 `protobuf:"bytes,9,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`
-	PsbtOutputAmount  uint64                 `protobuf:"varint,10,opt,name=psbt_output_amount,json=psbtOutputAmount,proto3" json:"psbt_output_amount,omitempty"`
-	RgbAssetId        string                 `protobuf:"bytes,11,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`
-	Consignment       []byte                 `protobuf:"bytes,12,opt,name=consignment,proto3" json:"consignment,omitempty"`                                // Raw RGB consignment bytes (empty = legacy path)
-	ConsignmentHash   []byte                 `protobuf:"bytes,13,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"` // keccak256(consignment) — integrity check
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// tags 1, 3-8, 11-13 removed (clean cutover — do not reuse)
+	OperationIdx     uint64       `protobuf:"varint,2,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
+	PsbtBytes        []byte       `protobuf:"bytes,9,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`
+	PsbtOutputAmount uint64       `protobuf:"varint,10,opt,name=psbt_output_amount,json=psbtOutputAmount,proto3" json:"psbt_output_amount,omitempty"`
+	Source           *SourceProof `protobuf:"bytes,14,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *EnrichedPsbtPayload) Reset() {
 	*x = EnrichedPsbtPayload{}
-	mi := &file_enriched_payload_proto_msgTypes[2]
+	mi := &file_enriched_payload_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -202,7 +445,7 @@ func (x *EnrichedPsbtPayload) String() string {
 func (*EnrichedPsbtPayload) ProtoMessage() {}
 
 func (x *EnrichedPsbtPayload) ProtoReflect() protoreflect.Message {
-	mi := &file_enriched_payload_proto_msgTypes[2]
+	mi := &file_enriched_payload_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -215,61 +458,12 @@ func (x *EnrichedPsbtPayload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrichedPsbtPayload.ProtoReflect.Descriptor instead.
 func (*EnrichedPsbtPayload) Descriptor() ([]byte, []int) {
-	return file_enriched_payload_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *EnrichedPsbtPayload) GetEvmTxHash() []byte {
-	if x != nil {
-		return x.EvmTxHash
-	}
-	return nil
+	return file_enriched_payload_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *EnrichedPsbtPayload) GetOperationIdx() uint64 {
 	if x != nil {
 		return x.OperationIdx
-	}
-	return 0
-}
-
-func (x *EnrichedPsbtPayload) GetEvmEventValid() bool {
-	if x != nil {
-		return x.EvmEventValid
-	}
-	return false
-}
-
-func (x *EnrichedPsbtPayload) GetEvmEventFinalized() bool {
-	if x != nil {
-		return x.EvmEventFinalized
-	}
-	return false
-}
-
-func (x *EnrichedPsbtPayload) GetEvmToken() []byte {
-	if x != nil {
-		return x.EvmToken
-	}
-	return nil
-}
-
-func (x *EnrichedPsbtPayload) GetEvmAmount() uint64 {
-	if x != nil {
-		return x.EvmAmount
-	}
-	return 0
-}
-
-func (x *EnrichedPsbtPayload) GetEvmRecipient() []byte {
-	if x != nil {
-		return x.EvmRecipient
-	}
-	return nil
-}
-
-func (x *EnrichedPsbtPayload) GetEvmCommission() uint64 {
-	if x != nil {
-		return x.EvmCommission
 	}
 	return 0
 }
@@ -288,51 +482,31 @@ func (x *EnrichedPsbtPayload) GetPsbtOutputAmount() uint64 {
 	return 0
 }
 
-func (x *EnrichedPsbtPayload) GetRgbAssetId() string {
+func (x *EnrichedPsbtPayload) GetSource() *SourceProof {
 	if x != nil {
-		return x.RgbAssetId
-	}
-	return ""
-}
-
-func (x *EnrichedPsbtPayload) GetConsignment() []byte {
-	if x != nil {
-		return x.Consignment
-	}
-	return nil
-}
-
-func (x *EnrichedPsbtPayload) GetConsignmentHash() []byte {
-	if x != nil {
-		return x.ConsignmentHash
+		return x.Source
 	}
 	return nil
 }
 
 type EnrichedEvmPayload struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	CallData           []byte                 `protobuf:"bytes,1,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
-	Nonce              uint64                 `protobuf:"varint,2,opt,name=nonce,proto3" json:"nonce,omitempty"`
-	Deadline           uint64                 `protobuf:"varint,3,opt,name=deadline,proto3" json:"deadline,omitempty"`
-	ConsignmentValid   bool                   `protobuf:"varint,4,opt,name=consignment_valid,json=consignmentValid,proto3" json:"consignment_valid,omitempty"`
-	RgbAmount          uint64                 `protobuf:"varint,5,opt,name=rgb_amount,json=rgbAmount,proto3" json:"rgb_amount,omitempty"`
-	RgbAssetId         string                 `protobuf:"bytes,6,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`
-	ChainId            uint64                 `protobuf:"varint,7,opt,name=chain_id,json=chainId,proto3" json:"chain_id,omitempty"`
-	ProxyContract      []byte                 `protobuf:"bytes,8,opt,name=proxy_contract,json=proxyContract,proto3" json:"proxy_contract,omitempty"`
-	CalldataAmount     uint64                 `protobuf:"varint,9,opt,name=calldata_amount,json=calldataAmount,proto3" json:"calldata_amount,omitempty"`
-	CalldataCommission uint64                 `protobuf:"varint,10,opt,name=calldata_commission,json=calldataCommission,proto3" json:"calldata_commission,omitempty"`
-	Consignment        []byte                 `protobuf:"bytes,11,opt,name=consignment,proto3" json:"consignment,omitempty"`
-	// keccak256(consignment) — 32 bytes; Enclave integrity check (see SignEvmRequest).
-	ConsignmentHash []byte `protobuf:"bytes,12,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`
-	// SPV proofs for consignment anchor txids.
-	MerkleProofs  []*MerkleProofEntry `protobuf:"bytes,13,rep,name=merkle_proofs,json=merkleProofs,proto3" json:"merkle_proofs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// tags 4-6, 11-13 removed (clean cutover — do not reuse)
+	CallData           []byte       `protobuf:"bytes,1,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
+	Nonce              uint64       `protobuf:"varint,2,opt,name=nonce,proto3" json:"nonce,omitempty"`
+	Deadline           uint64       `protobuf:"varint,3,opt,name=deadline,proto3" json:"deadline,omitempty"`
+	ChainId            uint64       `protobuf:"varint,7,opt,name=chain_id,json=chainId,proto3" json:"chain_id,omitempty"`
+	ProxyContract      []byte       `protobuf:"bytes,8,opt,name=proxy_contract,json=proxyContract,proto3" json:"proxy_contract,omitempty"`
+	CalldataAmount     uint64       `protobuf:"varint,9,opt,name=calldata_amount,json=calldataAmount,proto3" json:"calldata_amount,omitempty"`
+	CalldataCommission uint64       `protobuf:"varint,10,opt,name=calldata_commission,json=calldataCommission,proto3" json:"calldata_commission,omitempty"`
+	Source             *SourceProof `protobuf:"bytes,14,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *EnrichedEvmPayload) Reset() {
 	*x = EnrichedEvmPayload{}
-	mi := &file_enriched_payload_proto_msgTypes[3]
+	mi := &file_enriched_payload_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -344,7 +518,7 @@ func (x *EnrichedEvmPayload) String() string {
 func (*EnrichedEvmPayload) ProtoMessage() {}
 
 func (x *EnrichedEvmPayload) ProtoReflect() protoreflect.Message {
-	mi := &file_enriched_payload_proto_msgTypes[3]
+	mi := &file_enriched_payload_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -357,7 +531,7 @@ func (x *EnrichedEvmPayload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrichedEvmPayload.ProtoReflect.Descriptor instead.
 func (*EnrichedEvmPayload) Descriptor() ([]byte, []int) {
-	return file_enriched_payload_proto_rawDescGZIP(), []int{3}
+	return file_enriched_payload_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *EnrichedEvmPayload) GetCallData() []byte {
@@ -379,27 +553,6 @@ func (x *EnrichedEvmPayload) GetDeadline() uint64 {
 		return x.Deadline
 	}
 	return 0
-}
-
-func (x *EnrichedEvmPayload) GetConsignmentValid() bool {
-	if x != nil {
-		return x.ConsignmentValid
-	}
-	return false
-}
-
-func (x *EnrichedEvmPayload) GetRgbAmount() uint64 {
-	if x != nil {
-		return x.RgbAmount
-	}
-	return 0
-}
-
-func (x *EnrichedEvmPayload) GetRgbAssetId() string {
-	if x != nil {
-		return x.RgbAssetId
-	}
-	return ""
 }
 
 func (x *EnrichedEvmPayload) GetChainId() uint64 {
@@ -430,23 +583,9 @@ func (x *EnrichedEvmPayload) GetCalldataCommission() uint64 {
 	return 0
 }
 
-func (x *EnrichedEvmPayload) GetConsignment() []byte {
+func (x *EnrichedEvmPayload) GetSource() *SourceProof {
 	if x != nil {
-		return x.Consignment
-	}
-	return nil
-}
-
-func (x *EnrichedEvmPayload) GetConsignmentHash() []byte {
-	if x != nil {
-		return x.ConsignmentHash
-	}
-	return nil
-}
-
-func (x *EnrichedEvmPayload) GetMerkleProofs() []*MerkleProofEntry {
-	if x != nil {
-		return x.MerkleProofs
+		return x.Source
 	}
 	return nil
 }
@@ -465,7 +604,7 @@ type MerkleProofEntry struct {
 
 func (x *MerkleProofEntry) Reset() {
 	*x = MerkleProofEntry{}
-	mi := &file_enriched_payload_proto_msgTypes[4]
+	mi := &file_enriched_payload_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -477,7 +616,7 @@ func (x *MerkleProofEntry) String() string {
 func (*MerkleProofEntry) ProtoMessage() {}
 
 func (x *MerkleProofEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_enriched_payload_proto_msgTypes[4]
+	mi := &file_enriched_payload_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -490,7 +629,7 @@ func (x *MerkleProofEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerkleProofEntry.ProtoReflect.Descriptor instead.
 func (*MerkleProofEntry) Descriptor() ([]byte, []int) {
-	return file_enriched_payload_proto_rawDescGZIP(), []int{4}
+	return file_enriched_payload_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *MerkleProofEntry) GetTxid() []byte {
@@ -536,42 +675,47 @@ const file_enriched_payload_proto_rawDesc = "" +
 	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\x12 \n" +
 	"\vconsignment\x18\x03 \x01(\fR\vconsignment\x12\x14\n" +
 	"\x05nonce\x18\x04 \x01(\x04R\x05nonce\x12\x1a\n" +
-	"\bdeadline\x18\x05 \x01(\x04R\bdeadline\"\xf6\x03\n" +
-	"\x13EnrichedPsbtPayload\x12\x1e\n" +
-	"\vevm_tx_hash\x18\x01 \x01(\fR\tevmTxHash\x12#\n" +
-	"\roperation_idx\x18\x02 \x01(\x04R\foperationIdx\x12&\n" +
-	"\x0fevm_event_valid\x18\x03 \x01(\bR\revmEventValid\x12.\n" +
-	"\x13evm_event_finalized\x18\x04 \x01(\bR\x11evmEventFinalized\x12\x1b\n" +
-	"\tevm_token\x18\x05 \x01(\fR\bevmToken\x12\x1d\n" +
+	"\bdeadline\x18\x05 \x01(\x04R\bdeadline\"\x9e\x02\n" +
+	"\vSourceProof\x12*\n" +
+	"\x11source_network_id\x18\x01 \x01(\rR\x0fsourceNetworkId\x12\x14\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\x12\x16\n" +
+	"\x06amount\x18\x03 \x01(\x04R\x06amount\x12\x1e\n" +
 	"\n" +
-	"evm_amount\x18\x06 \x01(\x04R\tevmAmount\x12#\n" +
-	"\revm_recipient\x18\a \x01(\fR\fevmRecipient\x12%\n" +
-	"\x0eevm_commission\x18\b \x01(\x04R\revmCommission\x12\x1d\n" +
+	"commission\x18\x04 \x01(\x04R\n" +
+	"commission\x12\x1c\n" +
+	"\trecipient\x18\x05 \x01(\tR\trecipient\x12\x1c\n" +
+	"\tfinalized\x18\x06 \x01(\bR\tfinalized\x12'\n" +
+	"\x03evm\x18\n" +
+	" \x01(\v2\x13.enriched.EvmSourceH\x00R\x03evm\x12'\n" +
+	"\x03rgb\x18\v \x01(\v2\x13.enriched.RgbSourceH\x00R\x03rgbB\a\n" +
+	"\x05chain\"$\n" +
+	"\tEvmSource\x12\x17\n" +
+	"\atx_hash\x18\x01 \x01(\fR\x06txHash\"\xda\x01\n" +
+	"\tRgbSource\x12 \n" +
+	"\vconsignment\x18\x01 \x01(\fR\vconsignment\x12)\n" +
+	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\x12\x1d\n" +
+	"\n" +
+	"rgb_amount\x18\x03 \x01(\x04R\trgbAmount\x12 \n" +
+	"\frgb_asset_id\x18\x04 \x01(\tR\n" +
+	"rgbAssetId\x12?\n" +
+	"\rmerkle_proofs\x18\x05 \x03(\v2\x1a.enriched.MerkleProofEntryR\fmerkleProofs\"\xb6\x01\n" +
+	"\x13EnrichedPsbtPayload\x12#\n" +
+	"\roperation_idx\x18\x02 \x01(\x04R\foperationIdx\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\t \x01(\fR\tpsbtBytes\x12,\n" +
 	"\x12psbt_output_amount\x18\n" +
-	" \x01(\x04R\x10psbtOutputAmount\x12 \n" +
-	"\frgb_asset_id\x18\v \x01(\tR\n" +
-	"rgbAssetId\x12 \n" +
-	"\vconsignment\x18\f \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\r \x01(\fR\x0fconsignmentHash\"\xfb\x03\n" +
+	" \x01(\x04R\x10psbtOutputAmount\x12-\n" +
+	"\x06source\x18\x0e \x01(\v2\x15.enriched.SourceProofR\x06source\"\xae\x02\n" +
 	"\x12EnrichedEvmPayload\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x14\n" +
 	"\x05nonce\x18\x02 \x01(\x04R\x05nonce\x12\x1a\n" +
-	"\bdeadline\x18\x03 \x01(\x04R\bdeadline\x12+\n" +
-	"\x11consignment_valid\x18\x04 \x01(\bR\x10consignmentValid\x12\x1d\n" +
-	"\n" +
-	"rgb_amount\x18\x05 \x01(\x04R\trgbAmount\x12 \n" +
-	"\frgb_asset_id\x18\x06 \x01(\tR\n" +
-	"rgbAssetId\x12\x19\n" +
+	"\bdeadline\x18\x03 \x01(\x04R\bdeadline\x12\x19\n" +
 	"\bchain_id\x18\a \x01(\x04R\achainId\x12%\n" +
 	"\x0eproxy_contract\x18\b \x01(\fR\rproxyContract\x12'\n" +
 	"\x0fcalldata_amount\x18\t \x01(\x04R\x0ecalldataAmount\x12/\n" +
 	"\x13calldata_commission\x18\n" +
-	" \x01(\x04R\x12calldataCommission\x12 \n" +
-	"\vconsignment\x18\v \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\f \x01(\fR\x0fconsignmentHash\x12?\n" +
-	"\rmerkle_proofs\x18\r \x03(\v2\x1a.enriched.MerkleProofEntryR\fmerkleProofs\"\x8b\x01\n" +
+	" \x01(\x04R\x12calldataCommission\x12-\n" +
+	"\x06source\x18\x0e \x01(\v2\x15.enriched.SourceProofR\x06source\"\x8b\x01\n" +
 	"\x10MerkleProofEntry\x12\x12\n" +
 	"\x04txid\x18\x01 \x01(\fR\x04txid\x12!\n" +
 	"\fblock_height\x18\x02 \x01(\rR\vblockHeight\x12\x1f\n" +
@@ -592,21 +736,28 @@ func file_enriched_payload_proto_rawDescGZIP() []byte {
 	return file_enriched_payload_proto_rawDescData
 }
 
-var file_enriched_payload_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_enriched_payload_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_enriched_payload_proto_goTypes = []any{
 	(*SignPsbtBootstrap)(nil),   // 0: enriched.SignPsbtBootstrap
 	(*SignEvmBootstrap)(nil),    // 1: enriched.SignEvmBootstrap
-	(*EnrichedPsbtPayload)(nil), // 2: enriched.EnrichedPsbtPayload
-	(*EnrichedEvmPayload)(nil),  // 3: enriched.EnrichedEvmPayload
-	(*MerkleProofEntry)(nil),    // 4: enriched.MerkleProofEntry
+	(*SourceProof)(nil),         // 2: enriched.SourceProof
+	(*EvmSource)(nil),           // 3: enriched.EvmSource
+	(*RgbSource)(nil),           // 4: enriched.RgbSource
+	(*EnrichedPsbtPayload)(nil), // 5: enriched.EnrichedPsbtPayload
+	(*EnrichedEvmPayload)(nil),  // 6: enriched.EnrichedEvmPayload
+	(*MerkleProofEntry)(nil),    // 7: enriched.MerkleProofEntry
 }
 var file_enriched_payload_proto_depIdxs = []int32{
-	4, // 0: enriched.EnrichedEvmPayload.merkle_proofs:type_name -> enriched.MerkleProofEntry
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	3, // 0: enriched.SourceProof.evm:type_name -> enriched.EvmSource
+	4, // 1: enriched.SourceProof.rgb:type_name -> enriched.RgbSource
+	7, // 2: enriched.RgbSource.merkle_proofs:type_name -> enriched.MerkleProofEntry
+	2, // 3: enriched.EnrichedPsbtPayload.source:type_name -> enriched.SourceProof
+	2, // 4: enriched.EnrichedEvmPayload.source:type_name -> enriched.SourceProof
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_enriched_payload_proto_init() }
@@ -614,13 +765,17 @@ func file_enriched_payload_proto_init() {
 	if File_enriched_payload_proto != nil {
 		return
 	}
+	file_enriched_payload_proto_msgTypes[2].OneofWrappers = []any{
+		(*SourceProof_Evm)(nil),
+		(*SourceProof_Rgb)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enriched_payload_proto_rawDesc), len(file_enriched_payload_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
