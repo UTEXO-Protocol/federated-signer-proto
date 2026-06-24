@@ -1,7 +1,7 @@
 # federated-signer-proto
 
 Source-of-truth repository for all Protobuf contracts in the **UTEXO Federated Signer** system.
-Contains `.proto` source files and checked-in generated code for Go (Rust planned).
+Contains `.proto` source files and checked-in generated code for Go and Rust.
 
 ## Architecture
 
@@ -83,18 +83,44 @@ Import paths:
 
 ```go
 import (
-    signerpb      "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer"
-    orchestpb     "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator"
-    listenerpb    "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener"
-    healthpb      "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener/health"
-    enclavepb     "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave"
-    enrichedpb    "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enriched"
+    signerpb "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer"
+    orchestpb "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator"
+    listenerpb "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener"
+    healthpb "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener/health"
+    enclavepb "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave"
+    enrichedpb "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enriched"
 )
 ```
 
-### Rust (planned)
+### Rust
 
-Generated Prost/Tonic code will live in `rust-gen/`. Uncomment the Rust plugins in `buf.gen.yaml` when ready.
+Add to your `Cargo.toml`:
+
+```toml
+[dependencies]
+federated-signer-proto = { git = "https://github.com/UTEXO-Protocol/federated-signer-proto", tag = "v0.3.1" }
+```
+
+> **Note:** the crate lives in the `rust-gen/` subdirectory. Cargo resolves it via the workspace `Cargo.toml` at the repo root.
+
+Required dependencies in the consuming crate:
+
+```toml
+prost = "0.14"
+prost-types = "0.14"
+tonic = { version = "0.14", features = ["codegen", "channel", "server"] }
+tonic-prost = "0.14"
+```
+
+Import paths:
+
+```rust
+use federated_signer_proto::signer::{SignRequest, Signature, DataType};
+use federated_signer_proto::orchestrator::federated_signer_client::FederatedSignerClient;
+use federated_signer_proto::listener::federated_signer_node_client::FederatedSignerNodeClient;
+use federated_signer_proto::enclave::enclave_service_client::EnclaveServiceClient;
+use federated_signer_proto::enriched::{EnrichedPsbtPayload, EnrichedEvmPayload};
+```
 
 ## Dev usage
 
@@ -112,15 +138,17 @@ brew install bufbuild/buf/buf
 1. Edit files under `proto/`.
 2. `make lint` — catch style violations early.
 3. `make check` — detect breaking changes against `main` before you push.
-4. `make gen` — regenerate `go-gen/`.
+4. `make gen` — regenerate `go-gen/` and `rust-gen/src/`.
 5. Commit **both** the proto change and the regenerated code in a **single commit**.
 
 ```sh
-git add proto/ go-gen/
+git add proto/ go-gen/ rust-gen/src/
 git commit -m "feat: add Foo RPC to FederatedSignerNode"
 ```
 
-CI will reject PRs where `go-gen/` is out of sync with `proto/`.
+CI will reject PRs where `go-gen/` or `rust-gen/src/` are out of sync with `proto/`.
+
+> **Note:** `rust-gen/src/{package}/mod.rs` files are hand-written module wrappers — they are not produced by `buf generate` and must not be deleted.
 
 ### First-time / dependency update
 
@@ -136,10 +164,11 @@ git commit -m "chore: update go-gen dependencies"
 
 | Target | Description |
 |---|---|
-| `make gen` | Regenerate all code from protos |
+| `make gen` | Regenerate all code from protos (Go + Rust) |
 | `make lint` | Lint proto files with `buf lint` |
 | `make check` | Check for breaking changes against `main` |
-| `make tidy` | Run `go mod tidy` |
+| `make tidy` | Run `go mod tidy` in `go-gen/` |
+| `make rust-check` | Verify `rust-gen/` compiles with `cargo check` |
 | `make install-buf` | Install the `buf` CLI |
 
 ## CI
@@ -147,6 +176,6 @@ git commit -m "chore: update go-gen dependencies"
 Every PR runs two parallel jobs:
 
 - **lint-and-breaking** — `buf lint` + `buf breaking` against `main`. A PR with a breaking proto change is blocked here.
-- **gen-check** — regenerates code from the PR's protos and fails if `go-gen/` differs from the committed state. Ensures the developer ran `make gen` before pushing.
+- **gen-check** — regenerates code from the PR's protos and fails if `go-gen/` or `rust-gen/src/` differ from the committed state. Also verifies `go mod tidy` was applied and that `rust-gen/` compiles with `cargo check`.
 
 On every merge to `main` that touches `proto/`, a new patch tag is created automatically. Use [conventional commits](https://www.conventionalcommits.org/) to control the bump: `feat:` → minor, `feat!:` or `BREAKING CHANGE` in the footer → major.

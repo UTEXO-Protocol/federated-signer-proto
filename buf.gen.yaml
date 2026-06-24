@@ -11,8 +11,14 @@ plugins:
       - module=github.com/UTEXO-Protocol/federated-signer-proto/go-gen
       - require_unimplemented_servers=false
 
-  # Rust — uncomment when rust-gen/ is added
-  # - remote: buf.build/community/neoeinstein-prost
-  #   out: rust-gen
-  # - remote: buf.build/community/neoeinstein-tonic
-  #   out: rust-gen
+  - remote: buf.build/community/neoeinstein-prost
+    out: rust-gen/src
+    opt:
+      - compile_well_known_types=true
+      - extern_path=.google.protobuf=::prost_types
+
+  - remote: buf.build/community/neoeinstein-tonic
+    out: rust-gen/src
+    opt:
+      - compile_well_known_types=true
+      - extern_path=.google.protobuf=::prost_types
