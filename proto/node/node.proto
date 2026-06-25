@@ -1,0 +1,55 @@
+// Bridge → Orchestrator / Signer Node (Go → Go).
+// FederatedSignerNode — one connection per federation partner; Orchestrator fans out to N.
+// Orchestrator proxies calls to the nodes.
+syntax = "proto3";
+
+package node;
+
+import "signer/signer.proto";
+
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer/node;nodepb";
+
+// FederatedSignerNode — per-federation-partner Listener service.
+// Orchestrator connects to N of these in parallel.
+// Listener validates request, enriches with validation data,
+// forwards to Enclave via Parent Adapter.
+service FederatedSignerNode {
+  // Validates data, forwards enriched request to Enclave, returns signature.
+  rpc Sign(SignRequest) returns (signer.SignatureResponse);
+  // Returns Enclave's public key (proxied).
+  rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
+}
+
+message SignRequest {
+  signer.SignRequest common = 1;
+  oneof source_proof {
+    EvmSource evm_source = 2;
+    RgbSource rgb_source = 3;
+    bytes obsolete_source = 99; // INFO: Compatibility with unused chains.
+  }
+  oneof data {
+    EvmSignData evm_data = 4;
+    RgbSignData rgb_data = 5;
+  }
+}
+
+message EvmSource {
+  string tx_hash = 1;
+  uint64 deadline = 2;
+  uint64 nonce = 3;
+}
+
+message RgbSource {
+  uint64 operation_idx = 1;
+  bytes consignment = 2;
+  bytes consignment_hash = 3;
+}
+
+message EvmSignData {
+  bytes call_data = 1;
+}
+
+message RgbSignData {
+  repeated int64 inputs = 1;
+  // TODO: Add RGB sign data after sync fix.
+}

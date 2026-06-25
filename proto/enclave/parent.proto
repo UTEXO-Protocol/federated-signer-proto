@@ -7,15 +7,15 @@ package enclave;
 
 import "signer/signer.proto";
 
-option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave;enclavepb";
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave/parent;parentpb";
 
-// EnclaveService — runs inside Nitro Enclave on vsock:5000.
+// ParentService — runs inside Nitro Enclave on vsock:5000.
 // Parent Adapter proxies these calls transparently (TCP gRPC <-> vsock gRPC).
-// Enclave is PASSIVE: receives all data needed, does not initiate outbound queries.
-service EnclaveService {
+// Enclave Parent is PASSIVE: receives all data needed, does not initiate outbound queries.
+service ParentService {
   // Signs data inside TEE after cross-checking amounts.
   // data field contains enriched payload from Listener (validation results).
-  rpc Sign(signer.SignRequest) returns (signer.Signature);
+  rpc Sign(SignRequest) returns (signer.SignatureResponse);
 
   // Returns HD-derived public key for specific network.
   rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
@@ -31,6 +31,68 @@ service EnclaveService {
 
   // Pushes a batch of Bitcoin block headers into the enclave's cache.
   rpc SubmitHeaders(SubmitHeadersRequest) returns (SubmitHeadersResponse);
+}
+
+message SignRequest {
+  signer.SignRequest common = 1;
+  SourceProof source = 2;
+  oneof data {
+    EnrichedEvmPayload evm_data = 3;
+    EnrichedRgbPayload rgb_data = 4;
+  }
+}
+
+message SourceProof {
+  uint32 source_network_id = 1;
+
+  // normalized, chain-agnostic
+  string token      = 2;
+  uint64 amount     = 3;
+  uint64 commission = 4;
+  string recipient  = 5;
+  bool   finalized  = 6;
+
+  oneof chain {
+    EvmSource evm = 10;
+    RgbSource rgb = 11;
+  }
+}
+
+message EvmSource {
+  bytes tx_hash = 1;  // 32-byte EVM tx hash of the source FundsIn event
+}
+
+message RgbSource {
+  bytes  consignment      = 1;
+  bytes  consignment_hash = 2;  // keccak256(consignment)
+  uint64 rgb_amount       = 3;
+  string rgb_asset_id     = 4;
+  repeated MerkleProofEntry merkle_proofs = 5;
+}
+
+// Proof that a Bitcoin transaction is included in a specific block.
+// Listener fetches these from Esplora and passes to Enclave Parent inside EnrichedEvmPayload.
+message MerkleProofEntry {
+  bytes  txid         = 1;  // 32 bytes — transaction being proven
+  uint32 block_height = 2;  // block number where the tx was included
+  uint32 tx_position  = 3;  // position of tx in the block's tx list
+  repeated bytes merkle_path = 4;  // sibling hashes from leaf to root (each 32 bytes)
+}
+
+message EnrichedRgbPayload {
+  uint64 operation_idx = 1;
+  bytes  psbt_bytes = 2;
+  uint64 psbt_output_amount = 3;
+}
+
+message EnrichedEvmPayload {
+  bytes  call_data = 1;
+  uint64 deadline = 2;
+  uint64 chain_id = 3;
+  bytes  proxy_contract = 4;
+  uint64 calldata_amount = 5;
+  uint64 calldata_commission = 6;
+  uint64 nonce = 7;
 }
 
 message InitializeRequest {
