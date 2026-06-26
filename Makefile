@@ -1,9 +1,23 @@
-.PHONY: update gen lint check tidy rust-check install-buf
+.PHONY: clean update gen lint check tidy rust-check install-buf
 
 update: gen tidy rust-check
 
-gen:
+clean:
+	find go-gen -mindepth 1 ! -name 'go.mod' ! -name 'go.sum' -delete
+	rm -rf rust-gen/src
+
+gen: clean
 	buf generate
+	@for dir in rust-gen/src/*/; do \
+		pkg=$$(basename "$$dir"); \
+		printf 'include!("%s.rs");\n' "$$pkg" > "$${dir}mod.rs"; \
+	done
+	@{ \
+		for dir in rust-gen/src/*/; do \
+			pkg=$$(basename "$$dir"); \
+			printf 'pub mod %s;\n' "$$pkg"; \
+		done; \
+	} > rust-gen/src/lib.rs
 
 lint:
 	buf lint
