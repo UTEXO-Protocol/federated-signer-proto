@@ -28,6 +28,8 @@ jobs:
         with:
           go-version-file: go-gen/go.mod
 
+      - uses: dtolnay/rust-toolchain@1.89.0
+
       - uses: bufbuild/buf-action@v1
         with:
           lint: false
@@ -38,7 +40,7 @@ jobs:
         run: buf generate
 
       - name: Fail if generated code is out of sync with protos
-        run: git diff --exit-code go-gen/
+        run: git diff --exit-code go-gen/ rust-gen/src/
 
       - name: Tidy go-gen module
         working-directory: go-gen
@@ -46,3 +48,7 @@ jobs:
 
       - name: Fail if go.mod or go.sum are out of sync
         run: git diff --exit-code go-gen/go.mod go-gen/go.sum
+
+      - name: Check rust-gen compiles
+        working-directory: rust-gen
+        run: cargo check

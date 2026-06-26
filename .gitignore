@@ -4,6 +4,8 @@
 *.dll
 *.so
 *.dylib
+rust-gen/debug/
+rust-gen/target/
 
 # Test binary, built with `go test -c`
 *.test
