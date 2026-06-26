@@ -1,5 +1,4 @@
 pub mod enclave;
-pub mod enriched;
-pub mod listener;
-pub mod orchestrator;
+pub mod health;
+pub mod node;
 pub mod signer;

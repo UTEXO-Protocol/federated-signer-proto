@@ -4,7 +4,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.2
 // - protoc             (unknown)
-// source: listener/health.proto
+// source: node/health.proto
 
 package healthpb
 
@@ -21,7 +21,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ListenerHealth_Health_FullMethodName = "/listener.ListenerHealth/Health"
+	ListenerHealth_Health_FullMethodName = "/health.ListenerHealth/Health"
 )
 
 // ListenerHealthClient is the client API for ListenerHealth service.
@@ -108,7 +108,7 @@ func _ListenerHealth_Health_Handler(srv interface{}, ctx context.Context, dec fu
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var ListenerHealth_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "listener.ListenerHealth",
+	ServiceName: "health.ListenerHealth",
 	HandlerType: (*ListenerHealthServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -117,5 +117,5 @@ var ListenerHealth_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "listener/health.proto",
+	Metadata: "node/health.proto",
 }

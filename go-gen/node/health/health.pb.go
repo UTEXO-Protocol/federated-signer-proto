@@ -4,7 +4,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        (unknown)
-// source: listener/health.proto
+// source: node/health.proto
 
 package healthpb
 
@@ -31,7 +31,7 @@ type HealthRequest struct {
 
 func (x *HealthRequest) Reset() {
 	*x = HealthRequest{}
-	mi := &file_listener_health_proto_msgTypes[0]
+	mi := &file_node_health_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -43,7 +43,7 @@ func (x *HealthRequest) String() string {
 func (*HealthRequest) ProtoMessage() {}
 
 func (x *HealthRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_listener_health_proto_msgTypes[0]
+	mi := &file_node_health_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,7 +56,7 @@ func (x *HealthRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthRequest.ProtoReflect.Descriptor instead.
 func (*HealthRequest) Descriptor() ([]byte, []int) {
-	return file_listener_health_proto_rawDescGZIP(), []int{0}
+	return file_node_health_proto_rawDescGZIP(), []int{0}
 }
 
 type HealthResponse struct {
@@ -72,7 +72,7 @@ type HealthResponse struct {
 
 func (x *HealthResponse) Reset() {
 	*x = HealthResponse{}
-	mi := &file_listener_health_proto_msgTypes[1]
+	mi := &file_node_health_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -84,7 +84,7 @@ func (x *HealthResponse) String() string {
 func (*HealthResponse) ProtoMessage() {}
 
 func (x *HealthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_listener_health_proto_msgTypes[1]
+	mi := &file_node_health_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -97,7 +97,7 @@ func (x *HealthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthResponse.ProtoReflect.Descriptor instead.
 func (*HealthResponse) Descriptor() ([]byte, []int) {
-	return file_listener_health_proto_rawDescGZIP(), []int{1}
+	return file_node_health_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *HealthResponse) GetGethSyncing() bool {
@@ -135,41 +135,41 @@ func (x *HealthResponse) GetLastFinalizedBlock() uint64 {
 	return 0
 }
 
-var File_listener_health_proto protoreflect.FileDescriptor
+var File_node_health_proto protoreflect.FileDescriptor
 
-const file_listener_health_proto_rawDesc = "" +
+const file_node_health_proto_rawDesc = "" +
 	"\n" +
-	"\x15listener/health.proto\x12\blistener\"\x0f\n" +
+	"\x11node/health.proto\x12\x06health\"\x0f\n" +
 	"\rHealthRequest\"\xee\x01\n" +
 	"\x0eHealthResponse\x12!\n" +
 	"\fgeth_syncing\x18\x01 \x01(\bR\vgethSyncing\x12,\n" +
 	"\x12geth_current_block\x18\x02 \x01(\x04R\x10gethCurrentBlock\x12,\n" +
 	"\x12geth_highest_block\x18\x03 \x01(\x04R\x10gethHighestBlock\x12+\n" +
 	"\x11enclave_reachable\x18\x04 \x01(\bR\x10enclaveReachable\x120\n" +
-	"\x14last_finalized_block\x18\x05 \x01(\x04R\x12lastFinalizedBlock2M\n" +
-	"\x0eListenerHealth\x12;\n" +
-	"\x06Health\x12\x17.listener.HealthRequest\x1a\x18.listener.HealthResponseBRZPgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/listener/health;healthpbb\x06proto3"
+	"\x14last_finalized_block\x18\x05 \x01(\x04R\x12lastFinalizedBlock2I\n" +
+	"\x0eListenerHealth\x127\n" +
+	"\x06Health\x12\x15.health.HealthRequest\x1a\x16.health.HealthResponseBNZLgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/node/health;healthpbb\x06proto3"
 
 var (
-	file_listener_health_proto_rawDescOnce sync.Once
-	file_listener_health_proto_rawDescData []byte
+	file_node_health_proto_rawDescOnce sync.Once
+	file_node_health_proto_rawDescData []byte
 )
 
-func file_listener_health_proto_rawDescGZIP() []byte {
-	file_listener_health_proto_rawDescOnce.Do(func() {
-		file_listener_health_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_listener_health_proto_rawDesc), len(file_listener_health_proto_rawDesc)))
+func file_node_health_proto_rawDescGZIP() []byte {
+	file_node_health_proto_rawDescOnce.Do(func() {
+		file_node_health_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_node_health_proto_rawDesc), len(file_node_health_proto_rawDesc)))
 	})
-	return file_listener_health_proto_rawDescData
+	return file_node_health_proto_rawDescData
 }
 
-var file_listener_health_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
-var file_listener_health_proto_goTypes = []any{
-	(*HealthRequest)(nil),  // 0: listener.HealthRequest
-	(*HealthResponse)(nil), // 1: listener.HealthResponse
+var file_node_health_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_node_health_proto_goTypes = []any{
+	(*HealthRequest)(nil),  // 0: health.HealthRequest
+	(*HealthResponse)(nil), // 1: health.HealthResponse
 }
-var file_listener_health_proto_depIdxs = []int32{
-	0, // 0: listener.ListenerHealth.Health:input_type -> listener.HealthRequest
-	1, // 1: listener.ListenerHealth.Health:output_type -> listener.HealthResponse
+var file_node_health_proto_depIdxs = []int32{
+	0, // 0: health.ListenerHealth.Health:input_type -> health.HealthRequest
+	1, // 1: health.ListenerHealth.Health:output_type -> health.HealthResponse
 	1, // [1:2] is the sub-list for method output_type
 	0, // [0:1] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
@@ -177,26 +177,26 @@ var file_listener_health_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for field type_name
 }
 
-func init() { file_listener_health_proto_init() }
-func file_listener_health_proto_init() {
-	if File_listener_health_proto != nil {
+func init() { file_node_health_proto_init() }
+func file_node_health_proto_init() {
+	if File_node_health_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_listener_health_proto_rawDesc), len(file_listener_health_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_node_health_proto_rawDesc), len(file_node_health_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_listener_health_proto_goTypes,
-		DependencyIndexes: file_listener_health_proto_depIdxs,
-		MessageInfos:      file_listener_health_proto_msgTypes,
+		GoTypes:           file_node_health_proto_goTypes,
+		DependencyIndexes: file_node_health_proto_depIdxs,
+		MessageInfos:      file_node_health_proto_msgTypes,
 	}.Build()
-	File_listener_health_proto = out.File
-	file_listener_health_proto_goTypes = nil
-	file_listener_health_proto_depIdxs = nil
+	File_node_health_proto = out.File
+	file_node_health_proto_goTypes = nil
+	file_node_health_proto_depIdxs = nil
 }

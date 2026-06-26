@@ -7,7 +7,7 @@ package node;
 
 import "signer/signer.proto";
 
-option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer/node;nodepb";
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/node;nodepb";
 
 // FederatedSignerNode — per-federation-partner Listener service.
 // Orchestrator connects to N of these in parallel.
