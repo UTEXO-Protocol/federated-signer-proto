@@ -1,6 +1,6 @@
 // @generated
 /// Generated client implementations.
-pub mod federated_signer_client {
+pub mod listener_health_client {
     #![allow(
         unused_variables,
         dead_code,
@@ -11,10 +11,10 @@ pub mod federated_signer_client {
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
     #[derive(Debug, Clone)]
-    pub struct FederatedSignerClient<T> {
+    pub struct ListenerHealthClient<T> {
         inner: tonic::client::Grpc<T>,
     }
-    impl FederatedSignerClient<tonic::transport::Channel> {
+    impl ListenerHealthClient<tonic::transport::Channel> {
         /// Attempt to create a new client by connecting to a given endpoint.
         pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
         where
@@ -25,7 +25,7 @@ pub mod federated_signer_client {
             Ok(Self::new(conn))
         }
     }
-    impl<T> FederatedSignerClient<T>
+    impl<T> ListenerHealthClient<T>
     where
         T: tonic::client::GrpcService<tonic::body::Body>,
         T::Error: Into<StdError>,
@@ -43,7 +43,7 @@ pub mod federated_signer_client {
         pub fn with_interceptor<F>(
             inner: T,
             interceptor: F,
-        ) -> FederatedSignerClient<InterceptedService<T, F>>
+        ) -> ListenerHealthClient<InterceptedService<T, F>>
         where
             F: tonic::service::Interceptor,
             T::ResponseBody: Default,
@@ -57,7 +57,7 @@ pub mod federated_signer_client {
                 http::Request<tonic::body::Body>,
             >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
         {
-            FederatedSignerClient::new(InterceptedService::new(inner, interceptor))
+            ListenerHealthClient::new(InterceptedService::new(inner, interceptor))
         }
         /// Compress requests with the given encoding.
         ///
@@ -90,15 +90,10 @@ pub mod federated_signer_client {
             self.inner = self.inner.max_encoding_message_size(limit);
             self
         }
-        /** Dispatches sign request to N Listeners, collects M-of-N, aggregates.
-*/
-        pub async fn sign(
+        pub async fn health(
             &mut self,
-            request: impl tonic::IntoRequest<super::super::signer::SignRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::super::signer::Signature>,
-            tonic::Status,
-        > {
+            request: impl tonic::IntoRequest<super::HealthRequest>,
+        ) -> std::result::Result<tonic::Response<super::HealthResponse>, tonic::Status> {
             self.inner
                 .ready()
                 .await
@@ -109,43 +104,17 @@ pub mod federated_signer_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/orchestrator.FederatedSigner/Sign",
+                "/health.ListenerHealth/Health",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("orchestrator.FederatedSigner", "Sign"));
-            self.inner.unary(req, path, codec).await
-        }
-        /** Returns public key for specific network from federation registry.
-*/
-        pub async fn public_key(
-            &mut self,
-            request: impl tonic::IntoRequest<super::super::signer::PublicKeyRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::super::signer::PublicKeyResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/orchestrator.FederatedSigner/PublicKey",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("orchestrator.FederatedSigner", "PublicKey"));
+                .insert(GrpcMethod::new("health.ListenerHealth", "Health"));
             self.inner.unary(req, path, codec).await
         }
     }
 }
 /// Generated server implementations.
-pub mod federated_signer_server {
+pub mod listener_health_server {
     #![allow(
         unused_variables,
         dead_code,
@@ -154,37 +123,23 @@ pub mod federated_signer_server {
         clippy::let_unit_value,
     )]
     use tonic::codegen::*;
-    /// Generated trait containing gRPC methods that should be implemented for use with FederatedSignerServer.
+    /// Generated trait containing gRPC methods that should be implemented for use with ListenerHealthServer.
     #[async_trait]
-    pub trait FederatedSigner: std::marker::Send + std::marker::Sync + 'static {
-        /** Dispatches sign request to N Listeners, collects M-of-N, aggregates.
-*/
-        async fn sign(
+    pub trait ListenerHealth: std::marker::Send + std::marker::Sync + 'static {
+        async fn health(
             &self,
-            request: tonic::Request<super::super::signer::SignRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::super::signer::Signature>,
-            tonic::Status,
-        >;
-        /** Returns public key for specific network from federation registry.
-*/
-        async fn public_key(
-            &self,
-            request: tonic::Request<super::super::signer::PublicKeyRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::super::signer::PublicKeyResponse>,
-            tonic::Status,
-        >;
+            request: tonic::Request<super::HealthRequest>,
+        ) -> std::result::Result<tonic::Response<super::HealthResponse>, tonic::Status>;
     }
     #[derive(Debug)]
-    pub struct FederatedSignerServer<T> {
+    pub struct ListenerHealthServer<T> {
         inner: Arc<T>,
         accept_compression_encodings: EnabledCompressionEncodings,
         send_compression_encodings: EnabledCompressionEncodings,
         max_decoding_message_size: Option<usize>,
         max_encoding_message_size: Option<usize>,
     }
-    impl<T> FederatedSignerServer<T> {
+    impl<T> ListenerHealthServer<T> {
         pub fn new(inner: T) -> Self {
             Self::from_arc(Arc::new(inner))
         }
@@ -235,9 +190,9 @@ pub mod federated_signer_server {
             self
         }
     }
-    impl<T, B> tonic::codegen::Service<http::Request<B>> for FederatedSignerServer<T>
+    impl<T, B> tonic::codegen::Service<http::Request<B>> for ListenerHealthServer<T>
     where
-        T: FederatedSigner,
+        T: ListenerHealth,
         B: Body + std::marker::Send + 'static,
         B::Error: Into<StdError> + std::marker::Send + 'static,
     {
@@ -252,25 +207,25 @@ pub mod federated_signer_server {
         }
         fn call(&mut self, req: http::Request<B>) -> Self::Future {
             match req.uri().path() {
-                "/orchestrator.FederatedSigner/Sign" => {
+                "/health.ListenerHealth/Health" => {
                     #[allow(non_camel_case_types)]
-                    struct SignSvc<T: FederatedSigner>(pub Arc<T>);
+                    struct HealthSvc<T: ListenerHealth>(pub Arc<T>);
                     impl<
-                        T: FederatedSigner,
-                    > tonic::server::UnaryService<super::super::signer::SignRequest>
-                    for SignSvc<T> {
-                        type Response = super::super::signer::Signature;
+                        T: ListenerHealth,
+                    > tonic::server::UnaryService<super::HealthRequest>
+                    for HealthSvc<T> {
+                        type Response = super::HealthResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<super::super::signer::SignRequest>,
+                            request: tonic::Request<super::HealthRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as FederatedSigner>::sign(&inner, request).await
+                                <T as ListenerHealth>::health(&inner, request).await
                             };
                             Box::pin(fut)
                         }
@@ -281,54 +236,7 @@ pub mod federated_signer_server {
                     let max_encoding_message_size = self.max_encoding_message_size;
                     let inner = self.inner.clone();
                     let fut = async move {
-                        let method = SignSvc(inner);
-                        let codec = tonic_prost::ProstCodec::default();
-                        let mut grpc = tonic::server::Grpc::new(codec)
-                            .apply_compression_config(
-                                accept_compression_encodings,
-                                send_compression_encodings,
-                            )
-                            .apply_max_message_size_config(
-                                max_decoding_message_size,
-                                max_encoding_message_size,
-                            );
-                        let res = grpc.unary(method, req).await;
-                        Ok(res)
-                    };
-                    Box::pin(fut)
-                }
-                "/orchestrator.FederatedSigner/PublicKey" => {
-                    #[allow(non_camel_case_types)]
-                    struct PublicKeySvc<T: FederatedSigner>(pub Arc<T>);
-                    impl<
-                        T: FederatedSigner,
-                    > tonic::server::UnaryService<super::super::signer::PublicKeyRequest>
-                    for PublicKeySvc<T> {
-                        type Response = super::super::signer::PublicKeyResponse;
-                        type Future = BoxFuture<
-                            tonic::Response<Self::Response>,
-                            tonic::Status,
-                        >;
-                        fn call(
-                            &mut self,
-                            request: tonic::Request<
-                                super::super::signer::PublicKeyRequest,
-                            >,
-                        ) -> Self::Future {
-                            let inner = Arc::clone(&self.0);
-                            let fut = async move {
-                                <T as FederatedSigner>::public_key(&inner, request).await
-                            };
-                            Box::pin(fut)
-                        }
-                    }
-                    let accept_compression_encodings = self.accept_compression_encodings;
-                    let send_compression_encodings = self.send_compression_encodings;
-                    let max_decoding_message_size = self.max_decoding_message_size;
-                    let max_encoding_message_size = self.max_encoding_message_size;
-                    let inner = self.inner.clone();
-                    let fut = async move {
-                        let method = PublicKeySvc(inner);
+                        let method = HealthSvc(inner);
                         let codec = tonic_prost::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
@@ -366,7 +274,7 @@ pub mod federated_signer_server {
             }
         }
     }
-    impl<T> Clone for FederatedSignerServer<T> {
+    impl<T> Clone for ListenerHealthServer<T> {
         fn clone(&self) -> Self {
             let inner = self.inner.clone();
             Self {
@@ -379,8 +287,8 @@ pub mod federated_signer_server {
         }
     }
     /// Generated gRPC service name
-    pub const SERVICE_NAME: &str = "orchestrator.FederatedSigner";
-    impl<T> tonic::server::NamedService for FederatedSignerServer<T> {
+    pub const SERVICE_NAME: &str = "health.ListenerHealth";
+    impl<T> tonic::server::NamedService for ListenerHealthServer<T> {
         const NAME: &'static str = SERVICE_NAME;
     }
 }

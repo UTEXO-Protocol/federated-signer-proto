@@ -1,6 +1,6 @@
 // @generated
 /// Generated client implementations.
-pub mod enclave_service_client {
+pub mod parent_service_client {
     #![allow(
         unused_variables,
         dead_code,
@@ -11,10 +11,10 @@ pub mod enclave_service_client {
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
     #[derive(Debug, Clone)]
-    pub struct EnclaveServiceClient<T> {
+    pub struct ParentServiceClient<T> {
         inner: tonic::client::Grpc<T>,
     }
-    impl EnclaveServiceClient<tonic::transport::Channel> {
+    impl ParentServiceClient<tonic::transport::Channel> {
         /// Attempt to create a new client by connecting to a given endpoint.
         pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
         where
@@ -25,7 +25,7 @@ pub mod enclave_service_client {
             Ok(Self::new(conn))
         }
     }
-    impl<T> EnclaveServiceClient<T>
+    impl<T> ParentServiceClient<T>
     where
         T: tonic::client::GrpcService<tonic::body::Body>,
         T::Error: Into<StdError>,
@@ -43,7 +43,7 @@ pub mod enclave_service_client {
         pub fn with_interceptor<F>(
             inner: T,
             interceptor: F,
-        ) -> EnclaveServiceClient<InterceptedService<T, F>>
+        ) -> ParentServiceClient<InterceptedService<T, F>>
         where
             F: tonic::service::Interceptor,
             T::ResponseBody: Default,
@@ -57,7 +57,7 @@ pub mod enclave_service_client {
                 http::Request<tonic::body::Body>,
             >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
         {
-            EnclaveServiceClient::new(InterceptedService::new(inner, interceptor))
+            ParentServiceClient::new(InterceptedService::new(inner, interceptor))
         }
         /// Compress requests with the given encoding.
         ///
@@ -92,9 +92,9 @@ pub mod enclave_service_client {
         }
         pub async fn sign(
             &mut self,
-            request: impl tonic::IntoRequest<super::super::signer::SignRequest>,
+            request: impl tonic::IntoRequest<super::SignRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::super::signer::Signature>,
+            tonic::Response<super::super::signer::SignatureResponse>,
             tonic::Status,
         > {
             self.inner
@@ -107,11 +107,11 @@ pub mod enclave_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.EnclaveService/Sign",
+                "/enclave.ParentService/Sign",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.EnclaveService", "Sign"));
+                .insert(GrpcMethod::new("enclave.ParentService", "Sign"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn public_key(
@@ -131,11 +131,11 @@ pub mod enclave_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.EnclaveService/PublicKey",
+                "/enclave.ParentService/PublicKey",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.EnclaveService", "PublicKey"));
+                .insert(GrpcMethod::new("enclave.ParentService", "PublicKey"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn initialize(
@@ -155,11 +155,11 @@ pub mod enclave_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.EnclaveService/Initialize",
+                "/enclave.ParentService/Initialize",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.EnclaveService", "Initialize"));
+                .insert(GrpcMethod::new("enclave.ParentService", "Initialize"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn clone(
@@ -176,11 +176,11 @@ pub mod enclave_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.EnclaveService/Clone",
+                "/enclave.ParentService/Clone",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.EnclaveService", "Clone"));
+                .insert(GrpcMethod::new("enclave.ParentService", "Clone"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn get_last_saved_block(
@@ -200,11 +200,11 @@ pub mod enclave_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.EnclaveService/GetLastSavedBlock",
+                "/enclave.ParentService/GetLastSavedBlock",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.EnclaveService", "GetLastSavedBlock"));
+                .insert(GrpcMethod::new("enclave.ParentService", "GetLastSavedBlock"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn submit_headers(
@@ -224,17 +224,17 @@ pub mod enclave_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.EnclaveService/SubmitHeaders",
+                "/enclave.ParentService/SubmitHeaders",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.EnclaveService", "SubmitHeaders"));
+                .insert(GrpcMethod::new("enclave.ParentService", "SubmitHeaders"));
             self.inner.unary(req, path, codec).await
         }
     }
 }
 /// Generated server implementations.
-pub mod enclave_service_server {
+pub mod parent_service_server {
     #![allow(
         unused_variables,
         dead_code,
@@ -243,14 +243,14 @@ pub mod enclave_service_server {
         clippy::let_unit_value,
     )]
     use tonic::codegen::*;
-    /// Generated trait containing gRPC methods that should be implemented for use with EnclaveServiceServer.
+    /// Generated trait containing gRPC methods that should be implemented for use with ParentServiceServer.
     #[async_trait]
-    pub trait EnclaveService: std::marker::Send + std::marker::Sync + 'static {
+    pub trait ParentService: std::marker::Send + std::marker::Sync + 'static {
         async fn sign(
             &self,
-            request: tonic::Request<super::super::signer::SignRequest>,
+            request: tonic::Request<super::SignRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::super::signer::Signature>,
+            tonic::Response<super::super::signer::SignatureResponse>,
             tonic::Status,
         >;
         async fn public_key(
@@ -287,14 +287,14 @@ pub mod enclave_service_server {
         >;
     }
     #[derive(Debug)]
-    pub struct EnclaveServiceServer<T> {
+    pub struct ParentServiceServer<T> {
         inner: Arc<T>,
         accept_compression_encodings: EnabledCompressionEncodings,
         send_compression_encodings: EnabledCompressionEncodings,
         max_decoding_message_size: Option<usize>,
         max_encoding_message_size: Option<usize>,
     }
-    impl<T> EnclaveServiceServer<T> {
+    impl<T> ParentServiceServer<T> {
         pub fn new(inner: T) -> Self {
             Self::from_arc(Arc::new(inner))
         }
@@ -345,9 +345,9 @@ pub mod enclave_service_server {
             self
         }
     }
-    impl<T, B> tonic::codegen::Service<http::Request<B>> for EnclaveServiceServer<T>
+    impl<T, B> tonic::codegen::Service<http::Request<B>> for ParentServiceServer<T>
     where
-        T: EnclaveService,
+        T: ParentService,
         B: Body + std::marker::Send + 'static,
         B::Error: Into<StdError> + std::marker::Send + 'static,
     {
@@ -362,25 +362,24 @@ pub mod enclave_service_server {
         }
         fn call(&mut self, req: http::Request<B>) -> Self::Future {
             match req.uri().path() {
-                "/enclave.EnclaveService/Sign" => {
+                "/enclave.ParentService/Sign" => {
                     #[allow(non_camel_case_types)]
-                    struct SignSvc<T: EnclaveService>(pub Arc<T>);
+                    struct SignSvc<T: ParentService>(pub Arc<T>);
                     impl<
-                        T: EnclaveService,
-                    > tonic::server::UnaryService<super::super::signer::SignRequest>
-                    for SignSvc<T> {
-                        type Response = super::super::signer::Signature;
+                        T: ParentService,
+                    > tonic::server::UnaryService<super::SignRequest> for SignSvc<T> {
+                        type Response = super::super::signer::SignatureResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<super::super::signer::SignRequest>,
+                            request: tonic::Request<super::SignRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as EnclaveService>::sign(&inner, request).await
+                                <T as ParentService>::sign(&inner, request).await
                             };
                             Box::pin(fut)
                         }
@@ -407,11 +406,11 @@ pub mod enclave_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.EnclaveService/PublicKey" => {
+                "/enclave.ParentService/PublicKey" => {
                     #[allow(non_camel_case_types)]
-                    struct PublicKeySvc<T: EnclaveService>(pub Arc<T>);
+                    struct PublicKeySvc<T: ParentService>(pub Arc<T>);
                     impl<
-                        T: EnclaveService,
+                        T: ParentService,
                     > tonic::server::UnaryService<super::super::signer::PublicKeyRequest>
                     for PublicKeySvc<T> {
                         type Response = super::super::signer::PublicKeyResponse;
@@ -427,7 +426,7 @@ pub mod enclave_service_server {
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as EnclaveService>::public_key(&inner, request).await
+                                <T as ParentService>::public_key(&inner, request).await
                             };
                             Box::pin(fut)
                         }
@@ -454,11 +453,11 @@ pub mod enclave_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.EnclaveService/Initialize" => {
+                "/enclave.ParentService/Initialize" => {
                     #[allow(non_camel_case_types)]
-                    struct InitializeSvc<T: EnclaveService>(pub Arc<T>);
+                    struct InitializeSvc<T: ParentService>(pub Arc<T>);
                     impl<
-                        T: EnclaveService,
+                        T: ParentService,
                     > tonic::server::UnaryService<super::InitializeRequest>
                     for InitializeSvc<T> {
                         type Response = super::InitializeResponse;
@@ -472,7 +471,7 @@ pub mod enclave_service_server {
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as EnclaveService>::initialize(&inner, request).await
+                                <T as ParentService>::initialize(&inner, request).await
                             };
                             Box::pin(fut)
                         }
@@ -499,11 +498,11 @@ pub mod enclave_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.EnclaveService/Clone" => {
+                "/enclave.ParentService/Clone" => {
                     #[allow(non_camel_case_types)]
-                    struct CloneSvc<T: EnclaveService>(pub Arc<T>);
+                    struct CloneSvc<T: ParentService>(pub Arc<T>);
                     impl<
-                        T: EnclaveService,
+                        T: ParentService,
                     > tonic::server::UnaryService<super::CloneRequest> for CloneSvc<T> {
                         type Response = super::CloneResponse;
                         type Future = BoxFuture<
@@ -516,7 +515,7 @@ pub mod enclave_service_server {
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as EnclaveService>::clone(&inner, request).await
+                                <T as ParentService>::clone(&inner, request).await
                             };
                             Box::pin(fut)
                         }
@@ -543,11 +542,11 @@ pub mod enclave_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.EnclaveService/GetLastSavedBlock" => {
+                "/enclave.ParentService/GetLastSavedBlock" => {
                     #[allow(non_camel_case_types)]
-                    struct GetLastSavedBlockSvc<T: EnclaveService>(pub Arc<T>);
+                    struct GetLastSavedBlockSvc<T: ParentService>(pub Arc<T>);
                     impl<
-                        T: EnclaveService,
+                        T: ParentService,
                     > tonic::server::UnaryService<super::GetLastSavedBlockRequest>
                     for GetLastSavedBlockSvc<T> {
                         type Response = super::GetLastSavedBlockResponse;
@@ -561,7 +560,7 @@ pub mod enclave_service_server {
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as EnclaveService>::get_last_saved_block(&inner, request)
+                                <T as ParentService>::get_last_saved_block(&inner, request)
                                     .await
                             };
                             Box::pin(fut)
@@ -589,11 +588,11 @@ pub mod enclave_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.EnclaveService/SubmitHeaders" => {
+                "/enclave.ParentService/SubmitHeaders" => {
                     #[allow(non_camel_case_types)]
-                    struct SubmitHeadersSvc<T: EnclaveService>(pub Arc<T>);
+                    struct SubmitHeadersSvc<T: ParentService>(pub Arc<T>);
                     impl<
-                        T: EnclaveService,
+                        T: ParentService,
                     > tonic::server::UnaryService<super::SubmitHeadersRequest>
                     for SubmitHeadersSvc<T> {
                         type Response = super::SubmitHeadersResponse;
@@ -607,7 +606,7 @@ pub mod enclave_service_server {
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as EnclaveService>::submit_headers(&inner, request).await
+                                <T as ParentService>::submit_headers(&inner, request).await
                             };
                             Box::pin(fut)
                         }
@@ -656,7 +655,7 @@ pub mod enclave_service_server {
             }
         }
     }
-    impl<T> Clone for EnclaveServiceServer<T> {
+    impl<T> Clone for ParentServiceServer<T> {
         fn clone(&self) -> Self {
             let inner = self.inner.clone();
             Self {
@@ -669,8 +668,8 @@ pub mod enclave_service_server {
         }
     }
     /// Generated gRPC service name
-    pub const SERVICE_NAME: &str = "enclave.EnclaveService";
-    impl<T> tonic::server::NamedService for EnclaveServiceServer<T> {
+    pub const SERVICE_NAME: &str = "enclave.ParentService";
+    impl<T> tonic::server::NamedService for ParentServiceServer<T> {
         const NAME: &'static str = SERVICE_NAME;
     }
 }

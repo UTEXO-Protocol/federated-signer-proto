@@ -1,4 +1,4 @@
-// signer/signer.proto — shared messages for all signing services (unchanged contract).
+// signer/signer.proto — shared and common messages for all signing services (unchanged contract).
 // Used by bridge-orchestrator, orchestrator-listener, listener-enclave, and upstream BridgeSigner /
 // SignerNode / ConnectorBridge patterns.
 syntax = "proto3";
@@ -18,16 +18,17 @@ enum DataType {
 }
 
 message SignRequest {
-  uint32 network_id = 1;
+  // INFO: field 3, 4 were removed. Avoid using them.
+  uint32 src_network_id = 1;
   DataType data_type = 2;
-  bytes data = 3;
-  repeated int64 inputs = 4;
   optional string algorithm = 5;
+  uint32 dst_network_id = 3;
 }
 
-message Signature {
-  uint32 network_id = 1;
+message SignatureResponse {
+  uint32 signer_network_id = 1;
   bytes signature = 2;
+  optional uint32 identifier = 3;
 }
 
 message PublicKeyRequest {
@@ -38,4 +39,5 @@ message PublicKeyRequest {
 
 message PublicKeyResponse {
   bytes public_key = 1;
+  optional uint32 identifier = 2;
 }

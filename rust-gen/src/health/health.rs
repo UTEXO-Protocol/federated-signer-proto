@@ -16,5 +16,5 @@ pub struct HealthResponse {
     #[prost(uint64, tag="5")]
     pub last_finalized_block: u64,
 }
-include!("listener.tonic.rs");
+include!("health.tonic.rs");
 // @@protoc_insertion_point(module)

@@ -1,4 +1,4 @@
-// signer/signer.proto — shared messages for all signing services (unchanged contract).
+// signer/signer.proto — shared and common messages for all signing services (unchanged contract).
 // Used by bridge-orchestrator, orchestrator-listener, listener-enclave, and upstream BridgeSigner /
 // SignerNode / ConnectorBridge patterns.
 
@@ -87,12 +87,12 @@ func (DataType) EnumDescriptor() ([]byte, []int) {
 }
 
 type SignRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NetworkId     uint32                 `protobuf:"varint,1,opt,name=network_id,json=networkId,proto3" json:"network_id,omitempty"`
-	DataType      DataType               `protobuf:"varint,2,opt,name=data_type,json=dataType,proto3,enum=signer.DataType" json:"data_type,omitempty"`
-	Data          []byte                 `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	Inputs        []int64                `protobuf:"varint,4,rep,packed,name=inputs,proto3" json:"inputs,omitempty"`
-	Algorithm     *string                `protobuf:"bytes,5,opt,name=algorithm,proto3,oneof" json:"algorithm,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// INFO: field 3, 4 were removed. Avoid using them.
+	SrcNetworkId  uint32   `protobuf:"varint,1,opt,name=src_network_id,json=srcNetworkId,proto3" json:"src_network_id,omitempty"`
+	DataType      DataType `protobuf:"varint,2,opt,name=data_type,json=dataType,proto3,enum=signer.DataType" json:"data_type,omitempty"`
+	Algorithm     *string  `protobuf:"bytes,5,opt,name=algorithm,proto3,oneof" json:"algorithm,omitempty"`
+	DstNetworkId  uint32   `protobuf:"varint,3,opt,name=dst_network_id,json=dstNetworkId,proto3" json:"dst_network_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -127,9 +127,9 @@ func (*SignRequest) Descriptor() ([]byte, []int) {
 	return file_signer_signer_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *SignRequest) GetNetworkId() uint32 {
+func (x *SignRequest) GetSrcNetworkId() uint32 {
 	if x != nil {
-		return x.NetworkId
+		return x.SrcNetworkId
 	}
 	return 0
 }
@@ -141,20 +141,6 @@ func (x *SignRequest) GetDataType() DataType {
 	return DataType_TRANSACTION
 }
 
-func (x *SignRequest) GetData() []byte {
-	if x != nil {
-		return x.Data
-	}
-	return nil
-}
-
-func (x *SignRequest) GetInputs() []int64 {
-	if x != nil {
-		return x.Inputs
-	}
-	return nil
-}
-
 func (x *SignRequest) GetAlgorithm() string {
 	if x != nil && x.Algorithm != nil {
 		return *x.Algorithm
@@ -162,28 +148,36 @@ func (x *SignRequest) GetAlgorithm() string {
 	return ""
 }
 
-type Signature struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NetworkId     uint32                 `protobuf:"varint,1,opt,name=network_id,json=networkId,proto3" json:"network_id,omitempty"`
-	Signature     []byte                 `protobuf:"bytes,2,opt,name=signature,proto3" json:"signature,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+func (x *SignRequest) GetDstNetworkId() uint32 {
+	if x != nil {
+		return x.DstNetworkId
+	}
+	return 0
 }
 
-func (x *Signature) Reset() {
-	*x = Signature{}
+type SignatureResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	SignerNetworkId uint32                 `protobuf:"varint,1,opt,name=signer_network_id,json=signerNetworkId,proto3" json:"signer_network_id,omitempty"`
+	Signature       []byte                 `protobuf:"bytes,2,opt,name=signature,proto3" json:"signature,omitempty"`
+	Identifier      *uint32                `protobuf:"varint,3,opt,name=identifier,proto3,oneof" json:"identifier,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SignatureResponse) Reset() {
+	*x = SignatureResponse{}
 	mi := &file_signer_signer_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *Signature) String() string {
+func (x *SignatureResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*Signature) ProtoMessage() {}
+func (*SignatureResponse) ProtoMessage() {}
 
-func (x *Signature) ProtoReflect() protoreflect.Message {
+func (x *SignatureResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_signer_signer_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -195,23 +189,30 @@ func (x *Signature) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use Signature.ProtoReflect.Descriptor instead.
-func (*Signature) Descriptor() ([]byte, []int) {
+// Deprecated: Use SignatureResponse.ProtoReflect.Descriptor instead.
+func (*SignatureResponse) Descriptor() ([]byte, []int) {
 	return file_signer_signer_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *Signature) GetNetworkId() uint32 {
+func (x *SignatureResponse) GetSignerNetworkId() uint32 {
 	if x != nil {
-		return x.NetworkId
+		return x.SignerNetworkId
 	}
 	return 0
 }
 
-func (x *Signature) GetSignature() []byte {
+func (x *SignatureResponse) GetSignature() []byte {
 	if x != nil {
 		return x.Signature
 	}
 	return nil
+}
+
+func (x *SignatureResponse) GetIdentifier() uint32 {
+	if x != nil && x.Identifier != nil {
+		return *x.Identifier
+	}
+	return 0
 }
 
 type PublicKeyRequest struct {
@@ -277,6 +278,7 @@ func (x *PublicKeyRequest) GetAlgorithm() string {
 type PublicKeyResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PublicKey     []byte                 `protobuf:"bytes,1,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
+	Identifier    *uint32                `protobuf:"varint,2,opt,name=identifier,proto3,oneof" json:"identifier,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -318,34 +320,46 @@ func (x *PublicKeyResponse) GetPublicKey() []byte {
 	return nil
 }
 
+func (x *PublicKeyResponse) GetIdentifier() uint32 {
+	if x != nil && x.Identifier != nil {
+		return *x.Identifier
+	}
+	return 0
+}
+
 var File_signer_signer_proto protoreflect.FileDescriptor
 
 const file_signer_signer_proto_rawDesc = "" +
 	"\n" +
-	"\x13signer/signer.proto\x12\x06signer\"\xb8\x01\n" +
-	"\vSignRequest\x12\x1d\n" +
+	"\x13signer/signer.proto\x12\x06signer\"\xb9\x01\n" +
+	"\vSignRequest\x12$\n" +
+	"\x0esrc_network_id\x18\x01 \x01(\rR\fsrcNetworkId\x12-\n" +
+	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12!\n" +
+	"\talgorithm\x18\x05 \x01(\tH\x00R\talgorithm\x88\x01\x01\x12$\n" +
+	"\x0edst_network_id\x18\x03 \x01(\rR\fdstNetworkIdB\f\n" +
 	"\n" +
-	"network_id\x18\x01 \x01(\rR\tnetworkId\x12-\n" +
-	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12\x12\n" +
-	"\x04data\x18\x03 \x01(\fR\x04data\x12\x16\n" +
-	"\x06inputs\x18\x04 \x03(\x03R\x06inputs\x12!\n" +
-	"\talgorithm\x18\x05 \x01(\tH\x00R\talgorithm\x88\x01\x01B\f\n" +
+	"_algorithm\"\x91\x01\n" +
+	"\x11SignatureResponse\x12*\n" +
+	"\x11signer_network_id\x18\x01 \x01(\rR\x0fsignerNetworkId\x12\x1c\n" +
+	"\tsignature\x18\x02 \x01(\fR\tsignature\x12#\n" +
 	"\n" +
-	"_algorithm\"H\n" +
-	"\tSignature\x12\x1d\n" +
-	"\n" +
-	"network_id\x18\x01 \x01(\rR\tnetworkId\x12\x1c\n" +
-	"\tsignature\x18\x02 \x01(\fR\tsignature\"\x91\x01\n" +
+	"identifier\x18\x03 \x01(\rH\x00R\n" +
+	"identifier\x88\x01\x01B\r\n" +
+	"\v_identifier\"\x91\x01\n" +
 	"\x10PublicKeyRequest\x12\x1d\n" +
 	"\n" +
 	"network_id\x18\x01 \x01(\rR\tnetworkId\x12-\n" +
 	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12!\n" +
 	"\talgorithm\x18\x03 \x01(\tH\x00R\talgorithm\x88\x01\x01B\f\n" +
 	"\n" +
-	"_algorithm\"2\n" +
+	"_algorithm\"f\n" +
 	"\x11PublicKeyResponse\x12\x1d\n" +
 	"\n" +
-	"public_key\x18\x01 \x01(\fR\tpublicKey*\x83\x01\n" +
+	"public_key\x18\x01 \x01(\fR\tpublicKey\x12#\n" +
+	"\n" +
+	"identifier\x18\x02 \x01(\rH\x00R\n" +
+	"identifier\x88\x01\x01B\r\n" +
+	"\v_identifier*\x83\x01\n" +
 	"\bDataType\x12\x0f\n" +
 	"\vTRANSACTION\x10\x00\x12\r\n" +
 	"\tSIGNATURE\x10\x01\x12\x0e\n" +
@@ -374,7 +388,7 @@ var file_signer_signer_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_signer_signer_proto_goTypes = []any{
 	(DataType)(0),             // 0: signer.DataType
 	(*SignRequest)(nil),       // 1: signer.SignRequest
-	(*Signature)(nil),         // 2: signer.Signature
+	(*SignatureResponse)(nil), // 2: signer.SignatureResponse
 	(*PublicKeyRequest)(nil),  // 3: signer.PublicKeyRequest
 	(*PublicKeyResponse)(nil), // 4: signer.PublicKeyResponse
 }
@@ -394,7 +408,9 @@ func file_signer_signer_proto_init() {
 		return
 	}
 	file_signer_signer_proto_msgTypes[0].OneofWrappers = []any{}
+	file_signer_signer_proto_msgTypes[1].OneofWrappers = []any{}
 	file_signer_signer_proto_msgTypes[2].OneofWrappers = []any{}
+	file_signer_signer_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

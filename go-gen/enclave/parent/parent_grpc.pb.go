@@ -6,9 +6,9 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.2
 // - protoc             (unknown)
-// source: enclave/enclave.proto
+// source: enclave/parent.proto
 
-package enclavepb
+package parentpb
 
 import (
 	context "context"
@@ -24,25 +24,25 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	EnclaveService_Sign_FullMethodName              = "/enclave.EnclaveService/Sign"
-	EnclaveService_PublicKey_FullMethodName         = "/enclave.EnclaveService/PublicKey"
-	EnclaveService_Initialize_FullMethodName        = "/enclave.EnclaveService/Initialize"
-	EnclaveService_Clone_FullMethodName             = "/enclave.EnclaveService/Clone"
-	EnclaveService_GetLastSavedBlock_FullMethodName = "/enclave.EnclaveService/GetLastSavedBlock"
-	EnclaveService_SubmitHeaders_FullMethodName     = "/enclave.EnclaveService/SubmitHeaders"
+	ParentService_Sign_FullMethodName              = "/enclave.ParentService/Sign"
+	ParentService_PublicKey_FullMethodName         = "/enclave.ParentService/PublicKey"
+	ParentService_Initialize_FullMethodName        = "/enclave.ParentService/Initialize"
+	ParentService_Clone_FullMethodName             = "/enclave.ParentService/Clone"
+	ParentService_GetLastSavedBlock_FullMethodName = "/enclave.ParentService/GetLastSavedBlock"
+	ParentService_SubmitHeaders_FullMethodName     = "/enclave.ParentService/SubmitHeaders"
 )
 
-// EnclaveServiceClient is the client API for EnclaveService service.
+// ParentServiceClient is the client API for ParentService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// EnclaveService — runs inside Nitro Enclave on vsock:5000.
+// ParentService — runs inside Nitro Enclave on vsock:5000.
 // Parent Adapter proxies these calls transparently (TCP gRPC <-> vsock gRPC).
-// Enclave is PASSIVE: receives all data needed, does not initiate outbound queries.
-type EnclaveServiceClient interface {
+// Enclave Parent is PASSIVE: receives all data needed, does not initiate outbound queries.
+type ParentServiceClient interface {
 	// Signs data inside TEE after cross-checking amounts.
 	// data field contains enriched payload from Listener (validation results).
-	Sign(ctx context.Context, in *signer.SignRequest, opts ...grpc.CallOption) (*signer.Signature, error)
+	Sign(ctx context.Context, in *SignRequest, opts ...grpc.CallOption) (*signer.SignatureResponse, error)
 	// Returns HD-derived public key for specific network.
 	PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.PublicKeyResponse, error)
 	// Generates new HD seed (BIP-39) and derives all keys. First start only.
@@ -55,85 +55,85 @@ type EnclaveServiceClient interface {
 	SubmitHeaders(ctx context.Context, in *SubmitHeadersRequest, opts ...grpc.CallOption) (*SubmitHeadersResponse, error)
 }
 
-type enclaveServiceClient struct {
+type parentServiceClient struct {
 	cc grpc.ClientConnInterface
 }
 
-func NewEnclaveServiceClient(cc grpc.ClientConnInterface) EnclaveServiceClient {
-	return &enclaveServiceClient{cc}
+func NewParentServiceClient(cc grpc.ClientConnInterface) ParentServiceClient {
+	return &parentServiceClient{cc}
 }
 
-func (c *enclaveServiceClient) Sign(ctx context.Context, in *signer.SignRequest, opts ...grpc.CallOption) (*signer.Signature, error) {
+func (c *parentServiceClient) Sign(ctx context.Context, in *SignRequest, opts ...grpc.CallOption) (*signer.SignatureResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(signer.Signature)
-	err := c.cc.Invoke(ctx, EnclaveService_Sign_FullMethodName, in, out, cOpts...)
+	out := new(signer.SignatureResponse)
+	err := c.cc.Invoke(ctx, ParentService_Sign_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *enclaveServiceClient) PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.PublicKeyResponse, error) {
+func (c *parentServiceClient) PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.PublicKeyResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(signer.PublicKeyResponse)
-	err := c.cc.Invoke(ctx, EnclaveService_PublicKey_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, ParentService_PublicKey_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *enclaveServiceClient) Initialize(ctx context.Context, in *InitializeRequest, opts ...grpc.CallOption) (*InitializeResponse, error) {
+func (c *parentServiceClient) Initialize(ctx context.Context, in *InitializeRequest, opts ...grpc.CallOption) (*InitializeResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(InitializeResponse)
-	err := c.cc.Invoke(ctx, EnclaveService_Initialize_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, ParentService_Initialize_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *enclaveServiceClient) Clone(ctx context.Context, in *CloneRequest, opts ...grpc.CallOption) (*CloneResponse, error) {
+func (c *parentServiceClient) Clone(ctx context.Context, in *CloneRequest, opts ...grpc.CallOption) (*CloneResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CloneResponse)
-	err := c.cc.Invoke(ctx, EnclaveService_Clone_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, ParentService_Clone_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *enclaveServiceClient) GetLastSavedBlock(ctx context.Context, in *GetLastSavedBlockRequest, opts ...grpc.CallOption) (*GetLastSavedBlockResponse, error) {
+func (c *parentServiceClient) GetLastSavedBlock(ctx context.Context, in *GetLastSavedBlockRequest, opts ...grpc.CallOption) (*GetLastSavedBlockResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetLastSavedBlockResponse)
-	err := c.cc.Invoke(ctx, EnclaveService_GetLastSavedBlock_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, ParentService_GetLastSavedBlock_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *enclaveServiceClient) SubmitHeaders(ctx context.Context, in *SubmitHeadersRequest, opts ...grpc.CallOption) (*SubmitHeadersResponse, error) {
+func (c *parentServiceClient) SubmitHeaders(ctx context.Context, in *SubmitHeadersRequest, opts ...grpc.CallOption) (*SubmitHeadersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SubmitHeadersResponse)
-	err := c.cc.Invoke(ctx, EnclaveService_SubmitHeaders_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, ParentService_SubmitHeaders_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// EnclaveServiceServer is the server API for EnclaveService service.
-// All implementations should embed UnimplementedEnclaveServiceServer
+// ParentServiceServer is the server API for ParentService service.
+// All implementations should embed UnimplementedParentServiceServer
 // for forward compatibility.
 //
-// EnclaveService — runs inside Nitro Enclave on vsock:5000.
+// ParentService — runs inside Nitro Enclave on vsock:5000.
 // Parent Adapter proxies these calls transparently (TCP gRPC <-> vsock gRPC).
-// Enclave is PASSIVE: receives all data needed, does not initiate outbound queries.
-type EnclaveServiceServer interface {
+// Enclave Parent is PASSIVE: receives all data needed, does not initiate outbound queries.
+type ParentServiceServer interface {
 	// Signs data inside TEE after cross-checking amounts.
 	// data field contains enriched payload from Listener (validation results).
-	Sign(context.Context, *signer.SignRequest) (*signer.Signature, error)
+	Sign(context.Context, *SignRequest) (*signer.SignatureResponse, error)
 	// Returns HD-derived public key for specific network.
 	PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.PublicKeyResponse, error)
 	// Generates new HD seed (BIP-39) and derives all keys. First start only.
@@ -146,191 +146,191 @@ type EnclaveServiceServer interface {
 	SubmitHeaders(context.Context, *SubmitHeadersRequest) (*SubmitHeadersResponse, error)
 }
 
-// UnimplementedEnclaveServiceServer should be embedded to have
+// UnimplementedParentServiceServer should be embedded to have
 // forward compatible implementations.
 //
 // NOTE: this should be embedded by value instead of pointer to avoid a nil
 // pointer dereference when methods are called.
-type UnimplementedEnclaveServiceServer struct{}
+type UnimplementedParentServiceServer struct{}
 
-func (UnimplementedEnclaveServiceServer) Sign(context.Context, *signer.SignRequest) (*signer.Signature, error) {
+func (UnimplementedParentServiceServer) Sign(context.Context, *SignRequest) (*signer.SignatureResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Sign not implemented")
 }
-func (UnimplementedEnclaveServiceServer) PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.PublicKeyResponse, error) {
+func (UnimplementedParentServiceServer) PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.PublicKeyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PublicKey not implemented")
 }
-func (UnimplementedEnclaveServiceServer) Initialize(context.Context, *InitializeRequest) (*InitializeResponse, error) {
+func (UnimplementedParentServiceServer) Initialize(context.Context, *InitializeRequest) (*InitializeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Initialize not implemented")
 }
-func (UnimplementedEnclaveServiceServer) Clone(context.Context, *CloneRequest) (*CloneResponse, error) {
+func (UnimplementedParentServiceServer) Clone(context.Context, *CloneRequest) (*CloneResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Clone not implemented")
 }
-func (UnimplementedEnclaveServiceServer) GetLastSavedBlock(context.Context, *GetLastSavedBlockRequest) (*GetLastSavedBlockResponse, error) {
+func (UnimplementedParentServiceServer) GetLastSavedBlock(context.Context, *GetLastSavedBlockRequest) (*GetLastSavedBlockResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetLastSavedBlock not implemented")
 }
-func (UnimplementedEnclaveServiceServer) SubmitHeaders(context.Context, *SubmitHeadersRequest) (*SubmitHeadersResponse, error) {
+func (UnimplementedParentServiceServer) SubmitHeaders(context.Context, *SubmitHeadersRequest) (*SubmitHeadersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SubmitHeaders not implemented")
 }
-func (UnimplementedEnclaveServiceServer) testEmbeddedByValue() {}
+func (UnimplementedParentServiceServer) testEmbeddedByValue() {}
 
-// UnsafeEnclaveServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to EnclaveServiceServer will
+// UnsafeParentServiceServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to ParentServiceServer will
 // result in compilation errors.
-type UnsafeEnclaveServiceServer interface {
-	mustEmbedUnimplementedEnclaveServiceServer()
+type UnsafeParentServiceServer interface {
+	mustEmbedUnimplementedParentServiceServer()
 }
 
-func RegisterEnclaveServiceServer(s grpc.ServiceRegistrar, srv EnclaveServiceServer) {
-	// If the following call panics, it indicates UnimplementedEnclaveServiceServer was
+func RegisterParentServiceServer(s grpc.ServiceRegistrar, srv ParentServiceServer) {
+	// If the following call panics, it indicates UnimplementedParentServiceServer was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
 	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
 		t.testEmbeddedByValue()
 	}
-	s.RegisterService(&EnclaveService_ServiceDesc, srv)
+	s.RegisterService(&ParentService_ServiceDesc, srv)
 }
 
-func _EnclaveService_Sign_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(signer.SignRequest)
+func _ParentService_Sign_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(EnclaveServiceServer).Sign(ctx, in)
+		return srv.(ParentServiceServer).Sign(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: EnclaveService_Sign_FullMethodName,
+		FullMethod: ParentService_Sign_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(EnclaveServiceServer).Sign(ctx, req.(*signer.SignRequest))
+		return srv.(ParentServiceServer).Sign(ctx, req.(*SignRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _EnclaveService_PublicKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ParentService_PublicKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(signer.PublicKeyRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(EnclaveServiceServer).PublicKey(ctx, in)
+		return srv.(ParentServiceServer).PublicKey(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: EnclaveService_PublicKey_FullMethodName,
+		FullMethod: ParentService_PublicKey_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(EnclaveServiceServer).PublicKey(ctx, req.(*signer.PublicKeyRequest))
+		return srv.(ParentServiceServer).PublicKey(ctx, req.(*signer.PublicKeyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _EnclaveService_Initialize_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ParentService_Initialize_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(InitializeRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(EnclaveServiceServer).Initialize(ctx, in)
+		return srv.(ParentServiceServer).Initialize(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: EnclaveService_Initialize_FullMethodName,
+		FullMethod: ParentService_Initialize_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(EnclaveServiceServer).Initialize(ctx, req.(*InitializeRequest))
+		return srv.(ParentServiceServer).Initialize(ctx, req.(*InitializeRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _EnclaveService_Clone_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ParentService_Clone_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CloneRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(EnclaveServiceServer).Clone(ctx, in)
+		return srv.(ParentServiceServer).Clone(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: EnclaveService_Clone_FullMethodName,
+		FullMethod: ParentService_Clone_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(EnclaveServiceServer).Clone(ctx, req.(*CloneRequest))
+		return srv.(ParentServiceServer).Clone(ctx, req.(*CloneRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _EnclaveService_GetLastSavedBlock_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ParentService_GetLastSavedBlock_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetLastSavedBlockRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(EnclaveServiceServer).GetLastSavedBlock(ctx, in)
+		return srv.(ParentServiceServer).GetLastSavedBlock(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: EnclaveService_GetLastSavedBlock_FullMethodName,
+		FullMethod: ParentService_GetLastSavedBlock_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(EnclaveServiceServer).GetLastSavedBlock(ctx, req.(*GetLastSavedBlockRequest))
+		return srv.(ParentServiceServer).GetLastSavedBlock(ctx, req.(*GetLastSavedBlockRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _EnclaveService_SubmitHeaders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ParentService_SubmitHeaders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SubmitHeadersRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(EnclaveServiceServer).SubmitHeaders(ctx, in)
+		return srv.(ParentServiceServer).SubmitHeaders(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: EnclaveService_SubmitHeaders_FullMethodName,
+		FullMethod: ParentService_SubmitHeaders_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(EnclaveServiceServer).SubmitHeaders(ctx, req.(*SubmitHeadersRequest))
+		return srv.(ParentServiceServer).SubmitHeaders(ctx, req.(*SubmitHeadersRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-// EnclaveService_ServiceDesc is the grpc.ServiceDesc for EnclaveService service.
+// ParentService_ServiceDesc is the grpc.ServiceDesc for ParentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
-var EnclaveService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "enclave.EnclaveService",
-	HandlerType: (*EnclaveServiceServer)(nil),
+var ParentService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "enclave.ParentService",
+	HandlerType: (*ParentServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
 			MethodName: "Sign",
-			Handler:    _EnclaveService_Sign_Handler,
+			Handler:    _ParentService_Sign_Handler,
 		},
 		{
 			MethodName: "PublicKey",
-			Handler:    _EnclaveService_PublicKey_Handler,
+			Handler:    _ParentService_PublicKey_Handler,
 		},
 		{
 			MethodName: "Initialize",
-			Handler:    _EnclaveService_Initialize_Handler,
+			Handler:    _ParentService_Initialize_Handler,
 		},
 		{
 			MethodName: "Clone",
-			Handler:    _EnclaveService_Clone_Handler,
+			Handler:    _ParentService_Clone_Handler,
 		},
 		{
 			MethodName: "GetLastSavedBlock",
-			Handler:    _EnclaveService_GetLastSavedBlock_Handler,
+			Handler:    _ParentService_GetLastSavedBlock_Handler,
 		},
 		{
 			MethodName: "SubmitHeaders",
-			Handler:    _EnclaveService_SubmitHeaders_Handler,
+			Handler:    _ParentService_SubmitHeaders_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "enclave/enclave.proto",
+	Metadata: "enclave/parent.proto",
 }
