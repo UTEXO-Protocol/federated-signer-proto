@@ -47,6 +47,8 @@ message RgbSource {
 
 message EvmSignData {
   bytes call_data = 1;
+  uint64 deadline = 2;
+  uint64 nonce = 3;
 }
 
 message RgbSignData {
