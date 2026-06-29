@@ -301,6 +301,8 @@ func (x *RgbSource) GetConsignmentHash() []byte {
 type EvmSignData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CallData      []byte                 `protobuf:"bytes,1,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
+	Deadline      uint64                 `protobuf:"varint,2,opt,name=deadline,proto3" json:"deadline,omitempty"`
+	Nonce         uint64                 `protobuf:"varint,3,opt,name=nonce,proto3" json:"nonce,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -340,6 +342,20 @@ func (x *EvmSignData) GetCallData() []byte {
 		return x.CallData
 	}
 	return nil
+}
+
+func (x *EvmSignData) GetDeadline() uint64 {
+	if x != nil {
+		return x.Deadline
+	}
+	return 0
+}
+
+func (x *EvmSignData) GetNonce() uint64 {
+	if x != nil {
+		return x.Nonce
+	}
+	return 0
 }
 
 type RgbSignData struct {
@@ -409,9 +425,11 @@ const file_node_node_proto_rawDesc = "" +
 	"\tRgbSource\x12#\n" +
 	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12 \n" +
 	"\vconsignment\x18\x02 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x03 \x01(\fR\x0fconsignmentHash\"*\n" +
+	"\x10consignment_hash\x18\x03 \x01(\fR\x0fconsignmentHash\"\\\n" +
 	"\vEvmSignData\x12\x1b\n" +
-	"\tcall_data\x18\x01 \x01(\fR\bcallData\"%\n" +
+	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
+	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
+	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"%\n" +
 	"\vRgbSignData\x12\x16\n" +
 	"\x06inputs\x18\x01 \x03(\x03R\x06inputs2\x8d\x01\n" +
 	"\x13FederatedSignerNode\x124\n" +

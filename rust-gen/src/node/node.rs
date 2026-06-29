@@ -51,6 +51,10 @@ pub struct RgbSource {
 pub struct EvmSignData {
     #[prost(bytes="vec", tag="1")]
     pub call_data: ::prost::alloc::vec::Vec<u8>,
+    #[prost(uint64, tag="2")]
+    pub deadline: u64,
+    #[prost(uint64, tag="3")]
+    pub nonce: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RgbSignData {
