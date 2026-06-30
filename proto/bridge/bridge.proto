@@ -22,7 +22,7 @@ service BridgeSigner {
 }
 
 message SignRequest {
-  bytes transfer_id = 1;
+  optional bytes transfer_id = 1;
   uint32 dst_network_id = 2;
   signer.DataType data_type = 3;
   node.SignData data = 4;
