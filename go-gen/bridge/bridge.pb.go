@@ -29,7 +29,7 @@ const (
 
 type SignRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	TransferId    []byte                 `protobuf:"bytes,1,opt,name=transfer_id,json=transferId,proto3" json:"transfer_id,omitempty"`
+	TransferId    []byte                 `protobuf:"bytes,1,opt,name=transfer_id,json=transferId,proto3,oneof" json:"transfer_id,omitempty"`
 	DstNetworkId  uint32                 `protobuf:"varint,2,opt,name=dst_network_id,json=dstNetworkId,proto3" json:"dst_network_id,omitempty"`
 	DataType      signer.DataType        `protobuf:"varint,3,opt,name=data_type,json=dataType,proto3,enum=signer.DataType" json:"data_type,omitempty"`
 	Data          *node.SignData         `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
@@ -99,13 +99,14 @@ var File_bridge_bridge_proto protoreflect.FileDescriptor
 
 const file_bridge_bridge_proto_rawDesc = "" +
 	"\n" +
-	"\x13bridge/bridge.proto\x12\x06bridge\x1a\x13signer/signer.proto\x1a\x0fnode/node.proto\"\xa7\x01\n" +
-	"\vSignRequest\x12\x1f\n" +
-	"\vtransfer_id\x18\x01 \x01(\fR\n" +
-	"transferId\x12$\n" +
+	"\x13bridge/bridge.proto\x12\x06bridge\x1a\x13signer/signer.proto\x1a\x0fnode/node.proto\"\xbc\x01\n" +
+	"\vSignRequest\x12$\n" +
+	"\vtransfer_id\x18\x01 \x01(\fH\x00R\n" +
+	"transferId\x88\x01\x01\x12$\n" +
 	"\x0edst_network_id\x18\x02 \x01(\rR\fdstNetworkId\x12-\n" +
 	"\tdata_type\x18\x03 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12\"\n" +
-	"\x04data\x18\x04 \x01(\v2\x0e.node.SignDataR\x04data2\x88\x01\n" +
+	"\x04data\x18\x04 \x01(\v2\x0e.node.SignDataR\x04dataB\x0e\n" +
+	"\f_transfer_id2\x88\x01\n" +
 	"\fBridgeSigner\x126\n" +
 	"\x04Sign\x12\x13.bridge.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponseBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/bridge;bridgepbb\x06proto3"
@@ -150,6 +151,7 @@ func file_bridge_bridge_proto_init() {
 	if File_bridge_bridge_proto != nil {
 		return
 	}
+	file_bridge_bridge_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
