@@ -18,10 +18,8 @@ enum DataType {
 }
 
 message SignRequest {
-  // INFO: field 3, 4 were removed. Avoid using them.
   uint32 src_network_id = 1;
   DataType data_type = 2;
-  optional string algorithm = 5;
   uint32 dst_network_id = 3;
 }
 
@@ -34,7 +32,6 @@ message SignatureResponse {
 message PublicKeyRequest {
   uint32 network_id = 1;
   DataType data_type = 2;
-  optional string algorithm = 3;
 }
 
 message PublicKeyResponse {

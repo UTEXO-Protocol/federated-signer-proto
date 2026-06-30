@@ -4,29 +4,24 @@
 pub struct SignRequest {
     #[prost(message, optional, tag="1")]
     pub common: ::core::option::Option<super::signer::SignRequest>,
-    #[prost(oneof="sign_request::SourceProof", tags="2, 3, 99")]
-    pub source_proof: ::core::option::Option<sign_request::SourceProof>,
-    #[prost(oneof="sign_request::Data", tags="4, 5")]
-    pub data: ::core::option::Option<sign_request::Data>,
+    #[prost(message, optional, tag="2")]
+    pub source_proof: ::core::option::Option<SourceProof>,
+    #[prost(message, optional, tag="3")]
+    pub data: ::core::option::Option<SignData>,
 }
-/// Nested message and enum types in `SignRequest`.
-pub mod sign_request {
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SourceProof {
+    #[prost(oneof="source_proof::SourceProof", tags="1, 2")]
+    pub source_proof: ::core::option::Option<source_proof::SourceProof>,
+}
+/// Nested message and enum types in `SourceProof`.
+pub mod source_proof {
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum SourceProof {
+        #[prost(message, tag="1")]
+        Evm(super::EvmSource),
         #[prost(message, tag="2")]
-        EvmSource(super::EvmSource),
-        #[prost(message, tag="3")]
-        RgbSource(super::RgbSource),
-        /// INFO: Compatibility with unused chains.
-        #[prost(bytes, tag="99")]
-        ObsoleteSource(::prost::alloc::vec::Vec<u8>),
-    }
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
-    pub enum Data {
-        #[prost(message, tag="4")]
-        EvmData(super::EvmSignData),
-        #[prost(message, tag="5")]
-        RgbData(super::RgbSignData),
+        Rgb(super::RgbSource),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -46,6 +41,21 @@ pub struct RgbSource {
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="3")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SignData {
+    #[prost(oneof="sign_data::Data", tags="1, 2")]
+    pub data: ::core::option::Option<sign_data::Data>,
+}
+/// Nested message and enum types in `SignData`.
+pub mod sign_data {
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Data {
+        #[prost(message, tag="1")]
+        Evm(super::EvmSignData),
+        #[prost(message, tag="2")]
+        Rgb(super::RgbSignData),
+    }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EvmSignData {
