@@ -993,13 +993,13 @@ var File_enclave_parent_proto protoreflect.FileDescriptor
 
 const file_enclave_parent_proto_rawDesc = "" +
 	"\n" +
-	"\x14enclave/parent.proto\x12\aenclave\x1a\x13signer/signer.proto\"\xe4\x01\n" +
+	"\x14enclave/parent.proto\x12\x06parent\x1a\x13signer/signer.proto\"\xe1\x01\n" +
 	"\vSignRequest\x12+\n" +
-	"\x06common\x18\x01 \x01(\v2\x13.signer.SignRequestR\x06common\x12,\n" +
-	"\x06source\x18\x02 \x01(\v2\x14.enclave.SourceProofR\x06source\x128\n" +
-	"\bevm_data\x18\x03 \x01(\v2\x1b.enclave.EnrichedEvmPayloadH\x00R\aevmData\x128\n" +
-	"\brgb_data\x18\x04 \x01(\v2\x1b.enclave.EnrichedRgbPayloadH\x00R\argbDataB\x06\n" +
-	"\x04data\"\x9c\x02\n" +
+	"\x06common\x18\x01 \x01(\v2\x13.signer.SignRequestR\x06common\x12+\n" +
+	"\x06source\x18\x02 \x01(\v2\x13.parent.SourceProofR\x06source\x127\n" +
+	"\bevm_data\x18\x03 \x01(\v2\x1a.parent.EnrichedEvmPayloadH\x00R\aevmData\x127\n" +
+	"\brgb_data\x18\x04 \x01(\v2\x1a.parent.EnrichedRgbPayloadH\x00R\argbDataB\x06\n" +
+	"\x04data\"\x9a\x02\n" +
 	"\vSourceProof\x12*\n" +
 	"\x11source_network_id\x18\x01 \x01(\rR\x0fsourceNetworkId\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\x12\x16\n" +
@@ -1008,21 +1008,21 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"commission\x18\x04 \x01(\x04R\n" +
 	"commission\x12\x1c\n" +
 	"\trecipient\x18\x05 \x01(\tR\trecipient\x12\x1c\n" +
-	"\tfinalized\x18\x06 \x01(\bR\tfinalized\x12&\n" +
+	"\tfinalized\x18\x06 \x01(\bR\tfinalized\x12%\n" +
 	"\x03evm\x18\n" +
-	" \x01(\v2\x12.enclave.EvmSourceH\x00R\x03evm\x12&\n" +
-	"\x03rgb\x18\v \x01(\v2\x12.enclave.RgbSourceH\x00R\x03rgbB\a\n" +
+	" \x01(\v2\x11.parent.EvmSourceH\x00R\x03evm\x12%\n" +
+	"\x03rgb\x18\v \x01(\v2\x11.parent.RgbSourceH\x00R\x03rgbB\a\n" +
 	"\x05chain\"$\n" +
 	"\tEvmSource\x12\x17\n" +
-	"\atx_hash\x18\x01 \x01(\fR\x06txHash\"\xd9\x01\n" +
+	"\atx_hash\x18\x01 \x01(\fR\x06txHash\"\xd8\x01\n" +
 	"\tRgbSource\x12 \n" +
 	"\vconsignment\x18\x01 \x01(\fR\vconsignment\x12)\n" +
 	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\x12\x1d\n" +
 	"\n" +
 	"rgb_amount\x18\x03 \x01(\x04R\trgbAmount\x12 \n" +
 	"\frgb_asset_id\x18\x04 \x01(\tR\n" +
-	"rgbAssetId\x12>\n" +
-	"\rmerkle_proofs\x18\x05 \x03(\v2\x19.enclave.MerkleProofEntryR\fmerkleProofs\"\x8b\x01\n" +
+	"rgbAssetId\x12=\n" +
+	"\rmerkle_proofs\x18\x05 \x03(\v2\x18.parent.MerkleProofEntryR\fmerkleProofs\"\x8b\x01\n" +
 	"\x10MerkleProofEntry\x12\x12\n" +
 	"\x04txid\x18\x01 \x01(\fR\x04txid\x12!\n" +
 	"\fblock_height\x18\x02 \x01(\rR\vblockHeight\x12\x1f\n" +
@@ -1065,15 +1065,15 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x15SubmitHeadersResponse\x12*\n" +
 	"\x11last_block_height\x18\x01 \x01(\rR\x0flastBlockHeight\x12&\n" +
 	"\x0flast_block_hash\x18\x02 \x01(\fR\rlastBlockHash\x12)\n" +
-	"\x10headers_accepted\x18\x03 \x01(\rR\x0fheadersAccepted2\xb5\x03\n" +
-	"\rParentService\x127\n" +
-	"\x04Sign\x12\x14.enclave.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
-	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponse\x12E\n" +
+	"\x10headers_accepted\x18\x03 \x01(\rR\x0fheadersAccepted2\xac\x03\n" +
+	"\rParentService\x126\n" +
+	"\x04Sign\x12\x13.parent.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
+	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponse\x12C\n" +
 	"\n" +
-	"Initialize\x12\x1a.enclave.InitializeRequest\x1a\x1b.enclave.InitializeResponse\x126\n" +
-	"\x05Clone\x12\x15.enclave.CloneRequest\x1a\x16.enclave.CloneResponse\x12Z\n" +
-	"\x11GetLastSavedBlock\x12!.enclave.GetLastSavedBlockRequest\x1a\".enclave.GetLastSavedBlockResponse\x12N\n" +
-	"\rSubmitHeaders\x12\x1d.enclave.SubmitHeadersRequest\x1a\x1e.enclave.SubmitHeadersResponseBQZOgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave/parent;parentpbb\x06proto3"
+	"Initialize\x12\x19.parent.InitializeRequest\x1a\x1a.parent.InitializeResponse\x124\n" +
+	"\x05Clone\x12\x14.parent.CloneRequest\x1a\x15.parent.CloneResponse\x12X\n" +
+	"\x11GetLastSavedBlock\x12 .parent.GetLastSavedBlockRequest\x1a!.parent.GetLastSavedBlockResponse\x12L\n" +
+	"\rSubmitHeaders\x12\x1c.parent.SubmitHeadersRequest\x1a\x1d.parent.SubmitHeadersResponseBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/parent;parentpbb\x06proto3"
 
 var (
 	file_enclave_parent_proto_rawDescOnce sync.Once
@@ -1089,46 +1089,46 @@ func file_enclave_parent_proto_rawDescGZIP() []byte {
 
 var file_enclave_parent_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_enclave_parent_proto_goTypes = []any{
-	(*SignRequest)(nil),               // 0: enclave.SignRequest
-	(*SourceProof)(nil),               // 1: enclave.SourceProof
-	(*EvmSource)(nil),                 // 2: enclave.EvmSource
-	(*RgbSource)(nil),                 // 3: enclave.RgbSource
-	(*MerkleProofEntry)(nil),          // 4: enclave.MerkleProofEntry
-	(*EnrichedRgbPayload)(nil),        // 5: enclave.EnrichedRgbPayload
-	(*EnrichedEvmPayload)(nil),        // 6: enclave.EnrichedEvmPayload
-	(*InitializeRequest)(nil),         // 7: enclave.InitializeRequest
-	(*InitializeResponse)(nil),        // 8: enclave.InitializeResponse
-	(*CloneRequest)(nil),              // 9: enclave.CloneRequest
-	(*CloneResponse)(nil),             // 10: enclave.CloneResponse
-	(*GetLastSavedBlockRequest)(nil),  // 11: enclave.GetLastSavedBlockRequest
-	(*GetLastSavedBlockResponse)(nil), // 12: enclave.GetLastSavedBlockResponse
-	(*SubmitHeadersRequest)(nil),      // 13: enclave.SubmitHeadersRequest
-	(*SubmitHeadersResponse)(nil),     // 14: enclave.SubmitHeadersResponse
+	(*SignRequest)(nil),               // 0: parent.SignRequest
+	(*SourceProof)(nil),               // 1: parent.SourceProof
+	(*EvmSource)(nil),                 // 2: parent.EvmSource
+	(*RgbSource)(nil),                 // 3: parent.RgbSource
+	(*MerkleProofEntry)(nil),          // 4: parent.MerkleProofEntry
+	(*EnrichedRgbPayload)(nil),        // 5: parent.EnrichedRgbPayload
+	(*EnrichedEvmPayload)(nil),        // 6: parent.EnrichedEvmPayload
+	(*InitializeRequest)(nil),         // 7: parent.InitializeRequest
+	(*InitializeResponse)(nil),        // 8: parent.InitializeResponse
+	(*CloneRequest)(nil),              // 9: parent.CloneRequest
+	(*CloneResponse)(nil),             // 10: parent.CloneResponse
+	(*GetLastSavedBlockRequest)(nil),  // 11: parent.GetLastSavedBlockRequest
+	(*GetLastSavedBlockResponse)(nil), // 12: parent.GetLastSavedBlockResponse
+	(*SubmitHeadersRequest)(nil),      // 13: parent.SubmitHeadersRequest
+	(*SubmitHeadersResponse)(nil),     // 14: parent.SubmitHeadersResponse
 	(*signer.SignRequest)(nil),        // 15: signer.SignRequest
 	(*signer.PublicKeyRequest)(nil),   // 16: signer.PublicKeyRequest
 	(*signer.SignatureResponse)(nil),  // 17: signer.SignatureResponse
 	(*signer.PublicKeyResponse)(nil),  // 18: signer.PublicKeyResponse
 }
 var file_enclave_parent_proto_depIdxs = []int32{
-	15, // 0: enclave.SignRequest.common:type_name -> signer.SignRequest
-	1,  // 1: enclave.SignRequest.source:type_name -> enclave.SourceProof
-	6,  // 2: enclave.SignRequest.evm_data:type_name -> enclave.EnrichedEvmPayload
-	5,  // 3: enclave.SignRequest.rgb_data:type_name -> enclave.EnrichedRgbPayload
-	2,  // 4: enclave.SourceProof.evm:type_name -> enclave.EvmSource
-	3,  // 5: enclave.SourceProof.rgb:type_name -> enclave.RgbSource
-	4,  // 6: enclave.RgbSource.merkle_proofs:type_name -> enclave.MerkleProofEntry
-	0,  // 7: enclave.ParentService.Sign:input_type -> enclave.SignRequest
-	16, // 8: enclave.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
-	7,  // 9: enclave.ParentService.Initialize:input_type -> enclave.InitializeRequest
-	9,  // 10: enclave.ParentService.Clone:input_type -> enclave.CloneRequest
-	11, // 11: enclave.ParentService.GetLastSavedBlock:input_type -> enclave.GetLastSavedBlockRequest
-	13, // 12: enclave.ParentService.SubmitHeaders:input_type -> enclave.SubmitHeadersRequest
-	17, // 13: enclave.ParentService.Sign:output_type -> signer.SignatureResponse
-	18, // 14: enclave.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
-	8,  // 15: enclave.ParentService.Initialize:output_type -> enclave.InitializeResponse
-	10, // 16: enclave.ParentService.Clone:output_type -> enclave.CloneResponse
-	12, // 17: enclave.ParentService.GetLastSavedBlock:output_type -> enclave.GetLastSavedBlockResponse
-	14, // 18: enclave.ParentService.SubmitHeaders:output_type -> enclave.SubmitHeadersResponse
+	15, // 0: parent.SignRequest.common:type_name -> signer.SignRequest
+	1,  // 1: parent.SignRequest.source:type_name -> parent.SourceProof
+	6,  // 2: parent.SignRequest.evm_data:type_name -> parent.EnrichedEvmPayload
+	5,  // 3: parent.SignRequest.rgb_data:type_name -> parent.EnrichedRgbPayload
+	2,  // 4: parent.SourceProof.evm:type_name -> parent.EvmSource
+	3,  // 5: parent.SourceProof.rgb:type_name -> parent.RgbSource
+	4,  // 6: parent.RgbSource.merkle_proofs:type_name -> parent.MerkleProofEntry
+	0,  // 7: parent.ParentService.Sign:input_type -> parent.SignRequest
+	16, // 8: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
+	7,  // 9: parent.ParentService.Initialize:input_type -> parent.InitializeRequest
+	9,  // 10: parent.ParentService.Clone:input_type -> parent.CloneRequest
+	11, // 11: parent.ParentService.GetLastSavedBlock:input_type -> parent.GetLastSavedBlockRequest
+	13, // 12: parent.ParentService.SubmitHeaders:input_type -> parent.SubmitHeadersRequest
+	17, // 13: parent.ParentService.Sign:output_type -> signer.SignatureResponse
+	18, // 14: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
+	8,  // 15: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
+	10, // 16: parent.ParentService.Clone:output_type -> parent.CloneResponse
+	12, // 17: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
+	14, // 18: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
 	13, // [13:19] is the sub-list for method output_type
 	7,  // [7:13] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name

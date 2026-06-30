@@ -1,0 +1,268 @@
+// Parent Adapter -> Nitro Enclave internal wire protocol.
+//
+// This is not a gRPC service. The parent writes one length-prefixed
+// EnclaveRequest over TCP/vsock and reads one EnclaveResponse.
+syntax = "proto3";
+
+package enclave;
+
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave;enclavepb";
+
+message EnclaveRequest {
+  reserved 4;
+
+  oneof request {
+    InitializeKeyRequest initialize_key = 1;
+    GetPublicKeyRequest get_public_key = 2;
+    SignRequest sign = 3;
+    SignRawMessageRequest sign_raw_message = 5;
+    ProxyFederationRequest proxy_federation = 6;
+    InitiateCloningRequest initiate_cloning = 7;
+    GetCloneRequest get_clone = 8;
+    SetCloneRequest set_clone = 9;
+    SignRawDigestRequest sign_raw_digest = 10;
+    SubmitHeadersRequest submit_headers = 11;
+    GetLastSavedBlockRequest get_last_saved_block = 12;
+    GetAttestedPublicKeyRequest get_attested_public_key = 13;
+  }
+}
+
+message EnclaveResponse {
+  oneof response {
+    InitializeKeyResponse initialize_key = 1;
+    PublicKeysResponse public_keys = 2;
+    EvmSignatureResponse evm_signature = 3;
+    SignedPsbtResponse signed_psbt = 4;
+    RawSignatureResponse raw_signature = 5;
+    FederationSignatureResponse federation_sig = 6;
+    InitiateCloningResponse initiate_cloning = 7;
+    GetCloneResponse get_clone = 8;
+    SetCloneResponse set_clone = 9;
+    RawDigestSignatureResponse raw_digest_sig = 10;
+    SubmitHeadersResponse submit_headers = 11;
+    GetLastSavedBlockResponse get_last_saved_block = 12;
+    GetAttestedPublicKeyResponse get_attested_public_key = 13;
+    ErrorResponse error = 15;
+  }
+}
+
+message InitializeKeyRequest {
+  // Empty seed and mnemonic generate a new mnemonic from enclave entropy.
+  // Non-empty = import raw 64-byte seed (requires `allow-seed-import` feature, testing only).
+  bytes seed = 1;
+  // BIP-39 mnemonic phrase (requires `allow-seed-import` feature, testing only).
+  // If non-empty, takes precedence over seed.
+  string mnemonic = 2;
+}
+
+message InitializeKeyResponse {
+  bytes evm_address = 1; // 20 bytes: keccak256(uncompressed_pubkey[1..])[12..].
+  bytes btc_compressed_pub = 2; // 33-byte compressed secp256k1 public key.
+  string btc_xpub = 3; // Base58 BIP-32 extended public key.
+  bytes master_fingerprint = 4; // 4-byte BIP-32 master key fingerprint.
+  string account_xpub_vanilla = 5; // BIP-86 account xpub: m/86'/<coin>'/0'.
+  string account_xpub_colored = 6; // RGB BIP-86 account xpub: m/86'/827167'/0'.
+  bytes evm_uncompressed_pub = 7; // 64-byte secp256k1 X || Y, without 0x04 prefix.
+  uint64 chain_id = 8; // EVM chain ID pinned at enclave boot.
+  bytes bridge_contract = 9; // 20-byte bridge contract address pinned at enclave boot.
+  string rgb_asset_id = 10; // RGB asset identifier pinned at enclave boot.
+  bytes evm_gas_tx_uncompressed_pub = 11; // 64-byte gas transaction public key.
+  bytes evm_gas_tx_address = 12; // 20-byte Ethereum address of the gas transaction key.
+}
+
+message GetPublicKeyRequest {
+  // Empty request returns the full public-key bundle.
+}
+
+message PublicKeysResponse {
+  bytes evm_address = 1; // 20-byte Ethereum address of the primary signing key.
+  bytes btc_compressed_pub = 2; // 33-byte compressed Bitcoin public key.
+  string btc_xpub = 3; // Base58 BIP-32 extended public key.
+  bytes master_fingerprint = 4; // 4-byte BIP-32 master key fingerprint.
+  string account_xpub_vanilla = 5; // BIP-86 account xpub: m/86'/<coin>'/0'.
+  string account_xpub_colored = 6; // RGB BIP-86 account xpub: m/86'/827167'/0'.
+  bytes evm_uncompressed_pub = 7; // 64-byte secp256k1 X || Y, without 0x04 prefix.
+  uint64 chain_id = 8; // EVM chain ID pinned at enclave boot.
+  bytes bridge_contract = 9; // 20-byte bridge contract address pinned at enclave boot.
+  string rgb_asset_id = 10; // RGB asset identifier pinned at enclave boot.
+  bytes evm_gas_tx_uncompressed_pub = 11; // 64-byte gas transaction public key.
+  bytes evm_gas_tx_address = 12; // 20-byte Ethereum address of the gas transaction key.
+}
+
+message GetAttestedPublicKeyRequest {
+  bytes nonce = 1; // Fresh 32-byte nonce embedded in the attestation document.
+}
+
+message GetAttestedPublicKeyResponse {
+  PublicKeysResponse public_keys = 1; // Public-key bundle bound by the attestation.
+  bytes attestation_doc = 2; // COSE_Sign1 NSM document, or raw CBOR in mock mode.
+}
+
+message SignRequest {
+  uint64 amount = 1;
+
+  oneof source_network {
+    EvmSource evm_source = 2;
+    RgbSource rgb_source = 3;
+  }
+
+  oneof destination_network {
+    EvmDestination evm_destination = 4;
+    RgbDestination rgb_destination = 5;
+  }
+}
+
+message EvmSource {
+  bytes tx_hash = 1; // 32-byte source EVM transaction hash.
+  bool event_valid = 2; // Whether the listener validated the source EVM event.
+  bool event_finalized = 3; // Whether the source EVM event is finalized.
+  bytes token = 4; // 20-byte ERC-20 address; empty for native currency.
+  bytes recipient = 5; // 20-byte recipient address.
+  uint64 commission = 6; // Commission reported by the source event.
+}
+
+message RgbSource {
+  bool consignment_valid = 1; // Listener-provided RGB validation result.
+  string asset_id = 3; // RGB asset identifier derived from the consignment.
+  bytes consignment = 4; // Raw RGB consignment bytes.
+  bytes consignment_hash = 5; // keccak256(consignment).
+  repeated MerkleProofEntry merkle_proofs = 6; // SPV proofs for witness transactions.
+}
+
+message EvmDestination {
+  bytes call_data = 1; // Raw ABI-encoded EVM function call.
+  uint64 nonce = 2; // Sequential MultisigProxy nonce.
+  uint64 deadline = 3; // Unix timestamp after which the signature is invalid.
+  uint64 chain_id = 4; // EVM chain ID used by the EIP-712 domain.
+  bytes proxy_contract = 5; // 20-byte EIP-712 verifying contract address.
+  uint64 calldata_amount = 6; // Amount pre-extracted from call_data.
+  uint64 calldata_commission = 7; // Commission pre-extracted from call_data.
+}
+
+message RgbDestination {
+  uint64 operation_idx = 1; // Destination operation index.
+  bytes psbt_bytes = 2; // Serialized PSBT to sign.
+  uint64 psbt_output_amount = 3; // Total non-change output amount.
+  string asset_id = 4; // RGB asset identifier associated with the transfer.
+  bytes consignment = 5; // Raw destination RGB consignment bytes.
+  bytes consignment_hash = 6; // keccak256(consignment).
+}
+
+message MerkleProofEntry {
+  bytes txid = 1; // 32-byte transaction ID in display byte order.
+  uint32 block_height = 2; // Height of the block containing the transaction.
+  uint32 tx_position = 3; // Transaction position in the block.
+  repeated bytes merkle_path = 4; // 32-byte sibling hashes from leaf to Merkle root.
+}
+
+message EvmSignatureResponse {
+  bytes signature = 1; // 65-byte Ethereum signature: r || s || v.
+}
+
+// Transitional composite used by the current PSBT validation pipeline.
+message SignPsbtRequest {
+  bytes evm_tx_hash = 1; // 32-byte source EVM transaction hash.
+  uint64 operation_idx = 2; // Source operation index queried by the listener.
+  bool evm_event_valid = 3; // Whether the listener validated the source EVM event.
+  bool evm_event_finalized = 4; // Whether the source EVM event is finalized.
+  bytes evm_token = 5; // 20-byte ERC-20 address; empty for native currency.
+  uint64 evm_amount = 6; // Deposit amount from the source FundsIn event.
+  bytes evm_recipient = 7; // 20-byte recipient address.
+  uint64 evm_commission = 8; // Commission reported by the source event.
+  bytes psbt_bytes = 9; // Serialized PSBT to sign.
+  uint64 psbt_output_amount = 10; // Total non-change output amount.
+  string rgb_asset_id = 11; // RGB asset identifier associated with the transfer.
+  bytes consignment = 12; // Raw RGB consignment bytes.
+  bytes consignment_hash = 13; // keccak256(consignment).
+}
+
+message SignedPsbtResponse {
+  bytes signed_psbt = 1; // Serialized PSBT with enclave partial signatures.
+  uint32 inputs_signed = 2; // Number of inputs signed by the enclave.
+}
+
+message SignRawMessageRequest {
+  bytes message = 1; // Arbitrary message wrapped and hashed using EIP-191 before signing.
+}
+
+message RawSignatureResponse {
+  bytes signature = 1; // 65-byte Ethereum signature: r || s || v.
+}
+
+message SignRawDigestRequest {
+  bytes digest = 1; // Exactly 32 bytes, signed without additional hashing.
+}
+
+message RawDigestSignatureResponse {
+  bytes signature = 1; // 65-byte signature produced by the gas transaction key.
+}
+
+message ProxyFederationRequest {
+  bytes message_hash = 1; // 32-byte hash passed to the federation signer.
+}
+
+message FederationSignatureResponse {
+  bytes signature = 1; // 65-byte federation ECDSA signature.
+}
+
+message InitiateCloningRequest {
+  string cloning_secret = 1; // Pre-shared operator secret, never sent to the donor.
+  bytes cluster_public_key = 2; // 20-byte EVM address of the intended donor.
+}
+
+message InitiateCloningResponse {
+  bytes requester_attestation = 1; // NSM document binding the encryption key and digest.
+  bytes encryption_pubkey = 2; // 32-byte requester X25519 public key.
+  bytes cloning_digest = 3; // 32-byte HMAC-SHA256 over the encryption public key.
+}
+
+message GetCloneRequest {
+  bytes cluster_public_key = 1; // 20-byte EVM address that must match the donor.
+  bytes cloning_digest = 2; // 32-byte digest verified with the cloning secret.
+  bytes encryption_pubkey = 3; // 32-byte requester X25519 public key.
+  bytes requester_attestation = 4; // NSM document binding requester key and digest.
+}
+
+message GetCloneResponse {
+  bytes encrypted_seed = 1; // Seed encrypted using X25519, HKDF, and ChaCha20Poly1305.
+  bytes donor_pubkey = 2; // 32-byte donor ephemeral X25519 public key.
+  bytes donor_attestation = 3; // NSM document binding the donor public key.
+}
+
+message SetCloneRequest {
+  bytes encrypted_seed = 1; // Encrypted 64-byte seed returned by the donor.
+  bytes donor_pubkey = 2; // 32-byte donor ephemeral X25519 public key.
+  bytes donor_attestation = 3; // NSM document binding the donor public key.
+}
+
+message SetCloneResponse {}
+
+// Bitcoin header synchronization for in-enclave SPV validation.
+
+message SubmitHeadersRequest {
+  // Raw 80-byte Bitcoin headers (batch, contiguous, in ascending height order).
+  // Listener typically batches up to ~500 to keep gRPC messages small.
+  repeated bytes headers = 1;
+  // Block height of headers[0]. Headers must connect to the enclave's stored
+  // chain (i.e. start_height == last_saved_height + 1) — except for the very
+  // first batch which connects to the compiled-in checkpoint.
+  uint32 start_height = 2;
+}
+
+message SubmitHeadersResponse {
+  uint32 last_block_height = 1; // enclave's tip after applying this batch
+  bytes last_block_hash = 2; // 32 bytes
+  uint32 headers_accepted = 3; // number of headers from the batch that validated
+}
+
+message GetLastSavedBlockRequest {}
+
+message GetLastSavedBlockResponse {
+  uint32 block_height = 1; // Height of the latest accepted header.
+  bytes block_hash = 2; // 32-byte hash of the latest accepted header.
+}
+
+message ErrorResponse {
+  uint32 code = 1; // Stable enclave error category.
+  string message = 2; // Human-readable error description.
+}
