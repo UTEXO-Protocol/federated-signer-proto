@@ -3,11 +3,11 @@
 // Sign/PublicKey reuse signer/signer.proto; Initialize/Clone are enclave lifecycle only.
 syntax = "proto3";
 
-package enclave;
+package parent;
 
 import "signer/signer.proto";
 
-option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave/parent;parentpb";
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/parent;parentpb";
 
 // ParentService — runs inside Nitro Enclave on vsock:5000.
 // Parent Adapter proxies these calls transparently (TCP gRPC <-> vsock gRPC).

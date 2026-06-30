@@ -107,11 +107,10 @@ pub mod parent_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.ParentService/Sign",
+                "/parent.ParentService/Sign",
             );
             let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.ParentService", "Sign"));
+            req.extensions_mut().insert(GrpcMethod::new("parent.ParentService", "Sign"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn public_key(
@@ -131,11 +130,11 @@ pub mod parent_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.ParentService/PublicKey",
+                "/parent.ParentService/PublicKey",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.ParentService", "PublicKey"));
+                .insert(GrpcMethod::new("parent.ParentService", "PublicKey"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn initialize(
@@ -155,11 +154,11 @@ pub mod parent_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.ParentService/Initialize",
+                "/parent.ParentService/Initialize",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.ParentService", "Initialize"));
+                .insert(GrpcMethod::new("parent.ParentService", "Initialize"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn clone(
@@ -176,11 +175,11 @@ pub mod parent_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.ParentService/Clone",
+                "/parent.ParentService/Clone",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.ParentService", "Clone"));
+                .insert(GrpcMethod::new("parent.ParentService", "Clone"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn get_last_saved_block(
@@ -200,11 +199,11 @@ pub mod parent_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.ParentService/GetLastSavedBlock",
+                "/parent.ParentService/GetLastSavedBlock",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.ParentService", "GetLastSavedBlock"));
+                .insert(GrpcMethod::new("parent.ParentService", "GetLastSavedBlock"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn submit_headers(
@@ -224,11 +223,11 @@ pub mod parent_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/enclave.ParentService/SubmitHeaders",
+                "/parent.ParentService/SubmitHeaders",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("enclave.ParentService", "SubmitHeaders"));
+                .insert(GrpcMethod::new("parent.ParentService", "SubmitHeaders"));
             self.inner.unary(req, path, codec).await
         }
     }
@@ -362,7 +361,7 @@ pub mod parent_service_server {
         }
         fn call(&mut self, req: http::Request<B>) -> Self::Future {
             match req.uri().path() {
-                "/enclave.ParentService/Sign" => {
+                "/parent.ParentService/Sign" => {
                     #[allow(non_camel_case_types)]
                     struct SignSvc<T: ParentService>(pub Arc<T>);
                     impl<
@@ -406,7 +405,7 @@ pub mod parent_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.ParentService/PublicKey" => {
+                "/parent.ParentService/PublicKey" => {
                     #[allow(non_camel_case_types)]
                     struct PublicKeySvc<T: ParentService>(pub Arc<T>);
                     impl<
@@ -453,7 +452,7 @@ pub mod parent_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.ParentService/Initialize" => {
+                "/parent.ParentService/Initialize" => {
                     #[allow(non_camel_case_types)]
                     struct InitializeSvc<T: ParentService>(pub Arc<T>);
                     impl<
@@ -498,7 +497,7 @@ pub mod parent_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.ParentService/Clone" => {
+                "/parent.ParentService/Clone" => {
                     #[allow(non_camel_case_types)]
                     struct CloneSvc<T: ParentService>(pub Arc<T>);
                     impl<
@@ -542,7 +541,7 @@ pub mod parent_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.ParentService/GetLastSavedBlock" => {
+                "/parent.ParentService/GetLastSavedBlock" => {
                     #[allow(non_camel_case_types)]
                     struct GetLastSavedBlockSvc<T: ParentService>(pub Arc<T>);
                     impl<
@@ -588,7 +587,7 @@ pub mod parent_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/enclave.ParentService/SubmitHeaders" => {
+                "/parent.ParentService/SubmitHeaders" => {
                     #[allow(non_camel_case_types)]
                     struct SubmitHeadersSvc<T: ParentService>(pub Arc<T>);
                     impl<
@@ -668,7 +667,7 @@ pub mod parent_service_server {
         }
     }
     /// Generated gRPC service name
-    pub const SERVICE_NAME: &str = "enclave.ParentService";
+    pub const SERVICE_NAME: &str = "parent.ParentService";
     impl<T> tonic::server::NamedService for ParentServiceServer<T> {
         const NAME: &'static str = SERVICE_NAME;
     }

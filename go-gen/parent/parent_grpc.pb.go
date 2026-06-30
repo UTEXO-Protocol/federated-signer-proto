@@ -24,12 +24,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ParentService_Sign_FullMethodName              = "/enclave.ParentService/Sign"
-	ParentService_PublicKey_FullMethodName         = "/enclave.ParentService/PublicKey"
-	ParentService_Initialize_FullMethodName        = "/enclave.ParentService/Initialize"
-	ParentService_Clone_FullMethodName             = "/enclave.ParentService/Clone"
-	ParentService_GetLastSavedBlock_FullMethodName = "/enclave.ParentService/GetLastSavedBlock"
-	ParentService_SubmitHeaders_FullMethodName     = "/enclave.ParentService/SubmitHeaders"
+	ParentService_Sign_FullMethodName              = "/parent.ParentService/Sign"
+	ParentService_PublicKey_FullMethodName         = "/parent.ParentService/PublicKey"
+	ParentService_Initialize_FullMethodName        = "/parent.ParentService/Initialize"
+	ParentService_Clone_FullMethodName             = "/parent.ParentService/Clone"
+	ParentService_GetLastSavedBlock_FullMethodName = "/parent.ParentService/GetLastSavedBlock"
+	ParentService_SubmitHeaders_FullMethodName     = "/parent.ParentService/SubmitHeaders"
 )
 
 // ParentServiceClient is the client API for ParentService service.
@@ -303,7 +303,7 @@ func _ParentService_SubmitHeaders_Handler(srv interface{}, ctx context.Context, 
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var ParentService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "enclave.ParentService",
+	ServiceName: "parent.ParentService",
 	HandlerType: (*ParentServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
