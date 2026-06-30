@@ -22,14 +22,14 @@ service FederatedSignerNode {
 
 message SignRequest {
   signer.SignRequest common = 1;
+  SourceProof source_proof = 2;
+  SignData data = 3;
+}
+
+message SourceProof {
   oneof source_proof {
-    EvmSource evm_source = 2;
-    RgbSource rgb_source = 3;
-    bytes obsolete_source = 99; // INFO: Compatibility with unused chains.
-  }
-  oneof data {
-    EvmSignData evm_data = 4;
-    RgbSignData rgb_data = 5;
+    EvmSource evm = 1;
+    RgbSource rgb = 2;
   }
 }
 
@@ -43,6 +43,13 @@ message RgbSource {
   uint64 operation_idx = 1;
   bytes consignment = 2;
   bytes consignment_hash = 3;
+}
+
+message SignData {
+  oneof data {
+    EvmSignData evm = 1;
+    RgbSignData rgb = 2;
+  }
 }
 
 message EvmSignData {

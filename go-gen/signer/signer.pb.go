@@ -87,12 +87,10 @@ func (DataType) EnumDescriptor() ([]byte, []int) {
 }
 
 type SignRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// INFO: field 3, 4 were removed. Avoid using them.
-	SrcNetworkId  uint32   `protobuf:"varint,1,opt,name=src_network_id,json=srcNetworkId,proto3" json:"src_network_id,omitempty"`
-	DataType      DataType `protobuf:"varint,2,opt,name=data_type,json=dataType,proto3,enum=signer.DataType" json:"data_type,omitempty"`
-	Algorithm     *string  `protobuf:"bytes,5,opt,name=algorithm,proto3,oneof" json:"algorithm,omitempty"`
-	DstNetworkId  uint32   `protobuf:"varint,3,opt,name=dst_network_id,json=dstNetworkId,proto3" json:"dst_network_id,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SrcNetworkId  uint32                 `protobuf:"varint,1,opt,name=src_network_id,json=srcNetworkId,proto3" json:"src_network_id,omitempty"`
+	DataType      DataType               `protobuf:"varint,2,opt,name=data_type,json=dataType,proto3,enum=signer.DataType" json:"data_type,omitempty"`
+	DstNetworkId  uint32                 `protobuf:"varint,3,opt,name=dst_network_id,json=dstNetworkId,proto3" json:"dst_network_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -139,13 +137,6 @@ func (x *SignRequest) GetDataType() DataType {
 		return x.DataType
 	}
 	return DataType_TRANSACTION
-}
-
-func (x *SignRequest) GetAlgorithm() string {
-	if x != nil && x.Algorithm != nil {
-		return *x.Algorithm
-	}
-	return ""
 }
 
 func (x *SignRequest) GetDstNetworkId() uint32 {
@@ -219,7 +210,6 @@ type PublicKeyRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	NetworkId     uint32                 `protobuf:"varint,1,opt,name=network_id,json=networkId,proto3" json:"network_id,omitempty"`
 	DataType      DataType               `protobuf:"varint,2,opt,name=data_type,json=dataType,proto3,enum=signer.DataType" json:"data_type,omitempty"`
-	Algorithm     *string                `protobuf:"bytes,3,opt,name=algorithm,proto3,oneof" json:"algorithm,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -266,13 +256,6 @@ func (x *PublicKeyRequest) GetDataType() DataType {
 		return x.DataType
 	}
 	return DataType_TRANSACTION
-}
-
-func (x *PublicKeyRequest) GetAlgorithm() string {
-	if x != nil && x.Algorithm != nil {
-		return *x.Algorithm
-	}
-	return ""
 }
 
 type PublicKeyResponse struct {
@@ -331,28 +314,22 @@ var File_signer_signer_proto protoreflect.FileDescriptor
 
 const file_signer_signer_proto_rawDesc = "" +
 	"\n" +
-	"\x13signer/signer.proto\x12\x06signer\"\xb9\x01\n" +
+	"\x13signer/signer.proto\x12\x06signer\"\x88\x01\n" +
 	"\vSignRequest\x12$\n" +
 	"\x0esrc_network_id\x18\x01 \x01(\rR\fsrcNetworkId\x12-\n" +
-	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12!\n" +
-	"\talgorithm\x18\x05 \x01(\tH\x00R\talgorithm\x88\x01\x01\x12$\n" +
-	"\x0edst_network_id\x18\x03 \x01(\rR\fdstNetworkIdB\f\n" +
-	"\n" +
-	"_algorithm\"\x91\x01\n" +
+	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12$\n" +
+	"\x0edst_network_id\x18\x03 \x01(\rR\fdstNetworkId\"\x91\x01\n" +
 	"\x11SignatureResponse\x12*\n" +
 	"\x11signer_network_id\x18\x01 \x01(\rR\x0fsignerNetworkId\x12\x1c\n" +
 	"\tsignature\x18\x02 \x01(\fR\tsignature\x12#\n" +
 	"\n" +
 	"identifier\x18\x03 \x01(\rH\x00R\n" +
 	"identifier\x88\x01\x01B\r\n" +
-	"\v_identifier\"\x91\x01\n" +
+	"\v_identifier\"`\n" +
 	"\x10PublicKeyRequest\x12\x1d\n" +
 	"\n" +
 	"network_id\x18\x01 \x01(\rR\tnetworkId\x12-\n" +
-	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12!\n" +
-	"\talgorithm\x18\x03 \x01(\tH\x00R\talgorithm\x88\x01\x01B\f\n" +
-	"\n" +
-	"_algorithm\"f\n" +
+	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\"f\n" +
 	"\x11PublicKeyResponse\x12\x1d\n" +
 	"\n" +
 	"public_key\x18\x01 \x01(\fR\tpublicKey\x12#\n" +
@@ -407,9 +384,7 @@ func file_signer_signer_proto_init() {
 	if File_signer_signer_proto != nil {
 		return
 	}
-	file_signer_signer_proto_msgTypes[0].OneofWrappers = []any{}
 	file_signer_signer_proto_msgTypes[1].OneofWrappers = []any{}
-	file_signer_signer_proto_msgTypes[2].OneofWrappers = []any{}
 	file_signer_signer_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

@@ -1,0 +1,29 @@
+// Connector → Bridge (Go → Go).
+// BridgeSigner — data collector from the connector. It enriches requests with source network and proofs data.
+// BridgeSigner proxies calls to Orchestrator / signer nodes.
+syntax = "proto3";
+
+package bridge;
+
+import "signer/signer.proto";
+import "node/node.proto";
+
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/bridge;bridgepb";
+
+// BridgeSigner — data collector from the connector.
+// Provides lightweight access to the orchestrator / signer nodes.
+// It enriches request with source network and proofs data,
+// forwards to the Orchestrator.
+service BridgeSigner {
+  // Enriches with source data, forwards enriched request to the Orchestrator / signer nodes, returns signature.
+  rpc Sign(SignRequest) returns (signer.SignatureResponse);
+  // Returns Enclave's public key (proxied).
+  rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
+}
+
+message SignRequest {
+  bytes transfer_id = 1;
+  uint32 dst_network_id = 2;
+  signer.DataType data_type = 3;
+  node.SignData data = 4;
+}

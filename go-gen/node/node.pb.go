@@ -27,19 +27,10 @@ const (
 )
 
 type SignRequest struct {
-	state  protoimpl.MessageState `protogen:"open.v1"`
-	Common *signer.SignRequest    `protobuf:"bytes,1,opt,name=common,proto3" json:"common,omitempty"`
-	// Types that are valid to be assigned to SourceProof:
-	//
-	//	*SignRequest_EvmSource
-	//	*SignRequest_RgbSource
-	//	*SignRequest_ObsoleteSource
-	SourceProof isSignRequest_SourceProof `protobuf_oneof:"source_proof"`
-	// Types that are valid to be assigned to Data:
-	//
-	//	*SignRequest_EvmData
-	//	*SignRequest_RgbData
-	Data          isSignRequest_Data `protobuf_oneof:"data"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Common        *signer.SignRequest    `protobuf:"bytes,1,opt,name=common,proto3" json:"common,omitempty"`
+	SourceProof   *SourceProof           `protobuf:"bytes,2,opt,name=source_proof,json=sourceProof,proto3" json:"source_proof,omitempty"`
+	Data          *SignData              `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -81,102 +72,101 @@ func (x *SignRequest) GetCommon() *signer.SignRequest {
 	return nil
 }
 
-func (x *SignRequest) GetSourceProof() isSignRequest_SourceProof {
+func (x *SignRequest) GetSourceProof() *SourceProof {
 	if x != nil {
 		return x.SourceProof
 	}
 	return nil
 }
 
-func (x *SignRequest) GetEvmSource() *EvmSource {
-	if x != nil {
-		if x, ok := x.SourceProof.(*SignRequest_EvmSource); ok {
-			return x.EvmSource
-		}
-	}
-	return nil
-}
-
-func (x *SignRequest) GetRgbSource() *RgbSource {
-	if x != nil {
-		if x, ok := x.SourceProof.(*SignRequest_RgbSource); ok {
-			return x.RgbSource
-		}
-	}
-	return nil
-}
-
-func (x *SignRequest) GetObsoleteSource() []byte {
-	if x != nil {
-		if x, ok := x.SourceProof.(*SignRequest_ObsoleteSource); ok {
-			return x.ObsoleteSource
-		}
-	}
-	return nil
-}
-
-func (x *SignRequest) GetData() isSignRequest_Data {
+func (x *SignRequest) GetData() *SignData {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-func (x *SignRequest) GetEvmData() *EvmSignData {
+type SourceProof struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to SourceProof:
+	//
+	//	*SourceProof_Evm
+	//	*SourceProof_Rgb
+	SourceProof   isSourceProof_SourceProof `protobuf_oneof:"source_proof"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SourceProof) Reset() {
+	*x = SourceProof{}
+	mi := &file_node_node_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SourceProof) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SourceProof) ProtoMessage() {}
+
+func (x *SourceProof) ProtoReflect() protoreflect.Message {
+	mi := &file_node_node_proto_msgTypes[1]
 	if x != nil {
-		if x, ok := x.Data.(*SignRequest_EvmData); ok {
-			return x.EvmData
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SourceProof.ProtoReflect.Descriptor instead.
+func (*SourceProof) Descriptor() ([]byte, []int) {
+	return file_node_node_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SourceProof) GetSourceProof() isSourceProof_SourceProof {
+	if x != nil {
+		return x.SourceProof
+	}
+	return nil
+}
+
+func (x *SourceProof) GetEvm() *EvmSource {
+	if x != nil {
+		if x, ok := x.SourceProof.(*SourceProof_Evm); ok {
+			return x.Evm
 		}
 	}
 	return nil
 }
 
-func (x *SignRequest) GetRgbData() *RgbSignData {
+func (x *SourceProof) GetRgb() *RgbSource {
 	if x != nil {
-		if x, ok := x.Data.(*SignRequest_RgbData); ok {
-			return x.RgbData
+		if x, ok := x.SourceProof.(*SourceProof_Rgb); ok {
+			return x.Rgb
 		}
 	}
 	return nil
 }
 
-type isSignRequest_SourceProof interface {
-	isSignRequest_SourceProof()
+type isSourceProof_SourceProof interface {
+	isSourceProof_SourceProof()
 }
 
-type SignRequest_EvmSource struct {
-	EvmSource *EvmSource `protobuf:"bytes,2,opt,name=evm_source,json=evmSource,proto3,oneof"`
+type SourceProof_Evm struct {
+	Evm *EvmSource `protobuf:"bytes,1,opt,name=evm,proto3,oneof"`
 }
 
-type SignRequest_RgbSource struct {
-	RgbSource *RgbSource `protobuf:"bytes,3,opt,name=rgb_source,json=rgbSource,proto3,oneof"`
+type SourceProof_Rgb struct {
+	Rgb *RgbSource `protobuf:"bytes,2,opt,name=rgb,proto3,oneof"`
 }
 
-type SignRequest_ObsoleteSource struct {
-	ObsoleteSource []byte `protobuf:"bytes,99,opt,name=obsolete_source,json=obsoleteSource,proto3,oneof"` // INFO: Compatibility with unused chains.
-}
+func (*SourceProof_Evm) isSourceProof_SourceProof() {}
 
-func (*SignRequest_EvmSource) isSignRequest_SourceProof() {}
-
-func (*SignRequest_RgbSource) isSignRequest_SourceProof() {}
-
-func (*SignRequest_ObsoleteSource) isSignRequest_SourceProof() {}
-
-type isSignRequest_Data interface {
-	isSignRequest_Data()
-}
-
-type SignRequest_EvmData struct {
-	EvmData *EvmSignData `protobuf:"bytes,4,opt,name=evm_data,json=evmData,proto3,oneof"`
-}
-
-type SignRequest_RgbData struct {
-	RgbData *RgbSignData `protobuf:"bytes,5,opt,name=rgb_data,json=rgbData,proto3,oneof"`
-}
-
-func (*SignRequest_EvmData) isSignRequest_Data() {}
-
-func (*SignRequest_RgbData) isSignRequest_Data() {}
+func (*SourceProof_Rgb) isSourceProof_SourceProof() {}
 
 type EvmSource struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -189,7 +179,7 @@ type EvmSource struct {
 
 func (x *EvmSource) Reset() {
 	*x = EvmSource{}
-	mi := &file_node_node_proto_msgTypes[1]
+	mi := &file_node_node_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -201,7 +191,7 @@ func (x *EvmSource) String() string {
 func (*EvmSource) ProtoMessage() {}
 
 func (x *EvmSource) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[1]
+	mi := &file_node_node_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -214,7 +204,7 @@ func (x *EvmSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvmSource.ProtoReflect.Descriptor instead.
 func (*EvmSource) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{1}
+	return file_node_node_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *EvmSource) GetTxHash() string {
@@ -249,7 +239,7 @@ type RgbSource struct {
 
 func (x *RgbSource) Reset() {
 	*x = RgbSource{}
-	mi := &file_node_node_proto_msgTypes[2]
+	mi := &file_node_node_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -261,7 +251,7 @@ func (x *RgbSource) String() string {
 func (*RgbSource) ProtoMessage() {}
 
 func (x *RgbSource) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[2]
+	mi := &file_node_node_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -274,7 +264,7 @@ func (x *RgbSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RgbSource.ProtoReflect.Descriptor instead.
 func (*RgbSource) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{2}
+	return file_node_node_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *RgbSource) GetOperationIdx() uint64 {
@@ -298,6 +288,88 @@ func (x *RgbSource) GetConsignmentHash() []byte {
 	return nil
 }
 
+type SignData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Data:
+	//
+	//	*SignData_Evm
+	//	*SignData_Rgb
+	Data          isSignData_Data `protobuf_oneof:"data"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignData) Reset() {
+	*x = SignData{}
+	mi := &file_node_node_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignData) ProtoMessage() {}
+
+func (x *SignData) ProtoReflect() protoreflect.Message {
+	mi := &file_node_node_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignData.ProtoReflect.Descriptor instead.
+func (*SignData) Descriptor() ([]byte, []int) {
+	return file_node_node_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SignData) GetData() isSignData_Data {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *SignData) GetEvm() *EvmSignData {
+	if x != nil {
+		if x, ok := x.Data.(*SignData_Evm); ok {
+			return x.Evm
+		}
+	}
+	return nil
+}
+
+func (x *SignData) GetRgb() *RgbSignData {
+	if x != nil {
+		if x, ok := x.Data.(*SignData_Rgb); ok {
+			return x.Rgb
+		}
+	}
+	return nil
+}
+
+type isSignData_Data interface {
+	isSignData_Data()
+}
+
+type SignData_Evm struct {
+	Evm *EvmSignData `protobuf:"bytes,1,opt,name=evm,proto3,oneof"`
+}
+
+type SignData_Rgb struct {
+	Rgb *RgbSignData `protobuf:"bytes,2,opt,name=rgb,proto3,oneof"`
+}
+
+func (*SignData_Evm) isSignData_Data() {}
+
+func (*SignData_Rgb) isSignData_Data() {}
+
 type EvmSignData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CallData      []byte                 `protobuf:"bytes,1,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
@@ -309,7 +381,7 @@ type EvmSignData struct {
 
 func (x *EvmSignData) Reset() {
 	*x = EvmSignData{}
-	mi := &file_node_node_proto_msgTypes[3]
+	mi := &file_node_node_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -321,7 +393,7 @@ func (x *EvmSignData) String() string {
 func (*EvmSignData) ProtoMessage() {}
 
 func (x *EvmSignData) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[3]
+	mi := &file_node_node_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -334,7 +406,7 @@ func (x *EvmSignData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvmSignData.ProtoReflect.Descriptor instead.
 func (*EvmSignData) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{3}
+	return file_node_node_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *EvmSignData) GetCallData() []byte {
@@ -367,7 +439,7 @@ type RgbSignData struct {
 
 func (x *RgbSignData) Reset() {
 	*x = RgbSignData{}
-	mi := &file_node_node_proto_msgTypes[4]
+	mi := &file_node_node_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -379,7 +451,7 @@ func (x *RgbSignData) String() string {
 func (*RgbSignData) ProtoMessage() {}
 
 func (x *RgbSignData) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[4]
+	mi := &file_node_node_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -392,7 +464,7 @@ func (x *RgbSignData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RgbSignData.ProtoReflect.Descriptor instead.
 func (*RgbSignData) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{4}
+	return file_node_node_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RgbSignData) GetInputs() []int64 {
@@ -406,18 +478,15 @@ var File_node_node_proto protoreflect.FileDescriptor
 
 const file_node_node_proto_rawDesc = "" +
 	"\n" +
-	"\x0fnode/node.proto\x12\x04node\x1a\x13signer/signer.proto\"\xc1\x02\n" +
+	"\x0fnode/node.proto\x12\x04node\x1a\x13signer/signer.proto\"\x94\x01\n" +
 	"\vSignRequest\x12+\n" +
-	"\x06common\x18\x01 \x01(\v2\x13.signer.SignRequestR\x06common\x120\n" +
-	"\n" +
-	"evm_source\x18\x02 \x01(\v2\x0f.node.EvmSourceH\x00R\tevmSource\x120\n" +
-	"\n" +
-	"rgb_source\x18\x03 \x01(\v2\x0f.node.RgbSourceH\x00R\trgbSource\x12)\n" +
-	"\x0fobsolete_source\x18c \x01(\fH\x00R\x0eobsoleteSource\x12.\n" +
-	"\bevm_data\x18\x04 \x01(\v2\x11.node.EvmSignDataH\x01R\aevmData\x12.\n" +
-	"\brgb_data\x18\x05 \x01(\v2\x11.node.RgbSignDataH\x01R\argbDataB\x0e\n" +
-	"\fsource_proofB\x06\n" +
-	"\x04data\"V\n" +
+	"\x06common\x18\x01 \x01(\v2\x13.signer.SignRequestR\x06common\x124\n" +
+	"\fsource_proof\x18\x02 \x01(\v2\x11.node.SourceProofR\vsourceProof\x12\"\n" +
+	"\x04data\x18\x03 \x01(\v2\x0e.node.SignDataR\x04data\"g\n" +
+	"\vSourceProof\x12#\n" +
+	"\x03evm\x18\x01 \x01(\v2\x0f.node.EvmSourceH\x00R\x03evm\x12#\n" +
+	"\x03rgb\x18\x02 \x01(\v2\x0f.node.RgbSourceH\x00R\x03rgbB\x0e\n" +
+	"\fsource_proof\"V\n" +
 	"\tEvmSource\x12\x17\n" +
 	"\atx_hash\x18\x01 \x01(\tR\x06txHash\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
@@ -425,7 +494,11 @@ const file_node_node_proto_rawDesc = "" +
 	"\tRgbSource\x12#\n" +
 	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12 \n" +
 	"\vconsignment\x18\x02 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x03 \x01(\fR\x0fconsignmentHash\"\\\n" +
+	"\x10consignment_hash\x18\x03 \x01(\fR\x0fconsignmentHash\"`\n" +
+	"\bSignData\x12%\n" +
+	"\x03evm\x18\x01 \x01(\v2\x11.node.EvmSignDataH\x00R\x03evm\x12%\n" +
+	"\x03rgb\x18\x02 \x01(\v2\x11.node.RgbSignDataH\x00R\x03rgbB\x06\n" +
+	"\x04data\"\\\n" +
 	"\vEvmSignData\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
@@ -448,33 +521,37 @@ func file_node_node_proto_rawDescGZIP() []byte {
 	return file_node_node_proto_rawDescData
 }
 
-var file_node_node_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_node_node_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_node_node_proto_goTypes = []any{
 	(*SignRequest)(nil),              // 0: node.SignRequest
-	(*EvmSource)(nil),                // 1: node.EvmSource
-	(*RgbSource)(nil),                // 2: node.RgbSource
-	(*EvmSignData)(nil),              // 3: node.EvmSignData
-	(*RgbSignData)(nil),              // 4: node.RgbSignData
-	(*signer.SignRequest)(nil),       // 5: signer.SignRequest
-	(*signer.PublicKeyRequest)(nil),  // 6: signer.PublicKeyRequest
-	(*signer.SignatureResponse)(nil), // 7: signer.SignatureResponse
-	(*signer.PublicKeyResponse)(nil), // 8: signer.PublicKeyResponse
+	(*SourceProof)(nil),              // 1: node.SourceProof
+	(*EvmSource)(nil),                // 2: node.EvmSource
+	(*RgbSource)(nil),                // 3: node.RgbSource
+	(*SignData)(nil),                 // 4: node.SignData
+	(*EvmSignData)(nil),              // 5: node.EvmSignData
+	(*RgbSignData)(nil),              // 6: node.RgbSignData
+	(*signer.SignRequest)(nil),       // 7: signer.SignRequest
+	(*signer.PublicKeyRequest)(nil),  // 8: signer.PublicKeyRequest
+	(*signer.SignatureResponse)(nil), // 9: signer.SignatureResponse
+	(*signer.PublicKeyResponse)(nil), // 10: signer.PublicKeyResponse
 }
 var file_node_node_proto_depIdxs = []int32{
-	5, // 0: node.SignRequest.common:type_name -> signer.SignRequest
-	1, // 1: node.SignRequest.evm_source:type_name -> node.EvmSource
-	2, // 2: node.SignRequest.rgb_source:type_name -> node.RgbSource
-	3, // 3: node.SignRequest.evm_data:type_name -> node.EvmSignData
-	4, // 4: node.SignRequest.rgb_data:type_name -> node.RgbSignData
-	0, // 5: node.FederatedSignerNode.Sign:input_type -> node.SignRequest
-	6, // 6: node.FederatedSignerNode.PublicKey:input_type -> signer.PublicKeyRequest
-	7, // 7: node.FederatedSignerNode.Sign:output_type -> signer.SignatureResponse
-	8, // 8: node.FederatedSignerNode.PublicKey:output_type -> signer.PublicKeyResponse
-	7, // [7:9] is the sub-list for method output_type
-	5, // [5:7] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	7,  // 0: node.SignRequest.common:type_name -> signer.SignRequest
+	1,  // 1: node.SignRequest.source_proof:type_name -> node.SourceProof
+	4,  // 2: node.SignRequest.data:type_name -> node.SignData
+	2,  // 3: node.SourceProof.evm:type_name -> node.EvmSource
+	3,  // 4: node.SourceProof.rgb:type_name -> node.RgbSource
+	5,  // 5: node.SignData.evm:type_name -> node.EvmSignData
+	6,  // 6: node.SignData.rgb:type_name -> node.RgbSignData
+	0,  // 7: node.FederatedSignerNode.Sign:input_type -> node.SignRequest
+	8,  // 8: node.FederatedSignerNode.PublicKey:input_type -> signer.PublicKeyRequest
+	9,  // 9: node.FederatedSignerNode.Sign:output_type -> signer.SignatureResponse
+	10, // 10: node.FederatedSignerNode.PublicKey:output_type -> signer.PublicKeyResponse
+	9,  // [9:11] is the sub-list for method output_type
+	7,  // [7:9] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_node_node_proto_init() }
@@ -482,12 +559,13 @@ func file_node_node_proto_init() {
 	if File_node_node_proto != nil {
 		return
 	}
-	file_node_node_proto_msgTypes[0].OneofWrappers = []any{
-		(*SignRequest_EvmSource)(nil),
-		(*SignRequest_RgbSource)(nil),
-		(*SignRequest_ObsoleteSource)(nil),
-		(*SignRequest_EvmData)(nil),
-		(*SignRequest_RgbData)(nil),
+	file_node_node_proto_msgTypes[1].OneofWrappers = []any{
+		(*SourceProof_Evm)(nil),
+		(*SourceProof_Rgb)(nil),
+	}
+	file_node_node_proto_msgTypes[4].OneofWrappers = []any{
+		(*SignData_Evm)(nil),
+		(*SignData_Rgb)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -495,7 +573,7 @@ func file_node_node_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_node_node_proto_rawDesc), len(file_node_node_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
