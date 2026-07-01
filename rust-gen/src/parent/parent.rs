@@ -168,5 +168,52 @@ pub struct SubmitHeadersResponse {
     #[prost(uint32, tag="3")]
     pub headers_accepted: u32,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AttestedPublicKeyRequest {
+    /// MUST be 32 bytes; embedded in NSM doc
+    #[prost(bytes="vec", tag="1")]
+    pub nonce: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AttestedPublicKeyResponse {
+    /// 20 bytes
+    #[prost(bytes="vec", tag="1")]
+    pub evm_address: ::prost::alloc::vec::Vec<u8>,
+    /// 64 bytes (X||Y) — ALSO present in attestation_doc.public_key
+    #[prost(bytes="vec", tag="2")]
+    pub evm_uncompressed_pub: ::prost::alloc::vec::Vec<u8>,
+    /// 33 bytes
+    #[prost(bytes="vec", tag="3")]
+    pub btc_compressed_pub: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag="4")]
+    pub btc_xpub: ::prost::alloc::string::String,
+    /// 4 bytes
+    #[prost(bytes="vec", tag="5")]
+    pub master_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag="6")]
+    pub account_xpub_vanilla: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub account_xpub_colored: ::prost::alloc::string::String,
+    /// COSE_Sign1 NSM doc (real) or raw CBOR (mock)
+    #[prost(bytes="vec", tag="8")]
+    pub attestation_doc: ::prost::alloc::vec::Vec<u8>,
+    /// Bridge config pinned at enclave boot (EVM_CHAIN_ID / BRIDGE_CONTRACT /
+    /// RGB_ASSET_ID). Zero/empty means "not configured". These are included in
+    /// the canonical bundle hashed into attestation.user_data so a verifier
+    /// can prove the enclave is provisioned for a specific chain/contract/asset.
+    #[prost(uint64, tag="9")]
+    pub chain_id: u64,
+    /// 20 bytes (zeros = unset)
+    #[prost(bytes="vec", tag="10")]
+    pub bridge_contract: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag="11")]
+    pub rgb_asset_id: ::prost::alloc::string::String,
+    /// 64 bytes — separate gas TX key
+    #[prost(bytes="vec", tag="12")]
+    pub evm_gas_tx_uncompressed_pub: ::prost::alloc::vec::Vec<u8>,
+    /// 20 bytes — Ethereum address of gas TX key
+    #[prost(bytes="vec", tag="13")]
+    pub evm_gas_tx_address: ::prost::alloc::vec::Vec<u8>,
+}
 include!("parent.tonic.rs");
 // @@protoc_insertion_point(module)

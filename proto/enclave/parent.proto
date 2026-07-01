@@ -31,6 +31,13 @@ service ParentService {
 
   // Pushes a batch of Bitcoin block headers into the enclave's cache.
   rpc SubmitHeaders(SubmitHeadersRequest) returns (SubmitHeadersResponse);
+
+  // Returns the bridge's public-key bundle along with an NSM attestation
+  // document binding the EVM signing pubkey (in `public_key` field) and a
+  // sha256 commitment over the full bundle (in `user_data` field) to the
+  // running enclave's PCRs. The caller-supplied 32-byte `nonce` is echoed
+  // in the doc and MUST be checked for equality on verify (replay defence).
+  rpc AttestedPublicKey(AttestedPublicKeyRequest) returns (AttestedPublicKeyResponse);
 }
 
 message SignRequest {
@@ -46,11 +53,11 @@ message SourceProof {
   uint32 source_network_id = 1;
 
   // normalized, chain-agnostic
-  string token      = 2;
-  uint64 amount     = 3;
+  string token = 2;
+  uint64 amount = 3;
   uint64 commission = 4;
-  string recipient  = 5;
-  bool   finalized  = 6;
+  string recipient = 5;
+  bool finalized = 6;
 
   oneof chain {
     EvmSource evm = 10;
@@ -59,37 +66,37 @@ message SourceProof {
 }
 
 message EvmSource {
-  bytes tx_hash = 1;  // 32-byte EVM tx hash of the source FundsIn event
+  bytes tx_hash = 1; // 32-byte EVM tx hash of the source FundsIn event
 }
 
 message RgbSource {
-  bytes  consignment      = 1;
-  bytes  consignment_hash = 2;  // keccak256(consignment)
-  uint64 rgb_amount       = 3;
-  string rgb_asset_id     = 4;
+  bytes consignment = 1;
+  bytes consignment_hash = 2; // keccak256(consignment)
+  uint64 rgb_amount = 3;
+  string rgb_asset_id = 4;
   repeated MerkleProofEntry merkle_proofs = 5;
 }
 
 // Proof that a Bitcoin transaction is included in a specific block.
 // Listener fetches these from Esplora and passes to Enclave Parent inside EnrichedEvmPayload.
 message MerkleProofEntry {
-  bytes  txid         = 1;  // 32 bytes — transaction being proven
-  uint32 block_height = 2;  // block number where the tx was included
-  uint32 tx_position  = 3;  // position of tx in the block's tx list
-  repeated bytes merkle_path = 4;  // sibling hashes from leaf to root (each 32 bytes)
+  bytes txid = 1; // 32 bytes — transaction being proven
+  uint32 block_height = 2; // block number where the tx was included
+  uint32 tx_position = 3; // position of tx in the block's tx list
+  repeated bytes merkle_path = 4; // sibling hashes from leaf to root (each 32 bytes)
 }
 
 message EnrichedRgbPayload {
   uint64 operation_idx = 1;
-  bytes  psbt_bytes = 2;
+  bytes psbt_bytes = 2;
   uint64 psbt_output_amount = 3;
 }
 
 message EnrichedEvmPayload {
-  bytes  call_data = 1;
+  bytes call_data = 1;
   uint64 deadline = 2;
   uint64 chain_id = 3;
-  bytes  proxy_contract = 4;
+  bytes proxy_contract = 4;
   uint64 calldata_amount = 5;
   uint64 calldata_commission = 6;
   uint64 nonce = 7;
@@ -119,16 +126,42 @@ message GetLastSavedBlockRequest {}
 
 message GetLastSavedBlockResponse {
   uint32 block_height = 1;
-  bytes  block_hash = 2;   // 32 bytes
+  bytes block_hash = 2; // 32 bytes
 }
 
 message SubmitHeadersRequest {
-  repeated bytes headers = 1;   // raw 80-byte Bitcoin headers (batch of up to ~500)
-  uint32 start_height = 2;     // block number of the first header in this batch
+  repeated bytes headers = 1; // raw 80-byte Bitcoin headers (batch of up to ~500)
+  uint32 start_height = 2; // block number of the first header in this batch
 }
 
 message SubmitHeadersResponse {
-  uint32 last_block_height = 1;   // enclave's latest block after processing
-  bytes  last_block_hash = 2;     // 32 bytes
-  uint32 headers_accepted = 3;   // how many from the batch were valid
+  uint32 last_block_height = 1; // enclave's latest block after processing
+  bytes last_block_hash = 2; // 32 bytes
+  uint32 headers_accepted = 3; // how many from the batch were valid
+}
+
+message AttestedPublicKeyRequest {
+  bytes nonce = 1; // MUST be 32 bytes; embedded in NSM doc
+}
+
+message AttestedPublicKeyResponse {
+  bytes evm_address = 1; // 20 bytes
+  bytes evm_uncompressed_pub = 2; // 64 bytes (X||Y) — ALSO present in attestation_doc.public_key
+  bytes btc_compressed_pub = 3; // 33 bytes
+  string btc_xpub = 4;
+  bytes master_fingerprint = 5; // 4 bytes
+  string account_xpub_vanilla = 6;
+  string account_xpub_colored = 7;
+  bytes attestation_doc = 8; // COSE_Sign1 NSM doc (real) or raw CBOR (mock)
+
+  // Bridge config pinned at enclave boot (EVM_CHAIN_ID / BRIDGE_CONTRACT /
+  // RGB_ASSET_ID). Zero/empty means "not configured". These are included in
+  // the canonical bundle hashed into attestation.user_data so a verifier
+  // can prove the enclave is provisioned for a specific chain/contract/asset.
+  uint64 chain_id = 9;
+  bytes bridge_contract = 10; // 20 bytes (zeros = unset)
+  string rgb_asset_id = 11;
+
+  bytes evm_gas_tx_uncompressed_pub = 12; // 64 bytes — separate gas TX key
+  bytes evm_gas_tx_address = 13; // 20 bytes — Ethereum address of gas TX key
 }

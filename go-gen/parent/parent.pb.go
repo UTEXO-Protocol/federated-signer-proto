@@ -989,6 +989,194 @@ func (x *SubmitHeadersResponse) GetHeadersAccepted() uint32 {
 	return 0
 }
 
+type AttestedPublicKeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Nonce         []byte                 `protobuf:"bytes,1,opt,name=nonce,proto3" json:"nonce,omitempty"` // MUST be 32 bytes; embedded in NSM doc
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AttestedPublicKeyRequest) Reset() {
+	*x = AttestedPublicKeyRequest{}
+	mi := &file_enclave_parent_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AttestedPublicKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AttestedPublicKeyRequest) ProtoMessage() {}
+
+func (x *AttestedPublicKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_parent_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AttestedPublicKeyRequest.ProtoReflect.Descriptor instead.
+func (*AttestedPublicKeyRequest) Descriptor() ([]byte, []int) {
+	return file_enclave_parent_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *AttestedPublicKeyRequest) GetNonce() []byte {
+	if x != nil {
+		return x.Nonce
+	}
+	return nil
+}
+
+type AttestedPublicKeyResponse struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	EvmAddress         []byte                 `protobuf:"bytes,1,opt,name=evm_address,json=evmAddress,proto3" json:"evm_address,omitempty"`                           // 20 bytes
+	EvmUncompressedPub []byte                 `protobuf:"bytes,2,opt,name=evm_uncompressed_pub,json=evmUncompressedPub,proto3" json:"evm_uncompressed_pub,omitempty"` // 64 bytes (X||Y) — ALSO present in attestation_doc.public_key
+	BtcCompressedPub   []byte                 `protobuf:"bytes,3,opt,name=btc_compressed_pub,json=btcCompressedPub,proto3" json:"btc_compressed_pub,omitempty"`       // 33 bytes
+	BtcXpub            string                 `protobuf:"bytes,4,opt,name=btc_xpub,json=btcXpub,proto3" json:"btc_xpub,omitempty"`
+	MasterFingerprint  []byte                 `protobuf:"bytes,5,opt,name=master_fingerprint,json=masterFingerprint,proto3" json:"master_fingerprint,omitempty"` // 4 bytes
+	AccountXpubVanilla string                 `protobuf:"bytes,6,opt,name=account_xpub_vanilla,json=accountXpubVanilla,proto3" json:"account_xpub_vanilla,omitempty"`
+	AccountXpubColored string                 `protobuf:"bytes,7,opt,name=account_xpub_colored,json=accountXpubColored,proto3" json:"account_xpub_colored,omitempty"`
+	AttestationDoc     []byte                 `protobuf:"bytes,8,opt,name=attestation_doc,json=attestationDoc,proto3" json:"attestation_doc,omitempty"` // COSE_Sign1 NSM doc (real) or raw CBOR (mock)
+	// Bridge config pinned at enclave boot (EVM_CHAIN_ID / BRIDGE_CONTRACT /
+	// RGB_ASSET_ID). Zero/empty means "not configured". These are included in
+	// the canonical bundle hashed into attestation.user_data so a verifier
+	// can prove the enclave is provisioned for a specific chain/contract/asset.
+	ChainId                 uint64 `protobuf:"varint,9,opt,name=chain_id,json=chainId,proto3" json:"chain_id,omitempty"`
+	BridgeContract          []byte `protobuf:"bytes,10,opt,name=bridge_contract,json=bridgeContract,proto3" json:"bridge_contract,omitempty"` // 20 bytes (zeros = unset)
+	RgbAssetId              string `protobuf:"bytes,11,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`
+	EvmGasTxUncompressedPub []byte `protobuf:"bytes,12,opt,name=evm_gas_tx_uncompressed_pub,json=evmGasTxUncompressedPub,proto3" json:"evm_gas_tx_uncompressed_pub,omitempty"` // 64 bytes — separate gas TX key
+	EvmGasTxAddress         []byte `protobuf:"bytes,13,opt,name=evm_gas_tx_address,json=evmGasTxAddress,proto3" json:"evm_gas_tx_address,omitempty"`                           // 20 bytes — Ethereum address of gas TX key
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *AttestedPublicKeyResponse) Reset() {
+	*x = AttestedPublicKeyResponse{}
+	mi := &file_enclave_parent_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AttestedPublicKeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AttestedPublicKeyResponse) ProtoMessage() {}
+
+func (x *AttestedPublicKeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_parent_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AttestedPublicKeyResponse.ProtoReflect.Descriptor instead.
+func (*AttestedPublicKeyResponse) Descriptor() ([]byte, []int) {
+	return file_enclave_parent_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *AttestedPublicKeyResponse) GetEvmAddress() []byte {
+	if x != nil {
+		return x.EvmAddress
+	}
+	return nil
+}
+
+func (x *AttestedPublicKeyResponse) GetEvmUncompressedPub() []byte {
+	if x != nil {
+		return x.EvmUncompressedPub
+	}
+	return nil
+}
+
+func (x *AttestedPublicKeyResponse) GetBtcCompressedPub() []byte {
+	if x != nil {
+		return x.BtcCompressedPub
+	}
+	return nil
+}
+
+func (x *AttestedPublicKeyResponse) GetBtcXpub() string {
+	if x != nil {
+		return x.BtcXpub
+	}
+	return ""
+}
+
+func (x *AttestedPublicKeyResponse) GetMasterFingerprint() []byte {
+	if x != nil {
+		return x.MasterFingerprint
+	}
+	return nil
+}
+
+func (x *AttestedPublicKeyResponse) GetAccountXpubVanilla() string {
+	if x != nil {
+		return x.AccountXpubVanilla
+	}
+	return ""
+}
+
+func (x *AttestedPublicKeyResponse) GetAccountXpubColored() string {
+	if x != nil {
+		return x.AccountXpubColored
+	}
+	return ""
+}
+
+func (x *AttestedPublicKeyResponse) GetAttestationDoc() []byte {
+	if x != nil {
+		return x.AttestationDoc
+	}
+	return nil
+}
+
+func (x *AttestedPublicKeyResponse) GetChainId() uint64 {
+	if x != nil {
+		return x.ChainId
+	}
+	return 0
+}
+
+func (x *AttestedPublicKeyResponse) GetBridgeContract() []byte {
+	if x != nil {
+		return x.BridgeContract
+	}
+	return nil
+}
+
+func (x *AttestedPublicKeyResponse) GetRgbAssetId() string {
+	if x != nil {
+		return x.RgbAssetId
+	}
+	return ""
+}
+
+func (x *AttestedPublicKeyResponse) GetEvmGasTxUncompressedPub() []byte {
+	if x != nil {
+		return x.EvmGasTxUncompressedPub
+	}
+	return nil
+}
+
+func (x *AttestedPublicKeyResponse) GetEvmGasTxAddress() []byte {
+	if x != nil {
+		return x.EvmGasTxAddress
+	}
+	return nil
+}
+
 var File_enclave_parent_proto protoreflect.FileDescriptor
 
 const file_enclave_parent_proto_rawDesc = "" +
@@ -1065,7 +1253,26 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x15SubmitHeadersResponse\x12*\n" +
 	"\x11last_block_height\x18\x01 \x01(\rR\x0flastBlockHeight\x12&\n" +
 	"\x0flast_block_hash\x18\x02 \x01(\fR\rlastBlockHash\x12)\n" +
-	"\x10headers_accepted\x18\x03 \x01(\rR\x0fheadersAccepted2\xac\x03\n" +
+	"\x10headers_accepted\x18\x03 \x01(\rR\x0fheadersAccepted\"0\n" +
+	"\x18AttestedPublicKeyRequest\x12\x14\n" +
+	"\x05nonce\x18\x01 \x01(\fR\x05nonce\"\xc4\x04\n" +
+	"\x19AttestedPublicKeyResponse\x12\x1f\n" +
+	"\vevm_address\x18\x01 \x01(\fR\n" +
+	"evmAddress\x120\n" +
+	"\x14evm_uncompressed_pub\x18\x02 \x01(\fR\x12evmUncompressedPub\x12,\n" +
+	"\x12btc_compressed_pub\x18\x03 \x01(\fR\x10btcCompressedPub\x12\x19\n" +
+	"\bbtc_xpub\x18\x04 \x01(\tR\abtcXpub\x12-\n" +
+	"\x12master_fingerprint\x18\x05 \x01(\fR\x11masterFingerprint\x120\n" +
+	"\x14account_xpub_vanilla\x18\x06 \x01(\tR\x12accountXpubVanilla\x120\n" +
+	"\x14account_xpub_colored\x18\a \x01(\tR\x12accountXpubColored\x12'\n" +
+	"\x0fattestation_doc\x18\b \x01(\fR\x0eattestationDoc\x12\x19\n" +
+	"\bchain_id\x18\t \x01(\x04R\achainId\x12'\n" +
+	"\x0fbridge_contract\x18\n" +
+	" \x01(\fR\x0ebridgeContract\x12 \n" +
+	"\frgb_asset_id\x18\v \x01(\tR\n" +
+	"rgbAssetId\x12<\n" +
+	"\x1bevm_gas_tx_uncompressed_pub\x18\f \x01(\fR\x17evmGasTxUncompressedPub\x12+\n" +
+	"\x12evm_gas_tx_address\x18\r \x01(\fR\x0fevmGasTxAddress2\x86\x04\n" +
 	"\rParentService\x126\n" +
 	"\x04Sign\x12\x13.parent.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponse\x12C\n" +
@@ -1073,7 +1280,8 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"Initialize\x12\x19.parent.InitializeRequest\x1a\x1a.parent.InitializeResponse\x124\n" +
 	"\x05Clone\x12\x14.parent.CloneRequest\x1a\x15.parent.CloneResponse\x12X\n" +
 	"\x11GetLastSavedBlock\x12 .parent.GetLastSavedBlockRequest\x1a!.parent.GetLastSavedBlockResponse\x12L\n" +
-	"\rSubmitHeaders\x12\x1c.parent.SubmitHeadersRequest\x1a\x1d.parent.SubmitHeadersResponseBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/parent;parentpbb\x06proto3"
+	"\rSubmitHeaders\x12\x1c.parent.SubmitHeadersRequest\x1a\x1d.parent.SubmitHeadersResponse\x12X\n" +
+	"\x11AttestedPublicKey\x12 .parent.AttestedPublicKeyRequest\x1a!.parent.AttestedPublicKeyResponseBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/parent;parentpbb\x06proto3"
 
 var (
 	file_enclave_parent_proto_rawDescOnce sync.Once
@@ -1087,7 +1295,7 @@ func file_enclave_parent_proto_rawDescGZIP() []byte {
 	return file_enclave_parent_proto_rawDescData
 }
 
-var file_enclave_parent_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_enclave_parent_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_enclave_parent_proto_goTypes = []any{
 	(*SignRequest)(nil),               // 0: parent.SignRequest
 	(*SourceProof)(nil),               // 1: parent.SourceProof
@@ -1104,13 +1312,15 @@ var file_enclave_parent_proto_goTypes = []any{
 	(*GetLastSavedBlockResponse)(nil), // 12: parent.GetLastSavedBlockResponse
 	(*SubmitHeadersRequest)(nil),      // 13: parent.SubmitHeadersRequest
 	(*SubmitHeadersResponse)(nil),     // 14: parent.SubmitHeadersResponse
-	(*signer.SignRequest)(nil),        // 15: signer.SignRequest
-	(*signer.PublicKeyRequest)(nil),   // 16: signer.PublicKeyRequest
-	(*signer.SignatureResponse)(nil),  // 17: signer.SignatureResponse
-	(*signer.PublicKeyResponse)(nil),  // 18: signer.PublicKeyResponse
+	(*AttestedPublicKeyRequest)(nil),  // 15: parent.AttestedPublicKeyRequest
+	(*AttestedPublicKeyResponse)(nil), // 16: parent.AttestedPublicKeyResponse
+	(*signer.SignRequest)(nil),        // 17: signer.SignRequest
+	(*signer.PublicKeyRequest)(nil),   // 18: signer.PublicKeyRequest
+	(*signer.SignatureResponse)(nil),  // 19: signer.SignatureResponse
+	(*signer.PublicKeyResponse)(nil),  // 20: signer.PublicKeyResponse
 }
 var file_enclave_parent_proto_depIdxs = []int32{
-	15, // 0: parent.SignRequest.common:type_name -> signer.SignRequest
+	17, // 0: parent.SignRequest.common:type_name -> signer.SignRequest
 	1,  // 1: parent.SignRequest.source:type_name -> parent.SourceProof
 	6,  // 2: parent.SignRequest.evm_data:type_name -> parent.EnrichedEvmPayload
 	5,  // 3: parent.SignRequest.rgb_data:type_name -> parent.EnrichedRgbPayload
@@ -1118,19 +1328,21 @@ var file_enclave_parent_proto_depIdxs = []int32{
 	3,  // 5: parent.SourceProof.rgb:type_name -> parent.RgbSource
 	4,  // 6: parent.RgbSource.merkle_proofs:type_name -> parent.MerkleProofEntry
 	0,  // 7: parent.ParentService.Sign:input_type -> parent.SignRequest
-	16, // 8: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
+	18, // 8: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
 	7,  // 9: parent.ParentService.Initialize:input_type -> parent.InitializeRequest
 	9,  // 10: parent.ParentService.Clone:input_type -> parent.CloneRequest
 	11, // 11: parent.ParentService.GetLastSavedBlock:input_type -> parent.GetLastSavedBlockRequest
 	13, // 12: parent.ParentService.SubmitHeaders:input_type -> parent.SubmitHeadersRequest
-	17, // 13: parent.ParentService.Sign:output_type -> signer.SignatureResponse
-	18, // 14: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
-	8,  // 15: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
-	10, // 16: parent.ParentService.Clone:output_type -> parent.CloneResponse
-	12, // 17: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
-	14, // 18: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
-	13, // [13:19] is the sub-list for method output_type
-	7,  // [7:13] is the sub-list for method input_type
+	15, // 13: parent.ParentService.AttestedPublicKey:input_type -> parent.AttestedPublicKeyRequest
+	19, // 14: parent.ParentService.Sign:output_type -> signer.SignatureResponse
+	20, // 15: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
+	8,  // 16: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
+	10, // 17: parent.ParentService.Clone:output_type -> parent.CloneResponse
+	12, // 18: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
+	14, // 19: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
+	16, // 20: parent.ParentService.AttestedPublicKey:output_type -> parent.AttestedPublicKeyResponse
+	14, // [14:21] is the sub-list for method output_type
+	7,  // [7:14] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
 	7,  // [7:7] is the sub-list for extension extendee
 	0,  // [0:7] is the sub-list for field type_name
@@ -1155,7 +1367,7 @@ func file_enclave_parent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enclave_parent_proto_rawDesc), len(file_enclave_parent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
