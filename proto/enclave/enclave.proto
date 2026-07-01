@@ -159,23 +159,6 @@ message EvmSignatureResponse {
   bytes signature = 1; // 65-byte Ethereum signature: r || s || v.
 }
 
-// Transitional composite used by the current PSBT validation pipeline.
-message SignPsbtRequest {
-  bytes evm_tx_hash = 1; // 32-byte source EVM transaction hash.
-  uint64 operation_idx = 2; // Source operation index queried by the listener.
-  bool evm_event_valid = 3; // Whether the listener validated the source EVM event.
-  bool evm_event_finalized = 4; // Whether the source EVM event is finalized.
-  bytes evm_token = 5; // 20-byte ERC-20 address; empty for native currency.
-  uint64 evm_amount = 6; // Deposit amount from the source FundsIn event.
-  bytes evm_recipient = 7; // 20-byte recipient address.
-  uint64 evm_commission = 8; // Commission reported by the source event.
-  bytes psbt_bytes = 9; // Serialized PSBT to sign.
-  uint64 psbt_output_amount = 10; // Total non-change output amount.
-  string rgb_asset_id = 11; // RGB asset identifier associated with the transfer.
-  bytes consignment = 12; // Raw RGB consignment bytes.
-  bytes consignment_hash = 13; // keccak256(consignment).
-}
-
 message SignedPsbtResponse {
   bytes signed_psbt = 1; // Serialized PSBT with enclave partial signatures.
   uint32 inputs_signed = 2; // Number of inputs signed by the enclave.
