@@ -313,49 +313,6 @@ pub struct EvmSignatureResponse {
     #[prost(bytes="vec", tag="1")]
     pub signature: ::prost::alloc::vec::Vec<u8>,
 }
-/// Transitional composite used by the current PSBT validation pipeline.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct SignPsbtRequest {
-    /// 32-byte source EVM transaction hash.
-    #[prost(bytes="vec", tag="1")]
-    pub evm_tx_hash: ::prost::alloc::vec::Vec<u8>,
-    /// Source operation index queried by the listener.
-    #[prost(uint64, tag="2")]
-    pub operation_idx: u64,
-    /// Whether the listener validated the source EVM event.
-    #[prost(bool, tag="3")]
-    pub evm_event_valid: bool,
-    /// Whether the source EVM event is finalized.
-    #[prost(bool, tag="4")]
-    pub evm_event_finalized: bool,
-    /// 20-byte ERC-20 address; empty for native currency.
-    #[prost(bytes="vec", tag="5")]
-    pub evm_token: ::prost::alloc::vec::Vec<u8>,
-    /// Deposit amount from the source FundsIn event.
-    #[prost(uint64, tag="6")]
-    pub evm_amount: u64,
-    /// 20-byte recipient address.
-    #[prost(bytes="vec", tag="7")]
-    pub evm_recipient: ::prost::alloc::vec::Vec<u8>,
-    /// Commission reported by the source event.
-    #[prost(uint64, tag="8")]
-    pub evm_commission: u64,
-    /// Serialized PSBT to sign.
-    #[prost(bytes="vec", tag="9")]
-    pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
-    /// Total non-change output amount.
-    #[prost(uint64, tag="10")]
-    pub psbt_output_amount: u64,
-    /// RGB asset identifier associated with the transfer.
-    #[prost(string, tag="11")]
-    pub rgb_asset_id: ::prost::alloc::string::String,
-    /// Raw RGB consignment bytes.
-    #[prost(bytes="vec", tag="12")]
-    pub consignment: ::prost::alloc::vec::Vec<u8>,
-    /// keccak256(consignment).
-    #[prost(bytes="vec", tag="13")]
-    pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
-}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SignedPsbtResponse {
     /// Serialized PSBT with enclave partial signatures.
