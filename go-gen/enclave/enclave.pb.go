@@ -1221,6 +1221,7 @@ type RgbSource struct {
 	Consignment      []byte                 `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`                                    // Raw RGB consignment bytes.
 	ConsignmentHash  []byte                 `protobuf:"bytes,5,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`     // keccak256(consignment).
 	MerkleProofs     []*MerkleProofEntry    `protobuf:"bytes,6,rep,name=merkle_proofs,json=merkleProofs,proto3" json:"merkle_proofs,omitempty"`              // SPV proofs for witness transactions.
+	Commission       uint64                 `protobuf:"varint,7,opt,name=commission,proto3" json:"commission,omitempty"`                                     // Commission reported by the source event.
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1288,6 +1289,13 @@ func (x *RgbSource) GetMerkleProofs() []*MerkleProofEntry {
 		return x.MerkleProofs
 	}
 	return nil
+}
+
+func (x *RgbSource) GetCommission() uint64 {
+	if x != nil {
+		return x.Commission
+	}
+	return 0
 }
 
 type EvmDestination struct {
@@ -2588,13 +2596,16 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\trecipient\x18\x05 \x01(\fR\trecipient\x12\x1e\n" +
 	"\n" +
 	"commission\x18\x06 \x01(\x04R\n" +
-	"commission\"\xe0\x01\n" +
+	"commission\"\x80\x02\n" +
 	"\tRgbSource\x12+\n" +
 	"\x11consignment_valid\x18\x01 \x01(\bR\x10consignmentValid\x12\x19\n" +
 	"\basset_id\x18\x03 \x01(\tR\aassetId\x12 \n" +
 	"\vconsignment\x18\x04 \x01(\fR\vconsignment\x12)\n" +
 	"\x10consignment_hash\x18\x05 \x01(\fR\x0fconsignmentHash\x12>\n" +
-	"\rmerkle_proofs\x18\x06 \x03(\v2\x19.enclave.MerkleProofEntryR\fmerkleProofs\"\xfb\x01\n" +
+	"\rmerkle_proofs\x18\x06 \x03(\v2\x19.enclave.MerkleProofEntryR\fmerkleProofs\x12\x1e\n" +
+	"\n" +
+	"commission\x18\a \x01(\x04R\n" +
+	"commission\"\xfb\x01\n" +
 	"\x0eEvmDestination\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x14\n" +
 	"\x05nonce\x18\x02 \x01(\x04R\x05nonce\x12\x1a\n" +

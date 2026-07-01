@@ -90,6 +90,9 @@ message EnrichedRgbPayload {
   uint64 operation_idx = 1;
   bytes psbt_bytes = 2;
   uint64 psbt_output_amount = 3;
+  string rgb_asset_id = 4;
+  bytes consignment = 5;
+  bytes consignment_hash = 6;
 }
 
 message EnrichedEvmPayload {

@@ -92,6 +92,12 @@ pub struct EnrichedRgbPayload {
     pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
     #[prost(uint64, tag="3")]
     pub psbt_output_amount: u64,
+    #[prost(string, tag="4")]
+    pub rgb_asset_id: ::prost::alloc::string::String,
+    #[prost(bytes="vec", tag="5")]
+    pub consignment: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes="vec", tag="6")]
+    pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedEvmPayload {

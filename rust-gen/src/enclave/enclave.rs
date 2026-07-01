@@ -246,6 +246,9 @@ pub struct RgbSource {
     /// SPV proofs for witness transactions.
     #[prost(message, repeated, tag="6")]
     pub merkle_proofs: ::prost::alloc::vec::Vec<MerkleProofEntry>,
+    /// Commission reported by the source event.
+    #[prost(uint64, tag="7")]
+    pub commission: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EvmDestination {

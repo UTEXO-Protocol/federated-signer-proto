@@ -127,6 +127,7 @@ message RgbSource {
   bytes consignment = 4; // Raw RGB consignment bytes.
   bytes consignment_hash = 5; // keccak256(consignment).
   repeated MerkleProofEntry merkle_proofs = 6; // SPV proofs for witness transactions.
+  uint64 commission = 7; // Commission reported by the source event.
 }
 
 message EvmDestination {
