@@ -230,6 +230,30 @@ pub mod parent_service_client {
                 .insert(GrpcMethod::new("parent.ParentService", "SubmitHeaders"));
             self.inner.unary(req, path, codec).await
         }
+        pub async fn attested_public_key(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AttestedPublicKeyRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AttestedPublicKeyResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/parent.ParentService/AttestedPublicKey",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("parent.ParentService", "AttestedPublicKey"));
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated server implementations.
@@ -282,6 +306,13 @@ pub mod parent_service_server {
             request: tonic::Request<super::SubmitHeadersRequest>,
         ) -> std::result::Result<
             tonic::Response<super::SubmitHeadersResponse>,
+            tonic::Status,
+        >;
+        async fn attested_public_key(
+            &self,
+            request: tonic::Request<super::AttestedPublicKeyRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AttestedPublicKeyResponse>,
             tonic::Status,
         >;
     }
@@ -617,6 +648,52 @@ pub mod parent_service_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = SubmitHeadersSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/parent.ParentService/AttestedPublicKey" => {
+                    #[allow(non_camel_case_types)]
+                    struct AttestedPublicKeySvc<T: ParentService>(pub Arc<T>);
+                    impl<
+                        T: ParentService,
+                    > tonic::server::UnaryService<super::AttestedPublicKeyRequest>
+                    for AttestedPublicKeySvc<T> {
+                        type Response = super::AttestedPublicKeyResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::AttestedPublicKeyRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as ParentService>::attested_public_key(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = AttestedPublicKeySvc(inner);
                         let codec = tonic_prost::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

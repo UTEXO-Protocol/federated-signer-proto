@@ -30,6 +30,7 @@ const (
 	ParentService_Clone_FullMethodName             = "/parent.ParentService/Clone"
 	ParentService_GetLastSavedBlock_FullMethodName = "/parent.ParentService/GetLastSavedBlock"
 	ParentService_SubmitHeaders_FullMethodName     = "/parent.ParentService/SubmitHeaders"
+	ParentService_AttestedPublicKey_FullMethodName = "/parent.ParentService/AttestedPublicKey"
 )
 
 // ParentServiceClient is the client API for ParentService service.
@@ -53,6 +54,12 @@ type ParentServiceClient interface {
 	GetLastSavedBlock(ctx context.Context, in *GetLastSavedBlockRequest, opts ...grpc.CallOption) (*GetLastSavedBlockResponse, error)
 	// Pushes a batch of Bitcoin block headers into the enclave's cache.
 	SubmitHeaders(ctx context.Context, in *SubmitHeadersRequest, opts ...grpc.CallOption) (*SubmitHeadersResponse, error)
+	// Returns the bridge's public-key bundle along with an NSM attestation
+	// document binding the EVM signing pubkey (in `public_key` field) and a
+	// sha256 commitment over the full bundle (in `user_data` field) to the
+	// running enclave's PCRs. The caller-supplied 32-byte `nonce` is echoed
+	// in the doc and MUST be checked for equality on verify (replay defence).
+	AttestedPublicKey(ctx context.Context, in *AttestedPublicKeyRequest, opts ...grpc.CallOption) (*AttestedPublicKeyResponse, error)
 }
 
 type parentServiceClient struct {
@@ -123,6 +130,16 @@ func (c *parentServiceClient) SubmitHeaders(ctx context.Context, in *SubmitHeade
 	return out, nil
 }
 
+func (c *parentServiceClient) AttestedPublicKey(ctx context.Context, in *AttestedPublicKeyRequest, opts ...grpc.CallOption) (*AttestedPublicKeyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AttestedPublicKeyResponse)
+	err := c.cc.Invoke(ctx, ParentService_AttestedPublicKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ParentServiceServer is the server API for ParentService service.
 // All implementations should embed UnimplementedParentServiceServer
 // for forward compatibility.
@@ -144,6 +161,12 @@ type ParentServiceServer interface {
 	GetLastSavedBlock(context.Context, *GetLastSavedBlockRequest) (*GetLastSavedBlockResponse, error)
 	// Pushes a batch of Bitcoin block headers into the enclave's cache.
 	SubmitHeaders(context.Context, *SubmitHeadersRequest) (*SubmitHeadersResponse, error)
+	// Returns the bridge's public-key bundle along with an NSM attestation
+	// document binding the EVM signing pubkey (in `public_key` field) and a
+	// sha256 commitment over the full bundle (in `user_data` field) to the
+	// running enclave's PCRs. The caller-supplied 32-byte `nonce` is echoed
+	// in the doc and MUST be checked for equality on verify (replay defence).
+	AttestedPublicKey(context.Context, *AttestedPublicKeyRequest) (*AttestedPublicKeyResponse, error)
 }
 
 // UnimplementedParentServiceServer should be embedded to have
@@ -170,6 +193,9 @@ func (UnimplementedParentServiceServer) GetLastSavedBlock(context.Context, *GetL
 }
 func (UnimplementedParentServiceServer) SubmitHeaders(context.Context, *SubmitHeadersRequest) (*SubmitHeadersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SubmitHeaders not implemented")
+}
+func (UnimplementedParentServiceServer) AttestedPublicKey(context.Context, *AttestedPublicKeyRequest) (*AttestedPublicKeyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AttestedPublicKey not implemented")
 }
 func (UnimplementedParentServiceServer) testEmbeddedByValue() {}
 
@@ -299,6 +325,24 @@ func _ParentService_SubmitHeaders_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ParentService_AttestedPublicKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AttestedPublicKeyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ParentServiceServer).AttestedPublicKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ParentService_AttestedPublicKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ParentServiceServer).AttestedPublicKey(ctx, req.(*AttestedPublicKeyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ParentService_ServiceDesc is the grpc.ServiceDesc for ParentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -329,6 +373,10 @@ var ParentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SubmitHeaders",
 			Handler:    _ParentService_SubmitHeaders_Handler,
+		},
+		{
+			MethodName: "AttestedPublicKey",
+			Handler:    _ParentService_AttestedPublicKey_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
