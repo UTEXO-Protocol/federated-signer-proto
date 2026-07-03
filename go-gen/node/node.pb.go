@@ -216,6 +216,8 @@ type RgbSource struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Consignment     []byte                 `protobuf:"bytes,1,opt,name=consignment,proto3" json:"consignment,omitempty"`
 	ConsignmentHash []byte                 `protobuf:"bytes,2,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`
+	Commission      uint64                 `protobuf:"varint,3,opt,name=commission,proto3" json:"commission,omitempty"`
+	Recipient       string                 `protobuf:"bytes,4,opt,name=recipient,proto3" json:"recipient,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -262,6 +264,20 @@ func (x *RgbSource) GetConsignmentHash() []byte {
 		return x.ConsignmentHash
 	}
 	return nil
+}
+
+func (x *RgbSource) GetCommission() uint64 {
+	if x != nil {
+		return x.Commission
+	}
+	return 0
+}
+
+func (x *RgbSource) GetRecipient() string {
+	if x != nil {
+		return x.Recipient
+	}
+	return ""
 }
 
 type SignData struct {
@@ -464,10 +480,14 @@ const file_node_node_proto_rawDesc = "" +
 	"\x03rgb\x18\x02 \x01(\v2\x0f.node.RgbSourceH\x00R\x03rgbB\x0e\n" +
 	"\fsource_proof\"$\n" +
 	"\tEvmSource\x12\x17\n" +
-	"\atx_hash\x18\x01 \x01(\tR\x06txHash\"X\n" +
+	"\atx_hash\x18\x01 \x01(\tR\x06txHash\"\x96\x01\n" +
 	"\tRgbSource\x12 \n" +
 	"\vconsignment\x18\x01 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\"`\n" +
+	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\x12\x1e\n" +
+	"\n" +
+	"commission\x18\x03 \x01(\x04R\n" +
+	"commission\x12\x1c\n" +
+	"\trecipient\x18\x04 \x01(\tR\trecipient\"`\n" +
 	"\bSignData\x12%\n" +
 	"\x03evm\x18\x01 \x01(\v2\x11.node.EvmSignDataH\x00R\x03evm\x12%\n" +
 	"\x03rgb\x18\x02 \x01(\v2\x11.node.RgbSignDataH\x00R\x03rgbB\x06\n" +
