@@ -40,6 +40,8 @@ message EvmSource {
 message RgbSource {
   bytes consignment = 1;
   bytes consignment_hash = 2;
+  uint64 commission = 3;
+  string recipient = 4;
 }
 
 message SignData {
