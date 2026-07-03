@@ -28,18 +28,12 @@ pub mod source_proof {
 pub struct EvmSource {
     #[prost(string, tag="1")]
     pub tx_hash: ::prost::alloc::string::String,
-    #[prost(uint64, tag="2")]
-    pub deadline: u64,
-    #[prost(uint64, tag="3")]
-    pub nonce: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RgbSource {
-    #[prost(uint64, tag="1")]
-    pub operation_idx: u64,
-    #[prost(bytes="vec", tag="2")]
+    #[prost(bytes="vec", tag="1")]
     pub consignment: ::prost::alloc::vec::Vec<u8>,
-    #[prost(bytes="vec", tag="3")]
+    #[prost(bytes="vec", tag="2")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -66,11 +60,10 @@ pub struct EvmSignData {
     #[prost(uint64, tag="3")]
     pub nonce: u64,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RgbSignData {
-    /// TODO: Add RGB sign data after sync fix.
-    #[prost(int64, repeated, tag="1")]
-    pub inputs: ::prost::alloc::vec::Vec<i64>,
+    #[prost(uint64, tag="1")]
+    pub operation_idx: u64,
 }
 include!("node.tonic.rs");
 // @@protoc_insertion_point(module)

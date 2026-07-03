@@ -35,14 +35,11 @@ message SourceProof {
 
 message EvmSource {
   string tx_hash = 1;
-  uint64 deadline = 2;
-  uint64 nonce = 3;
 }
 
 message RgbSource {
-  uint64 operation_idx = 1;
-  bytes consignment = 2;
-  bytes consignment_hash = 3;
+  bytes consignment = 1;
+  bytes consignment_hash = 2;
 }
 
 message SignData {
@@ -59,6 +56,5 @@ message EvmSignData {
 }
 
 message RgbSignData {
-  repeated int64 inputs = 1;
-  // TODO: Add RGB sign data after sync fix.
+  uint64 operation_idx = 1;
 }
