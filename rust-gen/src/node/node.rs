@@ -11,7 +11,7 @@ pub struct SignRequest {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SourceProof {
-    #[prost(oneof="source_proof::SourceProof", tags="1, 2")]
+    #[prost(oneof="source_proof::SourceProof", tags="1, 2, 3")]
     pub source_proof: ::core::option::Option<source_proof::SourceProof>,
 }
 /// Nested message and enum types in `SourceProof`.
@@ -22,6 +22,8 @@ pub mod source_proof {
         Evm(super::EvmSource),
         #[prost(message, tag="2")]
         Rgb(super::RgbSource),
+        #[prost(message, tag="3")]
+        Ccd(super::CcdSource),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -46,9 +48,18 @@ pub struct RgbSource {
     #[prost(string, tag="4")]
     pub recipient: ::prost::alloc::string::String,
 }
+/// CcdSource proves a finalized Concordium transaction: the user->governance
+/// transfer (validated when signing the fundsIn burn) or the governance burn
+/// (validated when signing the destination-chain release). The listener node
+/// resolves tx_hash on-chain to validate the operation before signing.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CcdSource {
+    #[prost(bytes="vec", tag="1")]
+    pub tx_hash: ::prost::alloc::vec::Vec<u8>,
+}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SignData {
-    #[prost(oneof="sign_data::Data", tags="1, 2")]
+    #[prost(oneof="sign_data::Data", tags="1, 2, 3")]
     pub data: ::core::option::Option<sign_data::Data>,
 }
 /// Nested message and enum types in `SignData`.
@@ -59,6 +70,8 @@ pub mod sign_data {
         Evm(super::EvmSignData),
         #[prost(message, tag="2")]
         Rgb(super::RgbSignData),
+        #[prost(message, tag="3")]
+        Ccd(super::ConcordiumSignData),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -74,6 +87,13 @@ pub struct EvmSignData {
 pub struct RgbSignData {
     #[prost(uint64, tag="1")]
     pub operation_idx: u64,
+}
+/// ConcordiumSignData carries the Concordium account-transaction hash to be signed
+/// by the governance account (M-of-N Ed25519).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConcordiumSignData {
+    #[prost(bytes="vec", tag="1")]
+    pub hash: ::prost::alloc::vec::Vec<u8>,
 }
 include!("node.tonic.rs");
 // @@protoc_insertion_point(module)

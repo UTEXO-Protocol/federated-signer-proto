@@ -30,6 +30,7 @@ message SourceProof {
   oneof source_proof {
     EvmSource evm = 1;
     RgbSource rgb = 2;
+    CcdSource ccd = 3;
   }
 }
 
@@ -49,10 +50,19 @@ message RgbSource {
   string recipient = 4;
 }
 
+// CcdSource proves a finalized Concordium transaction: the user->governance
+// transfer (validated when signing the fundsIn burn) or the governance burn
+// (validated when signing the destination-chain release). The listener node
+// resolves tx_hash on-chain to validate the operation before signing.
+message CcdSource {
+  bytes tx_hash = 1;
+}
+
 message SignData {
   oneof data {
     EvmSignData evm = 1;
     RgbSignData rgb = 2;
+    ConcordiumSignData ccd = 3;
   }
 }
 
@@ -64,4 +74,10 @@ message EvmSignData {
 
 message RgbSignData {
   uint64 operation_idx = 1;
+}
+
+// ConcordiumSignData carries the Concordium account-transaction hash to be signed
+// by the governance account (M-of-N Ed25519).
+message ConcordiumSignData {
+  bytes hash = 1;
 }
