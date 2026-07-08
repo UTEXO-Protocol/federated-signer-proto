@@ -47,6 +47,7 @@ message SignRequest {
     EnrichedEvmPayload evm_data = 3;
     EnrichedRgbPayload rgb_data = 4;
     EnrichedBtcPayload btc_data = 5;
+    EnrichedCcdPayload ccd_data = 6;
   }
 }
 
@@ -63,6 +64,7 @@ message SourceProof {
   oneof chain {
     EvmSource evm = 10;
     RgbSource rgb = 11;
+    CcdSource ccd = 12;
   }
 }
 
@@ -80,6 +82,12 @@ message RgbSource {
   uint64 rgb_amount = 3;
   string rgb_asset_id = 4;
   repeated MerkleProofEntry merkle_proofs = 5;
+}
+
+// CcdSource is the validated Concordium source: the finalized user->governance
+// transfer (fundsIn burn) or governance burn (destination-chain release) tx hash.
+message CcdSource {
+  bytes tx_hash = 1; // Concordium transaction hash (32 bytes)
 }
 
 // Proof that a Bitcoin transaction is included in a specific block.
@@ -124,6 +132,14 @@ message EnrichedEvmPayload {
   // and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
   // this is empty; `call_data` still carries the fundsOut calldata there.
   bytes unsigned_tx = 8;
+}
+
+// EnrichedCcdPayload carries the account-transaction hash the enclave signs
+// with the governance Ed25519 key. The listener has already deserialized the
+// unsigned transaction, re-derived and matched this hash, and verified the
+// operation structure; the enclave routes to the Ed25519 key by dst_network_id.
+message EnrichedCcdPayload {
+  bytes hash = 1; // 32-byte Concordium account-transaction hash to sign
 }
 
 message InitializeRequest {
@@ -188,4 +204,6 @@ message AttestedPublicKeyResponse {
 
   bytes evm_gas_tx_uncompressed_pub = 12; // 64 bytes — separate gas TX key
   bytes evm_gas_tx_address = 13; // 20 bytes — Ethereum address of gas TX key
+
+  bytes ccd_ed25519_pub = 14; // 32 bytes — Concordium Ed25519 governance pubkey
 }

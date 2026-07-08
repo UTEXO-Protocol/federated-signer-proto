@@ -71,7 +71,7 @@ pub mod sign_data {
         #[prost(message, tag="2")]
         Rgb(super::RgbSignData),
         #[prost(message, tag="3")]
-        Ccd(super::ConcordiumSignData),
+        Ccd(super::CcdSignData),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -88,12 +88,18 @@ pub struct RgbSignData {
     #[prost(uint64, tag="1")]
     pub operation_idx: u64,
 }
-/// ConcordiumSignData carries the Concordium account-transaction hash to be signed
-/// by the governance account (M-of-N Ed25519).
+/// CcdSignData carries the Concordium account-transaction to be signed by
+/// the governance account (M-of-N Ed25519).
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ConcordiumSignData {
+pub struct CcdSignData {
+    /// hash is the account-transaction hash to sign (32 bytes).
     #[prost(bytes="vec", tag="1")]
     pub hash: ::prost::alloc::vec::Vec<u8>,
+    /// unsigned_tx is the serialized Concordium PreAccountTransaction. The listener
+    /// node deserializes it, re-derives the hash (compared against `hash`), and
+    /// verifies the operation structure (burn, or mint+transfer) before signing.
+    #[prost(bytes="vec", tag="2")]
+    pub unsigned_tx: ::prost::alloc::vec::Vec<u8>,
 }
 include!("node.tonic.rs");
 // @@protoc_insertion_point(module)

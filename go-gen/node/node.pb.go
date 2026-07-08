@@ -423,7 +423,7 @@ func (x *SignData) GetRgb() *RgbSignData {
 	return nil
 }
 
-func (x *SignData) GetCcd() *ConcordiumSignData {
+func (x *SignData) GetCcd() *CcdSignData {
 	if x != nil {
 		if x, ok := x.Data.(*SignData_Ccd); ok {
 			return x.Ccd
@@ -445,7 +445,7 @@ type SignData_Rgb struct {
 }
 
 type SignData_Ccd struct {
-	Ccd *ConcordiumSignData `protobuf:"bytes,3,opt,name=ccd,proto3,oneof"`
+	Ccd *CcdSignData `protobuf:"bytes,3,opt,name=ccd,proto3,oneof"`
 }
 
 func (*SignData_Evm) isSignData_Data() {}
@@ -558,29 +558,34 @@ func (x *RgbSignData) GetOperationIdx() uint64 {
 	return 0
 }
 
-// ConcordiumSignData carries the Concordium account-transaction hash to be signed
-// by the governance account (M-of-N Ed25519).
-type ConcordiumSignData struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Hash          []byte                 `protobuf:"bytes,1,opt,name=hash,proto3" json:"hash,omitempty"`
+// CcdSignData carries the Concordium account-transaction to be signed by
+// the governance account (M-of-N Ed25519).
+type CcdSignData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// hash is the account-transaction hash to sign (32 bytes).
+	Hash []byte `protobuf:"bytes,1,opt,name=hash,proto3" json:"hash,omitempty"`
+	// unsigned_tx is the serialized Concordium PreAccountTransaction. The listener
+	// node deserializes it, re-derives the hash (compared against `hash`), and
+	// verifies the operation structure (burn, or mint+transfer) before signing.
+	UnsignedTx    []byte `protobuf:"bytes,2,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ConcordiumSignData) Reset() {
-	*x = ConcordiumSignData{}
+func (x *CcdSignData) Reset() {
+	*x = CcdSignData{}
 	mi := &file_node_node_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ConcordiumSignData) String() string {
+func (x *CcdSignData) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ConcordiumSignData) ProtoMessage() {}
+func (*CcdSignData) ProtoMessage() {}
 
-func (x *ConcordiumSignData) ProtoReflect() protoreflect.Message {
+func (x *CcdSignData) ProtoReflect() protoreflect.Message {
 	mi := &file_node_node_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -592,14 +597,21 @@ func (x *ConcordiumSignData) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ConcordiumSignData.ProtoReflect.Descriptor instead.
-func (*ConcordiumSignData) Descriptor() ([]byte, []int) {
+// Deprecated: Use CcdSignData.ProtoReflect.Descriptor instead.
+func (*CcdSignData) Descriptor() ([]byte, []int) {
 	return file_node_node_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *ConcordiumSignData) GetHash() []byte {
+func (x *CcdSignData) GetHash() []byte {
 	if x != nil {
 		return x.Hash
+	}
+	return nil
+}
+
+func (x *CcdSignData) GetUnsignedTx() []byte {
+	if x != nil {
+		return x.UnsignedTx
 	}
 	return nil
 }
@@ -629,20 +641,22 @@ const file_node_node_proto_rawDesc = "" +
 	"commission\x12\x1c\n" +
 	"\trecipient\x18\x04 \x01(\tR\trecipient\"$\n" +
 	"\tCcdSource\x12\x17\n" +
-	"\atx_hash\x18\x01 \x01(\fR\x06txHash\"\x8e\x01\n" +
+	"\atx_hash\x18\x01 \x01(\fR\x06txHash\"\x87\x01\n" +
 	"\bSignData\x12%\n" +
 	"\x03evm\x18\x01 \x01(\v2\x11.node.EvmSignDataH\x00R\x03evm\x12%\n" +
-	"\x03rgb\x18\x02 \x01(\v2\x11.node.RgbSignDataH\x00R\x03rgb\x12,\n" +
-	"\x03ccd\x18\x03 \x01(\v2\x18.node.ConcordiumSignDataH\x00R\x03ccdB\x06\n" +
+	"\x03rgb\x18\x02 \x01(\v2\x11.node.RgbSignDataH\x00R\x03rgb\x12%\n" +
+	"\x03ccd\x18\x03 \x01(\v2\x11.node.CcdSignDataH\x00R\x03ccdB\x06\n" +
 	"\x04data\"\\\n" +
 	"\vEvmSignData\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
 	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"2\n" +
 	"\vRgbSignData\x12#\n" +
-	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\"(\n" +
-	"\x12ConcordiumSignData\x12\x12\n" +
-	"\x04hash\x18\x01 \x01(\fR\x04hash2\x8d\x01\n" +
+	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\"B\n" +
+	"\vCcdSignData\x12\x12\n" +
+	"\x04hash\x18\x01 \x01(\fR\x04hash\x12\x1f\n" +
+	"\vunsigned_tx\x18\x02 \x01(\fR\n" +
+	"unsignedTx2\x8d\x01\n" +
 	"\x13FederatedSignerNode\x124\n" +
 	"\x04Sign\x12\x11.node.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponseBEZCgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/node;nodepbb\x06proto3"
@@ -669,7 +683,7 @@ var file_node_node_proto_goTypes = []any{
 	(*SignData)(nil),                 // 5: node.SignData
 	(*EvmSignData)(nil),              // 6: node.EvmSignData
 	(*RgbSignData)(nil),              // 7: node.RgbSignData
-	(*ConcordiumSignData)(nil),       // 8: node.ConcordiumSignData
+	(*CcdSignData)(nil),              // 8: node.CcdSignData
 	(*signer.SignRequest)(nil),       // 9: signer.SignRequest
 	(*signer.PublicKeyRequest)(nil),  // 10: signer.PublicKeyRequest
 	(*signer.SignatureResponse)(nil), // 11: signer.SignatureResponse
@@ -684,7 +698,7 @@ var file_node_node_proto_depIdxs = []int32{
 	4,  // 5: node.SourceProof.ccd:type_name -> node.CcdSource
 	6,  // 6: node.SignData.evm:type_name -> node.EvmSignData
 	7,  // 7: node.SignData.rgb:type_name -> node.RgbSignData
-	8,  // 8: node.SignData.ccd:type_name -> node.ConcordiumSignData
+	8,  // 8: node.SignData.ccd:type_name -> node.CcdSignData
 	0,  // 9: node.FederatedSignerNode.Sign:input_type -> node.SignRequest
 	10, // 10: node.FederatedSignerNode.PublicKey:input_type -> signer.PublicKeyRequest
 	11, // 11: node.FederatedSignerNode.Sign:output_type -> signer.SignatureResponse

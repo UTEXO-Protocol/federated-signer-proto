@@ -62,7 +62,7 @@ message SignData {
   oneof data {
     EvmSignData evm = 1;
     RgbSignData rgb = 2;
-    ConcordiumSignData ccd = 3;
+    CcdSignData ccd = 3;
   }
 }
 
@@ -76,8 +76,13 @@ message RgbSignData {
   uint64 operation_idx = 1;
 }
 
-// ConcordiumSignData carries the Concordium account-transaction hash to be signed
-// by the governance account (M-of-N Ed25519).
-message ConcordiumSignData {
+// CcdSignData carries the Concordium account-transaction to be signed by
+// the governance account (M-of-N Ed25519).
+message CcdSignData {
+  // hash is the account-transaction hash to sign (32 bytes).
   bytes hash = 1;
+  // unsigned_tx is the serialized Concordium PreAccountTransaction. The listener
+  // node deserializes it, re-derives the hash (compared against `hash`), and
+  // verifies the operation structure (burn, or mint+transfer) before signing.
+  bytes unsigned_tx = 2;
 }

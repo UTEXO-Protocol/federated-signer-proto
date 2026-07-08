@@ -6,7 +6,7 @@ pub struct SignRequest {
     pub common: ::core::option::Option<super::signer::SignRequest>,
     #[prost(message, optional, tag="2")]
     pub source: ::core::option::Option<SourceProof>,
-    #[prost(oneof="sign_request::Data", tags="3, 4, 5")]
+    #[prost(oneof="sign_request::Data", tags="3, 4, 5, 6")]
     pub data: ::core::option::Option<sign_request::Data>,
 }
 /// Nested message and enum types in `SignRequest`.
@@ -19,6 +19,8 @@ pub mod sign_request {
         RgbData(super::EnrichedRgbPayload),
         #[prost(message, tag="5")]
         BtcData(super::EnrichedBtcPayload),
+        #[prost(message, tag="6")]
+        CcdData(super::EnrichedCcdPayload),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -36,7 +38,7 @@ pub struct SourceProof {
     pub recipient: ::prost::alloc::string::String,
     #[prost(bool, tag="6")]
     pub finalized: bool,
-    #[prost(oneof="source_proof::Chain", tags="10, 11")]
+    #[prost(oneof="source_proof::Chain", tags="10, 11, 12")]
     pub chain: ::core::option::Option<source_proof::Chain>,
 }
 /// Nested message and enum types in `SourceProof`.
@@ -47,6 +49,8 @@ pub mod source_proof {
         Evm(super::EvmSource),
         #[prost(message, tag="11")]
         Rgb(super::RgbSource),
+        #[prost(message, tag="12")]
+        Ccd(super::CcdSource),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -73,6 +77,14 @@ pub struct RgbSource {
     pub rgb_asset_id: ::prost::alloc::string::String,
     #[prost(message, repeated, tag="5")]
     pub merkle_proofs: ::prost::alloc::vec::Vec<MerkleProofEntry>,
+}
+/// CcdSource is the validated Concordium source: the finalized user->governance
+/// transfer (fundsIn burn) or governance burn (destination-chain release) tx hash.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CcdSource {
+    /// Concordium transaction hash (32 bytes)
+    #[prost(bytes="vec", tag="1")]
+    pub tx_hash: ::prost::alloc::vec::Vec<u8>,
 }
 /// Proof that a Bitcoin transaction is included in a specific block.
 /// Listener fetches these from Esplora and passes to Enclave Parent inside EnrichedEvmPayload.
@@ -140,6 +152,16 @@ pub struct EnrichedEvmPayload {
     /// this is empty; `call_data` still carries the fundsOut calldata there.
     #[prost(bytes="vec", tag="8")]
     pub unsigned_tx: ::prost::alloc::vec::Vec<u8>,
+}
+/// EnrichedCcdPayload carries the account-transaction hash the enclave signs
+/// with the governance Ed25519 key. The listener has already deserialized the
+/// unsigned transaction, re-derived and matched this hash, and verified the
+/// operation structure; the enclave routes to the Ed25519 key by dst_network_id.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrichedCcdPayload {
+    /// 32-byte Concordium account-transaction hash to sign
+    #[prost(bytes="vec", tag="1")]
+    pub hash: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InitializeRequest {
@@ -245,6 +267,9 @@ pub struct AttestedPublicKeyResponse {
     /// 20 bytes — Ethereum address of gas TX key
     #[prost(bytes="vec", tag="13")]
     pub evm_gas_tx_address: ::prost::alloc::vec::Vec<u8>,
+    /// 32 bytes — Concordium Ed25519 governance pubkey
+    #[prost(bytes="vec", tag="14")]
+    pub ccd_ed25519_pub: ::prost::alloc::vec::Vec<u8>,
 }
 include!("parent.tonic.rs");
 // @@protoc_insertion_point(module)
