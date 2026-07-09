@@ -315,6 +315,15 @@ pub struct EvmSignatureResponse {
     /// 65-byte Ethereum signature: r || s || v.
     #[prost(bytes="vec", tag="1")]
     pub signature: ::prost::alloc::vec::Vec<u8>,
+    /// The exact fundsOut calldata the signature commits to. For the RGB->EVM
+    /// fundsOut path the enclave derives the OpId-bound fields (burnId,
+    /// settlementData/fundsInIds) from the validated consignment and rewrites
+    /// them, so this MAY differ from the call_data sent in EvmDestination. The
+    /// caller MUST submit these bytes on-chain (the EIP-712 digest is keccak256
+    /// over this calldata). Equal to the request's call_data on non-fundsOut /
+    /// non-rgb-validation paths.
+    #[prost(bytes="vec", tag="2")]
+    pub call_data: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SignedPsbtResponse {
@@ -339,9 +348,12 @@ pub struct RawSignatureResponse {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SignRawDigestRequest {
-    /// Exactly 32 bytes, signed without additional hashing.
+    /// Optional; if set must equal keccak256(unsigned_tx). Dev-mode legacy path signs it directly.
     #[prost(bytes="vec", tag="1")]
     pub digest: ::prost::alloc::vec::Vec<u8>,
+    /// Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required in release builds for shape/allowlist gating (audit TEE-XC-09 / #68).
+    #[prost(bytes="vec", tag="2")]
+    pub unsigned_tx: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RawDigestSignatureResponse {

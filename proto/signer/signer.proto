@@ -27,6 +27,13 @@ message SignatureResponse {
   uint32 signer_network_id = 1;
   bytes signature = 2;
   optional uint32 identifier = 3;
+  // The exact calldata the signature commits to. For the RGB→EVM fundsOut
+  // path the enclave rewrites the OpId-bound fields (burnId, settlementData /
+  // fundsInIds) from the validated consignment, so this MAY differ from the
+  // call_data the caller sent — the caller MUST submit these bytes on-chain
+  // (the EIP-712 digest is keccak256 over this calldata). Empty for signatures
+  // that don't carry calldata (raw digest / PSBT). Audit M-02 / #93, #63 / #97.
+  bytes call_data = 4;
 }
 
 message PublicKeyRequest {

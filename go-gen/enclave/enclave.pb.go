@@ -1543,8 +1543,16 @@ func (x *MerkleProofEntry) GetMerklePath() [][]byte {
 }
 
 type EvmSignatureResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Signature     []byte                 `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"` // 65-byte Ethereum signature: r || s || v.
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Signature []byte                 `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"` // 65-byte Ethereum signature: r || s || v.
+	// The exact fundsOut calldata the signature commits to. For the RGB->EVM
+	// fundsOut path the enclave derives the OpId-bound fields (burnId,
+	// settlementData/fundsInIds) from the validated consignment and rewrites
+	// them, so this MAY differ from the call_data sent in EvmDestination. The
+	// caller MUST submit these bytes on-chain (the EIP-712 digest is keccak256
+	// over this calldata). Equal to the request's call_data on non-fundsOut /
+	// non-rgb-validation paths.
+	CallData      []byte `protobuf:"bytes,2,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1582,6 +1590,13 @@ func (*EvmSignatureResponse) Descriptor() ([]byte, []int) {
 func (x *EvmSignatureResponse) GetSignature() []byte {
 	if x != nil {
 		return x.Signature
+	}
+	return nil
+}
+
+func (x *EvmSignatureResponse) GetCallData() []byte {
+	if x != nil {
+		return x.CallData
 	}
 	return nil
 }
@@ -1728,7 +1743,8 @@ func (x *RawSignatureResponse) GetSignature() []byte {
 
 type SignRawDigestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Digest        []byte                 `protobuf:"bytes,1,opt,name=digest,proto3" json:"digest,omitempty"` // Exactly 32 bytes, signed without additional hashing.
+	Digest        []byte                 `protobuf:"bytes,1,opt,name=digest,proto3" json:"digest,omitempty"`                           // Optional; if set must equal keccak256(unsigned_tx). Dev-mode legacy path signs it directly.
+	UnsignedTx    []byte                 `protobuf:"bytes,2,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"` // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required in release builds for shape/allowlist gating (audit TEE-XC-09 / #68).
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1766,6 +1782,13 @@ func (*SignRawDigestRequest) Descriptor() ([]byte, []int) {
 func (x *SignRawDigestRequest) GetDigest() []byte {
 	if x != nil {
 		return x.Digest
+	}
+	return nil
+}
+
+func (x *SignRawDigestRequest) GetUnsignedTx() []byte {
+	if x != nil {
+		return x.UnsignedTx
 	}
 	return nil
 }
@@ -2628,9 +2651,10 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\vtx_position\x18\x03 \x01(\rR\n" +
 	"txPosition\x12\x1f\n" +
 	"\vmerkle_path\x18\x04 \x03(\fR\n" +
-	"merklePath\"4\n" +
+	"merklePath\"Q\n" +
 	"\x14EvmSignatureResponse\x12\x1c\n" +
-	"\tsignature\x18\x01 \x01(\fR\tsignature\"Z\n" +
+	"\tsignature\x18\x01 \x01(\fR\tsignature\x12\x1b\n" +
+	"\tcall_data\x18\x02 \x01(\fR\bcallData\"Z\n" +
 	"\x12SignedPsbtResponse\x12\x1f\n" +
 	"\vsigned_psbt\x18\x01 \x01(\fR\n" +
 	"signedPsbt\x12#\n" +
@@ -2638,9 +2662,11 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x15SignRawMessageRequest\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\fR\amessage\"4\n" +
 	"\x14RawSignatureResponse\x12\x1c\n" +
-	"\tsignature\x18\x01 \x01(\fR\tsignature\".\n" +
+	"\tsignature\x18\x01 \x01(\fR\tsignature\"O\n" +
 	"\x14SignRawDigestRequest\x12\x16\n" +
-	"\x06digest\x18\x01 \x01(\fR\x06digest\":\n" +
+	"\x06digest\x18\x01 \x01(\fR\x06digest\x12\x1f\n" +
+	"\vunsigned_tx\x18\x02 \x01(\fR\n" +
+	"unsignedTx\":\n" +
 	"\x1aRawDigestSignatureResponse\x12\x1c\n" +
 	"\tsignature\x18\x01 \x01(\fR\tsignature\";\n" +
 	"\x16ProxyFederationRequest\x12!\n" +

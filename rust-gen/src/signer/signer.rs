@@ -17,6 +17,14 @@ pub struct SignatureResponse {
     pub signature: ::prost::alloc::vec::Vec<u8>,
     #[prost(uint32, optional, tag="3")]
     pub identifier: ::core::option::Option<u32>,
+    /// The exact calldata the signature commits to. For the RGB→EVM fundsOut
+    /// path the enclave rewrites the OpId-bound fields (burnId, settlementData /
+    /// fundsInIds) from the validated consignment, so this MAY differ from the
+    /// call_data the caller sent — the caller MUST submit these bytes on-chain
+    /// (the EIP-712 digest is keccak256 over this calldata). Empty for signatures
+    /// that don't carry calldata (raw digest / PSBT). Audit M-02 / #93, #63 / #97.
+    #[prost(bytes="vec", tag="4")]
+    pub call_data: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PublicKeyRequest {

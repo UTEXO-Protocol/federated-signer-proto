@@ -158,6 +158,14 @@ message MerkleProofEntry {
 
 message EvmSignatureResponse {
   bytes signature = 1; // 65-byte Ethereum signature: r || s || v.
+  // The exact fundsOut calldata the signature commits to. For the RGB->EVM
+  // fundsOut path the enclave derives the OpId-bound fields (burnId,
+  // settlementData/fundsInIds) from the validated consignment and rewrites
+  // them, so this MAY differ from the call_data sent in EvmDestination. The
+  // caller MUST submit these bytes on-chain (the EIP-712 digest is keccak256
+  // over this calldata). Equal to the request's call_data on non-fundsOut /
+  // non-rgb-validation paths.
+  bytes call_data = 2;
 }
 
 message SignedPsbtResponse {
@@ -174,7 +182,8 @@ message RawSignatureResponse {
 }
 
 message SignRawDigestRequest {
-  bytes digest = 1; // Exactly 32 bytes, signed without additional hashing.
+  bytes digest = 1; // Optional; if set must equal keccak256(unsigned_tx). Dev-mode legacy path signs it directly.
+  bytes unsigned_tx = 2; // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required in release builds for shape/allowlist gating (audit TEE-XC-09 / #68).
 }
 
 message RawDigestSignatureResponse {

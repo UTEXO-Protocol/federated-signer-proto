@@ -538,8 +538,15 @@ type EnrichedEvmPayload struct {
 	CalldataAmount     uint64                 `protobuf:"varint,5,opt,name=calldata_amount,json=calldataAmount,proto3" json:"calldata_amount,omitempty"`
 	CalldataCommission uint64                 `protobuf:"varint,6,opt,name=calldata_commission,json=calldataCommission,proto3" json:"calldata_commission,omitempty"`
 	Nonce              uint64                 `protobuf:"varint,7,opt,name=nonce,proto3" json:"nonce,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155), populated only for
+	// the EVM_GAS_TX flow. The enclave decodes it, enforces the gas-tx shape
+	// allowlist (chain id + GAS_TX_ALLOWED_TO destination, zero value), and
+	// computes the signing digest itself — see enclave `SignRawDigestRequest`
+	// and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
+	// this is empty; `call_data` still carries the fundsOut calldata there.
+	UnsignedTx    []byte `protobuf:"bytes,8,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnrichedEvmPayload) Reset() {
@@ -619,6 +626,13 @@ func (x *EnrichedEvmPayload) GetNonce() uint64 {
 		return x.Nonce
 	}
 	return 0
+}
+
+func (x *EnrichedEvmPayload) GetUnsignedTx() []byte {
+	if x != nil {
+		return x.UnsignedTx
+	}
+	return nil
 }
 
 type InitializeRequest struct {
@@ -1250,7 +1264,7 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\frgb_asset_id\x18\x04 \x01(\tR\n" +
 	"rgbAssetId\x12 \n" +
 	"\vconsignment\x18\x05 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\"\xff\x01\n" +
+	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\"\xa0\x02\n" +
 	"\x12EnrichedEvmPayload\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x19\n" +
@@ -1258,7 +1272,9 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x0eproxy_contract\x18\x04 \x01(\fR\rproxyContract\x12'\n" +
 	"\x0fcalldata_amount\x18\x05 \x01(\x04R\x0ecalldataAmount\x12/\n" +
 	"\x13calldata_commission\x18\x06 \x01(\x04R\x12calldataCommission\x12\x14\n" +
-	"\x05nonce\x18\a \x01(\x04R\x05nonce\":\n" +
+	"\x05nonce\x18\a \x01(\x04R\x05nonce\x12\x1f\n" +
+	"\vunsigned_tx\x18\b \x01(\fR\n" +
+	"unsignedTx\":\n" +
 	"\x11InitializeRequest\x12%\n" +
 	"\x0ecloning_secret\x18\x01 \x01(\tR\rcloningSecret\"U\n" +
 	"\x12InitializeResponse\x12 \n" +

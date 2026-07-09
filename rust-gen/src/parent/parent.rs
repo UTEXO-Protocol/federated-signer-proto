@@ -115,6 +115,14 @@ pub struct EnrichedEvmPayload {
     pub calldata_commission: u64,
     #[prost(uint64, tag="7")]
     pub nonce: u64,
+    /// Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155), populated only for
+    /// the EVM_GAS_TX flow. The enclave decodes it, enforces the gas-tx shape
+    /// allowlist (chain id + GAS_TX_ALLOWED_TO destination, zero value), and
+    /// computes the signing digest itself — see enclave `SignRawDigestRequest`
+    /// and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
+    /// this is empty; `call_data` still carries the fundsOut calldata there.
+    #[prost(bytes="vec", tag="8")]
+    pub unsigned_tx: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InitializeRequest {
