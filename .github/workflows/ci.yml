@@ -5,6 +5,13 @@ on:
   push:
     branches: [main]
 
+# buf-action posts a results comment on PRs (pr_comment defaults to true);
+# that needs pull-requests: write, otherwise the step fails with
+# "Resource not accessible by integration". The org default is read-only.
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   lint-and-breaking:
     runs-on: ubuntu-latest
