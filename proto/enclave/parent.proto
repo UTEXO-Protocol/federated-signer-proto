@@ -46,6 +46,7 @@ message SignRequest {
   oneof data {
     EnrichedEvmPayload evm_data = 3;
     EnrichedRgbPayload rgb_data = 4;
+    EnrichedBtcPayload btc_data = 5;
   }
 }
 
@@ -93,6 +94,15 @@ message EnrichedRgbPayload {
   string rgb_asset_id = 4;
   bytes consignment = 5;
   bytes consignment_hash = 6;
+}
+
+// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
+// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
+// enclave authorises it solely against an operator-pinned output allowlist +
+// amount cap (see enclave SignBtcRequest), so the listener supplies nothing the
+// enclave must trust beyond the raw PSBT. Audit M-01 / #69.
+message EnrichedBtcPayload {
+  bytes psbt_bytes = 1;
 }
 
 message EnrichedEvmPayload {

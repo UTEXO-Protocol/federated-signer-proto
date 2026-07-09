@@ -6,7 +6,7 @@ pub struct SignRequest {
     pub common: ::core::option::Option<super::signer::SignRequest>,
     #[prost(message, optional, tag="2")]
     pub source: ::core::option::Option<SourceProof>,
-    #[prost(oneof="sign_request::Data", tags="3, 4")]
+    #[prost(oneof="sign_request::Data", tags="3, 4, 5")]
     pub data: ::core::option::Option<sign_request::Data>,
 }
 /// Nested message and enum types in `SignRequest`.
@@ -17,6 +17,8 @@ pub mod sign_request {
         EvmData(super::EnrichedEvmPayload),
         #[prost(message, tag="4")]
         RgbData(super::EnrichedRgbPayload),
+        #[prost(message, tag="5")]
+        BtcData(super::EnrichedBtcPayload),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -98,6 +100,16 @@ pub struct EnrichedRgbPayload {
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+}
+/// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
+/// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
+/// enclave authorises it solely against an operator-pinned output allowlist +
+/// amount cap (see enclave SignBtcRequest), so the listener supplies nothing the
+/// enclave must trust beyond the raw PSBT. Audit M-01 / #69.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrichedBtcPayload {
+    #[prost(bytes="vec", tag="1")]
+    pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedEvmPayload {

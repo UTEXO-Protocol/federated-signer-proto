@@ -24,6 +24,7 @@ message EnclaveRequest {
     SubmitHeadersRequest submit_headers = 11;
     GetLastSavedBlockRequest get_last_saved_block = 12;
     GetAttestedPublicKeyRequest get_attested_public_key = 13;
+    SignBtcRequest sign_btc = 14;
   }
 }
 
@@ -171,6 +172,18 @@ message EvmSignatureResponse {
 message SignedPsbtResponse {
   bytes signed_psbt = 1; // Serialized PSBT with enclave partial signatures.
   uint32 inputs_signed = 2; // Number of inputs signed by the enclave.
+}
+
+// Plain-BTC PSBT signing (create_utxo / plain withdrawals). Distinct from the
+// bridge/RGB-send path (SignRequest): carries NO RGB consignment and NO EVM
+// correlation. The enclave authorises it ONLY against an operator-pinned output
+// allowlist + amount cap (env BTC_ALLOWED_SCRIPTS / BTC_MAX_TOTAL_SATS), never a
+// listener-supplied flag, and signs on the vanilla BIP-86 account so it can
+// never co-sign a colored (RGB-allocated) input. A production (rgb-validation)
+// build refuses to sign when the allowlist/cap are unconfigured (fail-closed).
+// Response is a SignedPsbtResponse, same as the RGB-send path. Audit M-01 / #69.
+message SignBtcRequest {
+  bytes psbt_bytes = 1; // Raw PSBT to sign (plain BTC; no consignment).
 }
 
 message SignRawMessageRequest {

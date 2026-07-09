@@ -50,6 +50,14 @@ pub enum DataType {
     Unspendable = 4,
     OwnerMultipleSignature = 5,
     EvmGasTx = 6,
+    /// Plain-BTC PSBT signing (create_utxo, plain BTC withdrawals) that carries no
+    /// RGB consignment and no EVM correlation. Routed to a dedicated enclave
+    /// handler that enforces a pinned output allowlist + amount cap — NOT the
+    /// bridge/RGB send path. Making this an explicit type (rather than inferring
+    /// "plain BTC" from an empty evm_tx_hash) is the M-01/#69 fix: the bridge path
+    /// can no longer be reached by field omission, and an un-migrated listener
+    /// that omits the consignment fails closed instead of silently signing.
+    BtcUtxo = 7,
 }
 impl DataType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -65,6 +73,7 @@ impl DataType {
             Self::Unspendable => "UNSPENDABLE",
             Self::OwnerMultipleSignature => "OWNER_MULTIPLE_SIGNATURE",
             Self::EvmGasTx => "EVM_GAS_TX",
+            Self::BtcUtxo => "BTC_UTXO",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -77,6 +86,7 @@ impl DataType {
             "UNSPENDABLE" => Some(Self::Unspendable),
             "OWNER_MULTIPLE_SIGNATURE" => Some(Self::OwnerMultipleSignature),
             "EVM_GAS_TX" => Some(Self::EvmGasTx),
+            "BTC_UTXO" => Some(Self::BtcUtxo),
             _ => None,
         }
     }
