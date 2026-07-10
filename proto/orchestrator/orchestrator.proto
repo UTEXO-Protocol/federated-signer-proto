@@ -1,0 +1,29 @@
+// Bridge → Orchestrator (Go → Go).
+// Orchestrator proxies calls to the nodes.
+syntax = "proto3";
+
+package orchestrator;
+
+import "node/node.proto";
+import "signer/signer.proto";
+
+option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator;orchestratorpb";
+
+// FederatedSignerOrchestrator — connects to N of these in parallel.
+service FederatedSignerOrchestrator {
+  // Validates data, proxies requests to the Nodes, returns signature.
+  rpc Sign(SignRequest) returns (signer.SignatureResponse);
+  // Returns Enclave's public key (proxied).
+  rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
+}
+
+message SignRequest {
+  signer.SignRequest common = 1;
+  node.SourceProof source_proof = 2;
+  node.SignData data = 3;
+  // EVM_GAS_TX only: the 20-byte gas-key address the caller derived the tx nonce
+  // for. The federated signer returns the signature from the node whose gas key
+  // recovers to this address, so the nonce account and the actual signer stay
+  // consistent (#155). Empty on other paths.
+  bytes expected_signer = 4;
+}

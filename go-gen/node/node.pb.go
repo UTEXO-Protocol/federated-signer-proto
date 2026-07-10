@@ -27,17 +27,12 @@ const (
 )
 
 type SignRequest struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Common      *signer.SignRequest    `protobuf:"bytes,1,opt,name=common,proto3" json:"common,omitempty"`
-	SourceProof *SourceProof           `protobuf:"bytes,2,opt,name=source_proof,json=sourceProof,proto3" json:"source_proof,omitempty"`
-	Data        *SignData              `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
-	// EVM_GAS_TX only: the 20-byte gas-key address the caller derived the tx nonce
-	// for. The federated signer returns the signature from the node whose gas key
-	// recovers to this address, so the nonce account and the actual signer stay
-	// consistent (#155). Empty on other paths.
-	ExpectedSigner []byte `protobuf:"bytes,4,opt,name=expected_signer,json=expectedSigner,proto3" json:"expected_signer,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Common        *signer.SignRequest    `protobuf:"bytes,1,opt,name=common,proto3" json:"common,omitempty"`
+	SourceProof   *SourceProof           `protobuf:"bytes,2,opt,name=source_proof,json=sourceProof,proto3" json:"source_proof,omitempty"`
+	Data          *SignData              `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SignRequest) Reset() {
@@ -87,13 +82,6 @@ func (x *SignRequest) GetSourceProof() *SourceProof {
 func (x *SignRequest) GetData() *SignData {
 	if x != nil {
 		return x.Data
-	}
-	return nil
-}
-
-func (x *SignRequest) GetExpectedSigner() []byte {
-	if x != nil {
-		return x.ExpectedSigner
 	}
 	return nil
 }
@@ -482,12 +470,11 @@ var File_node_node_proto protoreflect.FileDescriptor
 
 const file_node_node_proto_rawDesc = "" +
 	"\n" +
-	"\x0fnode/node.proto\x12\x04node\x1a\x13signer/signer.proto\"\xbd\x01\n" +
+	"\x0fnode/node.proto\x12\x04node\x1a\x13signer/signer.proto\"\x94\x01\n" +
 	"\vSignRequest\x12+\n" +
 	"\x06common\x18\x01 \x01(\v2\x13.signer.SignRequestR\x06common\x124\n" +
 	"\fsource_proof\x18\x02 \x01(\v2\x11.node.SourceProofR\vsourceProof\x12\"\n" +
-	"\x04data\x18\x03 \x01(\v2\x0e.node.SignDataR\x04data\x12'\n" +
-	"\x0fexpected_signer\x18\x04 \x01(\fR\x0eexpectedSigner\"g\n" +
+	"\x04data\x18\x03 \x01(\v2\x0e.node.SignDataR\x04data\"g\n" +
 	"\vSourceProof\x12#\n" +
 	"\x03evm\x18\x01 \x01(\v2\x0f.node.EvmSourceH\x00R\x03evm\x12#\n" +
 	"\x03rgb\x18\x02 \x01(\v2\x0f.node.RgbSourceH\x00R\x03rgbB\x0e\n" +
