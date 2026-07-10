@@ -112,7 +112,7 @@ var File_bridge_bridge_proto protoreflect.FileDescriptor
 
 const file_bridge_bridge_proto_rawDesc = "" +
 	"\n" +
-	"\x13bridge/bridge.proto\x12\x06bridge\x1a\x13signer/signer.proto\x1a\x0fnode/node.proto\"\xe5\x01\n" +
+	"\x13bridge/bridge.proto\x12\x06bridge\x1a\x0fnode/node.proto\x1a\x13signer/signer.proto\"\xe5\x01\n" +
 	"\vSignRequest\x12$\n" +
 	"\vtransfer_id\x18\x01 \x01(\fH\x00R\n" +
 	"transferId\x88\x01\x01\x12$\n" +

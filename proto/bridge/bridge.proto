@@ -5,8 +5,8 @@ syntax = "proto3";
 
 package bridge;
 
-import "signer/signer.proto";
 import "node/node.proto";
+import "signer/signer.proto";
 
 option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/bridge;bridgepb";
 
