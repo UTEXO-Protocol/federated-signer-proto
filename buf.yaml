@@ -7,7 +7,7 @@ lint:
   except:
     - PACKAGE_VERSION_SUFFIX        # packages are not versioned with v1/v2 suffix
     - PACKAGE_DIRECTORY_MATCH       # services live at proto/ root, not in federated_signer/ subdir
-    - DIRECTORY_SAME_PACKAGE        # related protos share a dir by design: enclave+parent, health+node
+    - DIRECTORY_SAME_PACKAGE        # enclave/ holds enclave+parent, node/ holds node+health — intentional
     - PACKAGE_SAME_GO_PACKAGE       # each service intentionally maps to its own Go package
     - SERVICE_SUFFIX                # service names are protocol-defined (FederatedSigner, not FederatedSignerService)
     - RPC_REQUEST_RESPONSE_UNIQUE   # signer types are shared across multiple services by design
