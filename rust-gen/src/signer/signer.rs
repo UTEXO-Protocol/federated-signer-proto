@@ -17,6 +17,14 @@ pub struct SignatureResponse {
     pub signature: ::prost::alloc::vec::Vec<u8>,
     #[prost(uint32, optional, tag="3")]
     pub identifier: ::core::option::Option<u32>,
+    /// The exact calldata the signature commits to. For the RGB→EVM fundsOut
+    /// path the enclave rewrites the OpId-bound fields (burnId, settlementData /
+    /// fundsInIds) from the validated consignment, so this MAY differ from the
+    /// call_data the caller sent — the caller MUST submit these bytes on-chain
+    /// (the EIP-712 digest is keccak256 over this calldata). Empty for signatures
+    /// that don't carry calldata (raw digest / PSBT). Audit M-02 / #93, #63 / #97.
+    #[prost(bytes="vec", tag="4")]
+    pub call_data: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PublicKeyRequest {
@@ -42,6 +50,14 @@ pub enum DataType {
     Unspendable = 4,
     OwnerMultipleSignature = 5,
     EvmGasTx = 6,
+    /// Plain-BTC PSBT signing (create_utxo, plain BTC withdrawals) that carries no
+    /// RGB consignment and no EVM correlation. Routed to a dedicated enclave
+    /// handler that enforces a pinned output allowlist + amount cap — NOT the
+    /// bridge/RGB send path. Making this an explicit type (rather than inferring
+    /// "plain BTC" from an empty evm_tx_hash) is the M-01/#69 fix: the bridge path
+    /// can no longer be reached by field omission, and an un-migrated listener
+    /// that omits the consignment fails closed instead of silently signing.
+    BtcUtxo = 7,
 }
 impl DataType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -57,6 +73,7 @@ impl DataType {
             Self::Unspendable => "UNSPENDABLE",
             Self::OwnerMultipleSignature => "OWNER_MULTIPLE_SIGNATURE",
             Self::EvmGasTx => "EVM_GAS_TX",
+            Self::BtcUtxo => "BTC_UTXO",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -69,6 +86,7 @@ impl DataType {
             "UNSPENDABLE" => Some(Self::Unspendable),
             "OWNER_MULTIPLE_SIGNATURE" => Some(Self::OwnerMultipleSignature),
             "EVM_GAS_TX" => Some(Self::EvmGasTx),
+            "BTC_UTXO" => Some(Self::BtcUtxo),
             _ => None,
         }
     }

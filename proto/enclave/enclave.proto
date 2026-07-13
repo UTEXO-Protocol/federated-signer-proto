@@ -24,6 +24,7 @@ message EnclaveRequest {
     SubmitHeadersRequest submit_headers = 11;
     GetLastSavedBlockRequest get_last_saved_block = 12;
     GetAttestedPublicKeyRequest get_attested_public_key = 13;
+    SignBtcRequest sign_btc = 14;
   }
 }
 
@@ -158,11 +159,31 @@ message MerkleProofEntry {
 
 message EvmSignatureResponse {
   bytes signature = 1; // 65-byte Ethereum signature: r || s || v.
+  // The exact fundsOut calldata the signature commits to. For the RGB->EVM
+  // fundsOut path the enclave derives the OpId-bound fields (burnId,
+  // settlementData/fundsInIds) from the validated consignment and rewrites
+  // them, so this MAY differ from the call_data sent in EvmDestination. The
+  // caller MUST submit these bytes on-chain (the EIP-712 digest is keccak256
+  // over this calldata). Equal to the request's call_data on non-fundsOut /
+  // non-rgb-validation paths.
+  bytes call_data = 2;
 }
 
 message SignedPsbtResponse {
   bytes signed_psbt = 1; // Serialized PSBT with enclave partial signatures.
   uint32 inputs_signed = 2; // Number of inputs signed by the enclave.
+}
+
+// Plain-BTC PSBT signing (create_utxo / plain withdrawals). Distinct from the
+// bridge/RGB-send path (SignRequest): carries NO RGB consignment and NO EVM
+// correlation. The enclave authorises it ONLY against an operator-pinned output
+// allowlist + amount cap (env BTC_ALLOWED_SCRIPTS / BTC_MAX_TOTAL_SATS), never a
+// listener-supplied flag, and signs on the vanilla BIP-86 account so it can
+// never co-sign a colored (RGB-allocated) input. A production (rgb-validation)
+// build refuses to sign when the allowlist/cap are unconfigured (fail-closed).
+// Response is a SignedPsbtResponse, same as the RGB-send path. Audit M-01 / #69.
+message SignBtcRequest {
+  bytes psbt_bytes = 1; // Raw PSBT to sign (plain BTC; no consignment).
 }
 
 message SignRawMessageRequest {
@@ -174,7 +195,8 @@ message RawSignatureResponse {
 }
 
 message SignRawDigestRequest {
-  bytes digest = 1; // Exactly 32 bytes, signed without additional hashing.
+  bytes digest = 1; // Optional; if set must equal keccak256(unsigned_tx). Dev-mode legacy path signs it directly.
+  bytes unsigned_tx = 2; // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required in release builds for shape/allowlist gating (audit TEE-XC-09 / #68).
 }
 
 message RawDigestSignatureResponse {

@@ -46,6 +46,7 @@ message SignRequest {
   oneof data {
     EnrichedEvmPayload evm_data = 3;
     EnrichedRgbPayload rgb_data = 4;
+    EnrichedBtcPayload btc_data = 5;
   }
 }
 
@@ -95,6 +96,15 @@ message EnrichedRgbPayload {
   bytes consignment_hash = 6;
 }
 
+// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
+// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
+// enclave authorises it solely against an operator-pinned output allowlist +
+// amount cap (see enclave SignBtcRequest), so the listener supplies nothing the
+// enclave must trust beyond the raw PSBT. Audit M-01 / #69.
+message EnrichedBtcPayload {
+  bytes psbt_bytes = 1;
+}
+
 message EnrichedEvmPayload {
   bytes call_data = 1;
   uint64 deadline = 2;
@@ -103,6 +113,13 @@ message EnrichedEvmPayload {
   uint64 calldata_amount = 5;
   uint64 calldata_commission = 6;
   uint64 nonce = 7;
+  // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155), populated only for
+  // the EVM_GAS_TX flow. The enclave decodes it, enforces the gas-tx shape
+  // allowlist (chain id + GAS_TX_ALLOWED_TO destination, zero value), and
+  // computes the signing digest itself — see enclave `SignRawDigestRequest`
+  // and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
+  // this is empty; `call_data` still carries the fundsOut calldata there.
+  bytes unsigned_tx = 8;
 }
 
 message InitializeRequest {
