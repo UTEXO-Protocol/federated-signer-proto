@@ -134,11 +134,23 @@ pub struct CloneRequest {
     pub attestation: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="2")]
     pub encryption_pubkey: ::prost::alloc::vec::Vec<u8>,
+    /// 20-byte EVM address that must match the donor.
+    #[prost(bytes="vec", tag="3")]
+    pub cluster_public_key: ::prost::alloc::vec::Vec<u8>,
+    /// 32-byte digest bound to the pre-shared cloning secret.
+    #[prost(bytes="vec", tag="4")]
+    pub cloning_digest: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloneResponse {
     #[prost(bytes="vec", tag="1")]
     pub encrypted_seed: ::prost::alloc::vec::Vec<u8>,
+    /// 32-byte donor ephemeral X25519 public key.
+    #[prost(bytes="vec", tag="2")]
+    pub donor_pubkey: ::prost::alloc::vec::Vec<u8>,
+    /// NSM document binding the donor public key.
+    #[prost(bytes="vec", tag="3")]
+    pub donor_attestation: ::prost::alloc::vec::Vec<u8>,
 }
 // --- SPV: Bitcoin header sync ---
 

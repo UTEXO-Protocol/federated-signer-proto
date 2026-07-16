@@ -53,6 +53,10 @@ message InitializeKeyRequest {
   // BIP-39 mnemonic phrase (requires `allow-seed-import` feature, testing only).
   // If non-empty, takes precedence over seed.
   string mnemonic = 2;
+  // Donor-side cloning secret, delivered at runtime (NOT baked into the EIF, so
+  // it stays out of the PCRs). Optional: only set for enclaves that will serve
+  // GetClone. Empty = donor cloning disabled.
+  string cloning_secret = 3;
 }
 
 message InitializeKeyResponse {

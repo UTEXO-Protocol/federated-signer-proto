@@ -117,10 +117,14 @@ message InitializeResponse {
 message CloneRequest {
   bytes attestation = 1;
   bytes encryption_pubkey = 2;
+  bytes cluster_public_key = 3; // 20-byte EVM address that must match the donor.
+  bytes cloning_digest = 4; // 32-byte digest bound to the pre-shared cloning secret.
 }
 
 message CloneResponse {
   bytes encrypted_seed = 1;
+  bytes donor_pubkey = 2; // 32-byte donor ephemeral X25519 public key.
+  bytes donor_attestation = 3; // NSM document binding the donor public key.
 }
 
 // --- SPV: Bitcoin header sync ---
