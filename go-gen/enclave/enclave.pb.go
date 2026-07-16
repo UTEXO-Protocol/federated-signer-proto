@@ -549,7 +549,11 @@ type InitializeKeyRequest struct {
 	Seed []byte `protobuf:"bytes,1,opt,name=seed,proto3" json:"seed,omitempty"`
 	// BIP-39 mnemonic phrase (requires `allow-seed-import` feature, testing only).
 	// If non-empty, takes precedence over seed.
-	Mnemonic      string `protobuf:"bytes,2,opt,name=mnemonic,proto3" json:"mnemonic,omitempty"`
+	Mnemonic string `protobuf:"bytes,2,opt,name=mnemonic,proto3" json:"mnemonic,omitempty"`
+	// Donor-side cloning secret, delivered at runtime (NOT baked into the EIF, so
+	// it stays out of the PCRs). Optional: only set for enclaves that will serve
+	// GetClone. Empty = donor cloning disabled.
+	CloningSecret string `protobuf:"bytes,3,opt,name=cloning_secret,json=cloningSecret,proto3" json:"cloning_secret,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -594,6 +598,13 @@ func (x *InitializeKeyRequest) GetSeed() []byte {
 func (x *InitializeKeyRequest) GetMnemonic() string {
 	if x != nil {
 		return x.Mnemonic
+	}
+	return ""
+}
+
+func (x *InitializeKeyRequest) GetCloningSecret() string {
+	if x != nil {
+		return x.CloningSecret
 	}
 	return ""
 }
@@ -2534,10 +2545,11 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x17get_attested_public_key\x18\r \x01(\v2%.enclave.GetAttestedPublicKeyResponseH\x00R\x14getAttestedPublicKey\x12.\n" +
 	"\x05error\x18\x0f \x01(\v2\x16.enclave.ErrorResponseH\x00R\x05errorB\n" +
 	"\n" +
-	"\bresponse\"F\n" +
+	"\bresponse\"m\n" +
 	"\x14InitializeKeyRequest\x12\x12\n" +
 	"\x04seed\x18\x01 \x01(\fR\x04seed\x12\x1a\n" +
-	"\bmnemonic\x18\x02 \x01(\tR\bmnemonic\"\x97\x04\n" +
+	"\bmnemonic\x18\x02 \x01(\tR\bmnemonic\x12%\n" +
+	"\x0ecloning_secret\x18\x03 \x01(\tR\rcloningSecret\"\x97\x04\n" +
 	"\x15InitializeKeyResponse\x12\x1f\n" +
 	"\vevm_address\x18\x01 \x01(\fR\n" +
 	"evmAddress\x12,\n" +
