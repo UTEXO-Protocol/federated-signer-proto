@@ -169,10 +169,15 @@ func (*SourceProof_Evm) isSourceProof_SourceProof() {}
 func (*SourceProof_Rgb) isSourceProof_SourceProof() {}
 
 type EvmSource struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TxHash        string                 `protobuf:"bytes,1,opt,name=tx_hash,json=txHash,proto3" json:"tx_hash,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	TxHash string                 `protobuf:"bytes,1,opt,name=tx_hash,json=txHash,proto3" json:"tx_hash,omitempty"`
+	// On-chain BridgeFundsIn.operationId of the source deposit (the bridge
+	// transfer id). Distinct from the RGB hub operation_idx; the enclave's #60
+	// FundsIn cross-check binds the on-chain operationId to THIS value, not to
+	// the destination operation index.
+	FundsInOperationId uint64 `protobuf:"varint,2,opt,name=funds_in_operation_id,json=fundsInOperationId,proto3" json:"funds_in_operation_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *EvmSource) Reset() {
@@ -210,6 +215,13 @@ func (x *EvmSource) GetTxHash() string {
 		return x.TxHash
 	}
 	return ""
+}
+
+func (x *EvmSource) GetFundsInOperationId() uint64 {
+	if x != nil {
+		return x.FundsInOperationId
+	}
+	return 0
 }
 
 type RgbSource struct {
@@ -478,9 +490,10 @@ const file_node_node_proto_rawDesc = "" +
 	"\vSourceProof\x12#\n" +
 	"\x03evm\x18\x01 \x01(\v2\x0f.node.EvmSourceH\x00R\x03evm\x12#\n" +
 	"\x03rgb\x18\x02 \x01(\v2\x0f.node.RgbSourceH\x00R\x03rgbB\x0e\n" +
-	"\fsource_proof\"$\n" +
+	"\fsource_proof\"W\n" +
 	"\tEvmSource\x12\x17\n" +
-	"\atx_hash\x18\x01 \x01(\tR\x06txHash\"\x96\x01\n" +
+	"\atx_hash\x18\x01 \x01(\tR\x06txHash\x121\n" +
+	"\x15funds_in_operation_id\x18\x02 \x01(\x04R\x12fundsInOperationId\"\x96\x01\n" +
 	"\tRgbSource\x12 \n" +
 	"\vconsignment\x18\x01 \x01(\fR\vconsignment\x12)\n" +
 	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\x12\x1e\n" +

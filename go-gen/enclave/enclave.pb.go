@@ -1154,8 +1154,13 @@ type EvmSource struct {
 	Token          []byte                 `protobuf:"bytes,4,opt,name=token,proto3" json:"token,omitempty"`                                          // 20-byte ERC-20 address; empty for native currency.
 	Recipient      []byte                 `protobuf:"bytes,5,opt,name=recipient,proto3" json:"recipient,omitempty"`                                  // 20-byte recipient address.
 	Commission     uint64                 `protobuf:"varint,6,opt,name=commission,proto3" json:"commission,omitempty"`                               // Commission reported by the source event.
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// On-chain BridgeFundsIn.operationId of the source deposit (the bridge
+	// transfer id). The #60 FundsIn cross-check (verify_funds_in_event) binds the
+	// on-chain operationId to THIS field, decoupled from RgbDestination.operation_idx
+	// (the RGB hub's own operation index, used only for the replay-guard key).
+	FundsInOperationId uint64 `protobuf:"varint,7,opt,name=funds_in_operation_id,json=fundsInOperationId,proto3" json:"funds_in_operation_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *EvmSource) Reset() {
@@ -1226,6 +1231,13 @@ func (x *EvmSource) GetRecipient() []byte {
 func (x *EvmSource) GetCommission() uint64 {
 	if x != nil {
 		return x.Commission
+	}
+	return 0
+}
+
+func (x *EvmSource) GetFundsInOperationId() uint64 {
+	if x != nil {
+		return x.FundsInOperationId
 	}
 	return 0
 }
@@ -2678,7 +2690,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x0fevm_destination\x18\x04 \x01(\v2\x17.enclave.EvmDestinationH\x01R\x0eevmDestination\x12B\n" +
 	"\x0frgb_destination\x18\x05 \x01(\v2\x17.enclave.RgbDestinationH\x01R\x0ergbDestinationB\x10\n" +
 	"\x0esource_networkB\x15\n" +
-	"\x13destination_network\"\xc2\x01\n" +
+	"\x13destination_network\"\xf5\x01\n" +
 	"\tEvmSource\x12\x17\n" +
 	"\atx_hash\x18\x01 \x01(\fR\x06txHash\x12\x1f\n" +
 	"\vevent_valid\x18\x02 \x01(\bR\n" +
@@ -2688,7 +2700,8 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\trecipient\x18\x05 \x01(\fR\trecipient\x12\x1e\n" +
 	"\n" +
 	"commission\x18\x06 \x01(\x04R\n" +
-	"commission\"\x80\x02\n" +
+	"commission\x121\n" +
+	"\x15funds_in_operation_id\x18\a \x01(\x04R\x12fundsInOperationId\"\x80\x02\n" +
 	"\tRgbSource\x12+\n" +
 	"\x11consignment_valid\x18\x01 \x01(\bR\x10consignmentValid\x12\x19\n" +
 	"\basset_id\x18\x03 \x01(\tR\aassetId\x12 \n" +

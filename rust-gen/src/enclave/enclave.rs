@@ -230,6 +230,12 @@ pub struct EvmSource {
     /// Commission reported by the source event.
     #[prost(uint64, tag="6")]
     pub commission: u64,
+    /// On-chain BridgeFundsIn.operationId of the source deposit (the bridge
+    /// transfer id). The #60 FundsIn cross-check (verify_funds_in_event) binds the
+    /// on-chain operationId to THIS field, decoupled from RgbDestination.operation_idx
+    /// (the RGB hub's own operation index, used only for the replay-guard key).
+    #[prost(uint64, tag="7")]
+    pub funds_in_operation_id: u64,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RgbSource {
