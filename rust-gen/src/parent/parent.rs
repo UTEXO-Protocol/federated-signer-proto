@@ -58,11 +58,10 @@ pub struct EvmSource {
     /// 32-byte EVM tx hash of the source FundsIn event
     #[prost(bytes="vec", tag="1")]
     pub tx_hash: ::prost::alloc::vec::Vec<u8>,
-    /// On-chain BridgeFundsIn.operationId of the source deposit (bridge transfer
-    /// id). The enclave's #60 FundsIn check compares the on-chain operationId to
-    /// this, decoupled from the RGB hub operation_idx (EnrichedRgbPayload).
-    #[prost(uint64, tag="2")]
-    pub funds_in_operation_id: u64,
+    /// On-chain BridgeFundsIn.operationId of the source deposit, exactly 32 bytes.
+    /// Required: the enclave refuses to sign without it.
+    #[prost(bytes="vec", tag="2")]
+    pub funds_in_operation_id: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RgbSource {

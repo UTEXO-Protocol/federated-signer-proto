@@ -70,10 +70,9 @@ message SourceProof {
 
 message EvmSource {
   bytes tx_hash = 1; // 32-byte EVM tx hash of the source FundsIn event
-  // On-chain BridgeFundsIn.operationId of the source deposit (bridge transfer
-  // id). The enclave's #60 FundsIn check compares the on-chain operationId to
-  // this, decoupled from the RGB hub operation_idx (EnrichedRgbPayload).
-  uint64 funds_in_operation_id = 2;
+  // On-chain BridgeFundsIn.operationId of the source deposit, exactly 32 bytes.
+  // Required: the enclave refuses to sign without it.
+  bytes funds_in_operation_id = 2;
 }
 
 message RgbSource {

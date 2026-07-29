@@ -1218,11 +1218,10 @@ type EvmSource struct {
 	Token          []byte                 `protobuf:"bytes,4,opt,name=token,proto3" json:"token,omitempty"`                                          // 20-byte ERC-20 address; empty for native currency.
 	Recipient      []byte                 `protobuf:"bytes,5,opt,name=recipient,proto3" json:"recipient,omitempty"`                                  // 20-byte recipient address.
 	Commission     uint64                 `protobuf:"varint,6,opt,name=commission,proto3" json:"commission,omitempty"`                               // Commission reported by the source event.
-	// On-chain BridgeFundsIn.operationId of the source deposit (the bridge
-	// transfer id). The #60 FundsIn cross-check (verify_funds_in_event) binds the
-	// on-chain operationId to THIS field, decoupled from RgbDestination.operation_idx
-	// (the RGB hub's own operation index, used only for the replay-guard key).
-	FundsInOperationId uint64 `protobuf:"varint,7,opt,name=funds_in_operation_id,json=fundsInOperationId,proto3" json:"funds_in_operation_id,omitempty"`
+	// On-chain BridgeFundsIn.operationId of the source deposit, exactly 32 bytes.
+	// Required: the enclave binds the FundsIn log to it and refuses to sign
+	// without it. Not RgbDestination.operation_idx, which is a different id-space.
+	FundsInOperationId []byte `protobuf:"bytes,7,opt,name=funds_in_operation_id,json=fundsInOperationId,proto3" json:"funds_in_operation_id,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1299,11 +1298,11 @@ func (x *EvmSource) GetCommission() uint64 {
 	return 0
 }
 
-func (x *EvmSource) GetFundsInOperationId() uint64 {
+func (x *EvmSource) GetFundsInOperationId() []byte {
 	if x != nil {
 		return x.FundsInOperationId
 	}
-	return 0
+	return nil
 }
 
 type RgbSource struct {
@@ -2918,7 +2917,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\n" +
 	"commission\x18\x06 \x01(\x04R\n" +
 	"commission\x121\n" +
-	"\x15funds_in_operation_id\x18\a \x01(\x04R\x12fundsInOperationId\"\x80\x02\n" +
+	"\x15funds_in_operation_id\x18\a \x01(\fR\x12fundsInOperationId\"\x80\x02\n" +
 	"\tRgbSource\x12+\n" +
 	"\x11consignment_valid\x18\x01 \x01(\bR\x10consignmentValid\x12\x19\n" +
 	"\basset_id\x18\x03 \x01(\tR\aassetId\x12 \n" +

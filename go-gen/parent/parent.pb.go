@@ -306,10 +306,9 @@ func (*SourceProof_Ccd) isSourceProof_Chain() {}
 type EvmSource struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	TxHash []byte                 `protobuf:"bytes,1,opt,name=tx_hash,json=txHash,proto3" json:"tx_hash,omitempty"` // 32-byte EVM tx hash of the source FundsIn event
-	// On-chain BridgeFundsIn.operationId of the source deposit (bridge transfer
-	// id). The enclave's #60 FundsIn check compares the on-chain operationId to
-	// this, decoupled from the RGB hub operation_idx (EnrichedRgbPayload).
-	FundsInOperationId uint64 `protobuf:"varint,2,opt,name=funds_in_operation_id,json=fundsInOperationId,proto3" json:"funds_in_operation_id,omitempty"`
+	// On-chain BridgeFundsIn.operationId of the source deposit, exactly 32 bytes.
+	// Required: the enclave refuses to sign without it.
+	FundsInOperationId []byte `protobuf:"bytes,2,opt,name=funds_in_operation_id,json=fundsInOperationId,proto3" json:"funds_in_operation_id,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -351,11 +350,11 @@ func (x *EvmSource) GetTxHash() []byte {
 	return nil
 }
 
-func (x *EvmSource) GetFundsInOperationId() uint64 {
+func (x *EvmSource) GetFundsInOperationId() []byte {
 	if x != nil {
 		return x.FundsInOperationId
 	}
-	return 0
+	return nil
 }
 
 type RgbSource struct {
@@ -1454,7 +1453,7 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x05chain\"W\n" +
 	"\tEvmSource\x12\x17\n" +
 	"\atx_hash\x18\x01 \x01(\fR\x06txHash\x121\n" +
-	"\x15funds_in_operation_id\x18\x02 \x01(\x04R\x12fundsInOperationId\"\xd8\x01\n" +
+	"\x15funds_in_operation_id\x18\x02 \x01(\fR\x12fundsInOperationId\"\xd8\x01\n" +
 	"\tRgbSource\x12 \n" +
 	"\vconsignment\x18\x01 \x01(\fR\vconsignment\x12)\n" +
 	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\x12\x1d\n" +
