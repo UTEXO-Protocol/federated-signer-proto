@@ -35,6 +35,11 @@ message SourceProof {
 
 message EvmSource {
   string tx_hash = 1;
+  // On-chain BridgeFundsIn.operationId of the source deposit (the bridge
+  // transfer id). Distinct from the RGB hub operation_idx; the enclave's #60
+  // FundsIn cross-check binds the on-chain operationId to THIS value, not to
+  // the destination operation index.
+  uint64 funds_in_operation_id = 2;
 }
 
 message RgbSource {

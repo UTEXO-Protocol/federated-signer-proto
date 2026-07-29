@@ -120,6 +120,11 @@ message EvmSource {
   bytes token = 4; // 20-byte ERC-20 address; empty for native currency.
   bytes recipient = 5; // 20-byte recipient address.
   uint64 commission = 6; // Commission reported by the source event.
+  // On-chain BridgeFundsIn.operationId of the source deposit (the bridge
+  // transfer id). The #60 FundsIn cross-check (verify_funds_in_event) binds the
+  // on-chain operationId to THIS field, decoupled from RgbDestination.operation_idx
+  // (the RGB hub's own operation index, used only for the replay-guard key).
+  uint64 funds_in_operation_id = 7;
 }
 
 message RgbSource {
