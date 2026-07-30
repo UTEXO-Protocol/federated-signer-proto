@@ -169,12 +169,15 @@ func (*SourceProof_Evm) isSourceProof_SourceProof() {}
 func (*SourceProof_Rgb) isSourceProof_SourceProof() {}
 
 type EvmSource struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TxHash        string                 `protobuf:"bytes,1,opt,name=tx_hash,json=txHash,proto3" json:"tx_hash,omitempty"`
-	Deadline      uint64                 `protobuf:"varint,2,opt,name=deadline,proto3" json:"deadline,omitempty"`
-	Nonce         uint64                 `protobuf:"varint,3,opt,name=nonce,proto3" json:"nonce,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	TxHash string                 `protobuf:"bytes,1,opt,name=tx_hash,json=txHash,proto3" json:"tx_hash,omitempty"`
+	// On-chain BridgeFundsIn.operationId of the source deposit (the bridge
+	// transfer id). Distinct from the RGB hub operation_idx; the enclave's #60
+	// FundsIn cross-check binds the on-chain operationId to THIS value, not to
+	// the destination operation index.
+	FundsInOperationId uint64 `protobuf:"varint,2,opt,name=funds_in_operation_id,json=fundsInOperationId,proto3" json:"funds_in_operation_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *EvmSource) Reset() {
@@ -214,25 +217,19 @@ func (x *EvmSource) GetTxHash() string {
 	return ""
 }
 
-func (x *EvmSource) GetDeadline() uint64 {
+func (x *EvmSource) GetFundsInOperationId() uint64 {
 	if x != nil {
-		return x.Deadline
-	}
-	return 0
-}
-
-func (x *EvmSource) GetNonce() uint64 {
-	if x != nil {
-		return x.Nonce
+		return x.FundsInOperationId
 	}
 	return 0
 }
 
 type RgbSource struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
-	OperationIdx    uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
-	Consignment     []byte                 `protobuf:"bytes,2,opt,name=consignment,proto3" json:"consignment,omitempty"`
-	ConsignmentHash []byte                 `protobuf:"bytes,3,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`
+	Consignment     []byte                 `protobuf:"bytes,1,opt,name=consignment,proto3" json:"consignment,omitempty"`
+	ConsignmentHash []byte                 `protobuf:"bytes,2,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`
+	Commission      uint64                 `protobuf:"varint,3,opt,name=commission,proto3" json:"commission,omitempty"`
+	Recipient       string                 `protobuf:"bytes,4,opt,name=recipient,proto3" json:"recipient,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -267,13 +264,6 @@ func (*RgbSource) Descriptor() ([]byte, []int) {
 	return file_node_node_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *RgbSource) GetOperationIdx() uint64 {
-	if x != nil {
-		return x.OperationIdx
-	}
-	return 0
-}
-
 func (x *RgbSource) GetConsignment() []byte {
 	if x != nil {
 		return x.Consignment
@@ -286,6 +276,20 @@ func (x *RgbSource) GetConsignmentHash() []byte {
 		return x.ConsignmentHash
 	}
 	return nil
+}
+
+func (x *RgbSource) GetCommission() uint64 {
+	if x != nil {
+		return x.Commission
+	}
+	return 0
+}
+
+func (x *RgbSource) GetRecipient() string {
+	if x != nil {
+		return x.Recipient
+	}
+	return ""
 }
 
 type SignData struct {
@@ -432,7 +436,7 @@ func (x *EvmSignData) GetNonce() uint64 {
 
 type RgbSignData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Inputs        []int64                `protobuf:"varint,1,rep,packed,name=inputs,proto3" json:"inputs,omitempty"` // TODO: Add RGB sign data after sync fix.
+	OperationIdx  uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -467,11 +471,11 @@ func (*RgbSignData) Descriptor() ([]byte, []int) {
 	return file_node_node_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *RgbSignData) GetInputs() []int64 {
+func (x *RgbSignData) GetOperationIdx() uint64 {
 	if x != nil {
-		return x.Inputs
+		return x.OperationIdx
 	}
-	return nil
+	return 0
 }
 
 var File_node_node_proto protoreflect.FileDescriptor
@@ -486,15 +490,17 @@ const file_node_node_proto_rawDesc = "" +
 	"\vSourceProof\x12#\n" +
 	"\x03evm\x18\x01 \x01(\v2\x0f.node.EvmSourceH\x00R\x03evm\x12#\n" +
 	"\x03rgb\x18\x02 \x01(\v2\x0f.node.RgbSourceH\x00R\x03rgbB\x0e\n" +
-	"\fsource_proof\"V\n" +
+	"\fsource_proof\"W\n" +
 	"\tEvmSource\x12\x17\n" +
-	"\atx_hash\x18\x01 \x01(\tR\x06txHash\x12\x1a\n" +
-	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
-	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"}\n" +
-	"\tRgbSource\x12#\n" +
-	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12 \n" +
-	"\vconsignment\x18\x02 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x03 \x01(\fR\x0fconsignmentHash\"`\n" +
+	"\atx_hash\x18\x01 \x01(\tR\x06txHash\x121\n" +
+	"\x15funds_in_operation_id\x18\x02 \x01(\x04R\x12fundsInOperationId\"\x96\x01\n" +
+	"\tRgbSource\x12 \n" +
+	"\vconsignment\x18\x01 \x01(\fR\vconsignment\x12)\n" +
+	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\x12\x1e\n" +
+	"\n" +
+	"commission\x18\x03 \x01(\x04R\n" +
+	"commission\x12\x1c\n" +
+	"\trecipient\x18\x04 \x01(\tR\trecipient\"`\n" +
 	"\bSignData\x12%\n" +
 	"\x03evm\x18\x01 \x01(\v2\x11.node.EvmSignDataH\x00R\x03evm\x12%\n" +
 	"\x03rgb\x18\x02 \x01(\v2\x11.node.RgbSignDataH\x00R\x03rgbB\x06\n" +
@@ -502,9 +508,9 @@ const file_node_node_proto_rawDesc = "" +
 	"\vEvmSignData\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
-	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"%\n" +
-	"\vRgbSignData\x12\x16\n" +
-	"\x06inputs\x18\x01 \x03(\x03R\x06inputs2\x8d\x01\n" +
+	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"2\n" +
+	"\vRgbSignData\x12#\n" +
+	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx2\x8d\x01\n" +
 	"\x13FederatedSignerNode\x124\n" +
 	"\x04Sign\x12\x11.node.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponseBEZCgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/node;nodepbb\x06proto3"

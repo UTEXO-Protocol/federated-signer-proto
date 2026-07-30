@@ -35,6 +35,14 @@ const (
 	DataType_UNSPENDABLE              DataType = 4
 	DataType_OWNER_MULTIPLE_SIGNATURE DataType = 5
 	DataType_EVM_GAS_TX               DataType = 6
+	// Plain-BTC PSBT signing (create_utxo, plain BTC withdrawals) that carries no
+	// RGB consignment and no EVM correlation. Routed to a dedicated enclave
+	// handler that enforces a pinned output allowlist + amount cap — NOT the
+	// bridge/RGB send path. Making this an explicit type (rather than inferring
+	// "plain BTC" from an empty evm_tx_hash) is the M-01/#69 fix: the bridge path
+	// can no longer be reached by field omission, and an un-migrated listener
+	// that omits the consignment fails closed instead of silently signing.
+	DataType_BTC_UTXO DataType = 7
 )
 
 // Enum value maps for DataType.
@@ -47,6 +55,7 @@ var (
 		4: "UNSPENDABLE",
 		5: "OWNER_MULTIPLE_SIGNATURE",
 		6: "EVM_GAS_TX",
+		7: "BTC_UTXO",
 	}
 	DataType_value = map[string]int32{
 		"TRANSACTION":              0,
@@ -56,6 +65,7 @@ var (
 		"UNSPENDABLE":              4,
 		"OWNER_MULTIPLE_SIGNATURE": 5,
 		"EVM_GAS_TX":               6,
+		"BTC_UTXO":                 7,
 	}
 )
 
@@ -151,8 +161,15 @@ type SignatureResponse struct {
 	SignerNetworkId uint32                 `protobuf:"varint,1,opt,name=signer_network_id,json=signerNetworkId,proto3" json:"signer_network_id,omitempty"`
 	Signature       []byte                 `protobuf:"bytes,2,opt,name=signature,proto3" json:"signature,omitempty"`
 	Identifier      *uint32                `protobuf:"varint,3,opt,name=identifier,proto3,oneof" json:"identifier,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The exact calldata the signature commits to. For the RGB→EVM fundsOut
+	// path the enclave rewrites the OpId-bound fields (burnId, settlementData /
+	// fundsInIds) from the validated consignment, so this MAY differ from the
+	// call_data the caller sent — the caller MUST submit these bytes on-chain
+	// (the EIP-712 digest is keccak256 over this calldata). Empty for signatures
+	// that don't carry calldata (raw digest / PSBT). Audit M-02 / #93, #63 / #97.
+	CallData      []byte `protobuf:"bytes,4,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SignatureResponse) Reset() {
@@ -204,6 +221,13 @@ func (x *SignatureResponse) GetIdentifier() uint32 {
 		return *x.Identifier
 	}
 	return 0
+}
+
+func (x *SignatureResponse) GetCallData() []byte {
+	if x != nil {
+		return x.CallData
+	}
+	return nil
 }
 
 type PublicKeyRequest struct {
@@ -318,13 +342,14 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\vSignRequest\x12$\n" +
 	"\x0esrc_network_id\x18\x01 \x01(\rR\fsrcNetworkId\x12-\n" +
 	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12$\n" +
-	"\x0edst_network_id\x18\x03 \x01(\rR\fdstNetworkId\"\x91\x01\n" +
+	"\x0edst_network_id\x18\x03 \x01(\rR\fdstNetworkId\"\xae\x01\n" +
 	"\x11SignatureResponse\x12*\n" +
 	"\x11signer_network_id\x18\x01 \x01(\rR\x0fsignerNetworkId\x12\x1c\n" +
 	"\tsignature\x18\x02 \x01(\fR\tsignature\x12#\n" +
 	"\n" +
 	"identifier\x18\x03 \x01(\rH\x00R\n" +
-	"identifier\x88\x01\x01B\r\n" +
+	"identifier\x88\x01\x01\x12\x1b\n" +
+	"\tcall_data\x18\x04 \x01(\fR\bcallDataB\r\n" +
 	"\v_identifier\"`\n" +
 	"\x10PublicKeyRequest\x12\x1d\n" +
 	"\n" +
@@ -336,7 +361,7 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\n" +
 	"identifier\x18\x02 \x01(\rH\x00R\n" +
 	"identifier\x88\x01\x01B\r\n" +
-	"\v_identifier*\x83\x01\n" +
+	"\v_identifier*\x91\x01\n" +
 	"\bDataType\x12\x0f\n" +
 	"\vTRANSACTION\x10\x00\x12\r\n" +
 	"\tSIGNATURE\x10\x01\x12\x0e\n" +
@@ -346,7 +371,8 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\vUNSPENDABLE\x10\x04\x12\x1c\n" +
 	"\x18OWNER_MULTIPLE_SIGNATURE\x10\x05\x12\x0e\n" +
 	"\n" +
-	"EVM_GAS_TX\x10\x06BIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
+	"EVM_GAS_TX\x10\x06\x12\f\n" +
+	"\bBTC_UTXO\x10\aBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
 
 var (
 	file_signer_signer_proto_rawDescOnce sync.Once

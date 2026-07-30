@@ -6,7 +6,7 @@ pub struct SignRequest {
     pub common: ::core::option::Option<super::signer::SignRequest>,
     #[prost(message, optional, tag="2")]
     pub source: ::core::option::Option<SourceProof>,
-    #[prost(oneof="sign_request::Data", tags="3, 4")]
+    #[prost(oneof="sign_request::Data", tags="3, 4, 5")]
     pub data: ::core::option::Option<sign_request::Data>,
 }
 /// Nested message and enum types in `SignRequest`.
@@ -17,6 +17,8 @@ pub mod sign_request {
         EvmData(super::EnrichedEvmPayload),
         #[prost(message, tag="4")]
         RgbData(super::EnrichedRgbPayload),
+        #[prost(message, tag="5")]
+        BtcData(super::EnrichedBtcPayload),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -52,6 +54,11 @@ pub struct EvmSource {
     /// 32-byte EVM tx hash of the source FundsIn event
     #[prost(bytes="vec", tag="1")]
     pub tx_hash: ::prost::alloc::vec::Vec<u8>,
+    /// On-chain BridgeFundsIn.operationId of the source deposit (bridge transfer
+    /// id). The enclave's #60 FundsIn check compares the on-chain operationId to
+    /// this, decoupled from the RGB hub operation_idx (EnrichedRgbPayload).
+    #[prost(uint64, tag="2")]
+    pub funds_in_operation_id: u64,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RgbSource {
@@ -99,6 +106,16 @@ pub struct EnrichedRgbPayload {
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
 }
+/// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
+/// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
+/// enclave authorises it solely against an operator-pinned output allowlist +
+/// amount cap (see enclave SignBtcRequest), so the listener supplies nothing the
+/// enclave must trust beyond the raw PSBT. Audit M-01 / #69.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrichedBtcPayload {
+    #[prost(bytes="vec", tag="1")]
+    pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
+}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedEvmPayload {
     #[prost(bytes="vec", tag="1")]
@@ -115,6 +132,14 @@ pub struct EnrichedEvmPayload {
     pub calldata_commission: u64,
     #[prost(uint64, tag="7")]
     pub nonce: u64,
+    /// Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155), populated only for
+    /// the EVM_GAS_TX flow. The enclave decodes it, enforces the gas-tx shape
+    /// allowlist (chain id + GAS_TX_ALLOWED_TO destination, zero value), and
+    /// computes the signing digest itself — see enclave `SignRawDigestRequest`
+    /// and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
+    /// this is empty; `call_data` still carries the fundsOut calldata there.
+    #[prost(bytes="vec", tag="8")]
+    pub unsigned_tx: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InitializeRequest {

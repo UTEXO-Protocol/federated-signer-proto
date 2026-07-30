@@ -28,13 +28,19 @@ const (
 )
 
 type SignRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TransferId    []byte                 `protobuf:"bytes,1,opt,name=transfer_id,json=transferId,proto3,oneof" json:"transfer_id,omitempty"`
-	DstNetworkId  uint32                 `protobuf:"varint,2,opt,name=dst_network_id,json=dstNetworkId,proto3" json:"dst_network_id,omitempty"`
-	DataType      signer.DataType        `protobuf:"varint,3,opt,name=data_type,json=dataType,proto3,enum=signer.DataType" json:"data_type,omitempty"`
-	Data          *node.SignData         `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	TransferId   []byte                 `protobuf:"bytes,1,opt,name=transfer_id,json=transferId,proto3,oneof" json:"transfer_id,omitempty"`
+	DstNetworkId uint32                 `protobuf:"varint,2,opt,name=dst_network_id,json=dstNetworkId,proto3" json:"dst_network_id,omitempty"`
+	DataType     signer.DataType        `protobuf:"varint,3,opt,name=data_type,json=dataType,proto3,enum=signer.DataType" json:"data_type,omitempty"`
+	Data         *node.SignData         `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	// EVM_GAS_TX only: the 20-byte gas-key address the caller derived the tx nonce
+	// for. The signer must return the signature from the node whose gas key recovers
+	// to this address, so the nonce account and the actual signer stay consistent
+	// (federated nodes hold different gas keys) — otherwise the tx is dropped and
+	// shows up as "transaction not found" (#155). Empty on other paths.
+	ExpectedSigner []byte `protobuf:"bytes,5,opt,name=expected_signer,json=expectedSigner,proto3" json:"expected_signer,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *SignRequest) Reset() {
@@ -95,17 +101,25 @@ func (x *SignRequest) GetData() *node.SignData {
 	return nil
 }
 
+func (x *SignRequest) GetExpectedSigner() []byte {
+	if x != nil {
+		return x.ExpectedSigner
+	}
+	return nil
+}
+
 var File_bridge_bridge_proto protoreflect.FileDescriptor
 
 const file_bridge_bridge_proto_rawDesc = "" +
 	"\n" +
-	"\x13bridge/bridge.proto\x12\x06bridge\x1a\x13signer/signer.proto\x1a\x0fnode/node.proto\"\xbc\x01\n" +
+	"\x13bridge/bridge.proto\x12\x06bridge\x1a\x0fnode/node.proto\x1a\x13signer/signer.proto\"\xe5\x01\n" +
 	"\vSignRequest\x12$\n" +
 	"\vtransfer_id\x18\x01 \x01(\fH\x00R\n" +
 	"transferId\x88\x01\x01\x12$\n" +
 	"\x0edst_network_id\x18\x02 \x01(\rR\fdstNetworkId\x12-\n" +
 	"\tdata_type\x18\x03 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12\"\n" +
-	"\x04data\x18\x04 \x01(\v2\x0e.node.SignDataR\x04dataB\x0e\n" +
+	"\x04data\x18\x04 \x01(\v2\x0e.node.SignDataR\x04data\x12'\n" +
+	"\x0fexpected_signer\x18\x05 \x01(\fR\x0eexpectedSignerB\x0e\n" +
 	"\f_transfer_id2\x88\x01\n" +
 	"\fBridgeSigner\x126\n" +
 	"\x04Sign\x12\x13.bridge.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +

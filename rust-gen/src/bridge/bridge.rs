@@ -10,6 +10,13 @@ pub struct SignRequest {
     pub data_type: i32,
     #[prost(message, optional, tag="4")]
     pub data: ::core::option::Option<super::node::SignData>,
+    /// EVM_GAS_TX only: the 20-byte gas-key address the caller derived the tx nonce
+    /// for. The signer must return the signature from the node whose gas key recovers
+    /// to this address, so the nonce account and the actual signer stay consistent
+    /// (federated nodes hold different gas keys) — otherwise the tx is dropped and
+    /// shows up as "transaction not found" (#155). Empty on other paths.
+    #[prost(bytes="vec", tag="5")]
+    pub expected_signer: ::prost::alloc::vec::Vec<u8>,
 }
 include!("bridge.tonic.rs");
 // @@protoc_insertion_point(module)
