@@ -25,6 +25,7 @@ message EnclaveRequest {
     GetLastSavedBlockRequest get_last_saved_block = 12;
     GetAttestedPublicKeyRequest get_attested_public_key = 13;
     SignBtcRequest sign_btc = 14;
+    SignCcdRequest sign_ccd = 15;
   }
 }
 
@@ -43,6 +44,7 @@ message EnclaveResponse {
     SubmitHeadersResponse submit_headers = 11;
     GetLastSavedBlockResponse get_last_saved_block = 12;
     GetAttestedPublicKeyResponse get_attested_public_key = 13;
+    CcdSignatureResponse ccd_signature = 14;
     ErrorResponse error = 15;
   }
 }
@@ -73,6 +75,7 @@ message InitializeKeyResponse {
   string rgb_asset_id = 10; // RGB asset identifier pinned at enclave boot.
   bytes evm_gas_tx_uncompressed_pub = 11; // 64-byte gas transaction public key.
   bytes evm_gas_tx_address = 12; // 20-byte Ethereum address of the gas transaction key.
+  bytes ccd_ed25519_pub = 13; // 32-byte Concordium Ed25519 governance public key.
 }
 
 message GetPublicKeyRequest {
@@ -92,6 +95,7 @@ message PublicKeysResponse {
   string rgb_asset_id = 10; // RGB asset identifier pinned at enclave boot.
   bytes evm_gas_tx_uncompressed_pub = 11; // 64-byte gas transaction public key.
   bytes evm_gas_tx_address = 12; // 20-byte Ethereum address of the gas transaction key.
+  bytes ccd_ed25519_pub = 13; // 32-byte Concordium Ed25519 governance public key.
 }
 
 message GetAttestedPublicKeyRequest {
@@ -109,6 +113,7 @@ message SignRequest {
   oneof source_network {
     EvmSource evm_source = 2;
     RgbSource rgb_source = 3;
+    CcdSource ccd_source = 6;
   }
 
   oneof destination_network {
@@ -138,6 +143,15 @@ message RgbSource {
   bytes consignment_hash = 5; // keccak256(consignment).
   repeated MerkleProofEntry merkle_proofs = 6; // SPV proofs for witness transactions.
   uint64 commission = 7; // Commission reported by the source event.
+}
+
+// CcdSource is the validated Concordium source of a fundsIn operation (the
+// finalized user->governance transfer or governance burn). The listener has
+// already validated finality and structure; the enclave trusts it and only
+// cross-checks the release amount (SignRequest.amount) against the destination.
+message CcdSource {
+  bytes tx_hash = 1; // Concordium source transaction hash (32 bytes).
+  uint64 commission = 2; // Commission reported by the source operation.
 }
 
 message EvmDestination {
@@ -210,6 +224,17 @@ message SignRawDigestRequest {
 
 message RawDigestSignatureResponse {
   bytes signature = 1; // 65-byte signature produced by the gas transaction key.
+}
+
+// SignCcdRequest asks the enclave to Ed25519-sign a Concordium account-transaction
+// hash with the governance key. The listener has already re-derived the hash and
+// verified the transaction structure/amounts; the enclave signs the hash directly.
+message SignCcdRequest {
+  bytes hash = 1; // Exactly 32 bytes, signed without additional hashing.
+}
+
+message CcdSignatureResponse {
+  bytes signature = 1; // 64-byte Concordium Ed25519 signature.
 }
 
 message ProxyFederationRequest {

@@ -5,8 +5,8 @@ on:
   push:
     branches: [main]
 
-# buf-action posts its results as a PR comment; without this the default
-# read-only GITHUB_TOKEN fails with "Resource not accessible by integration".
+# buf-action posts/updates a results comment on PRs, which needs write access to
+# pull requests; the rest of the workflow only reads the repo.
 permissions:
   contents: read
   pull-requests: write

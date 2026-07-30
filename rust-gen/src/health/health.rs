@@ -15,6 +15,12 @@ pub struct HealthResponse {
     pub enclave_reachable: bool,
     #[prost(uint64, tag="5")]
     pub last_finalized_block: u64,
+    /// Concordium node reachable (block-info liveness probe succeeded)
+    #[prost(bool, tag="6")]
+    pub ccd_reachable: bool,
+    /// Concordium last-finalized block height
+    #[prost(uint64, tag="7")]
+    pub ccd_last_final_block: u64,
 }
 include!("health.tonic.rs");
 // @@protoc_insertion_point(module)
