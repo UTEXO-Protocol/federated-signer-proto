@@ -305,6 +305,26 @@ pub struct EvmDestination {
     /// Commission pre-extracted from call_data.
     #[prost(uint64, tag="7")]
     pub calldata_commission: u64,
+    /// lz_release, if set, signals that this is an lzFundsOutCall release and
+    /// carries the LZ-specific fields for TeeLzFundsOut digest derivation and
+    /// crosscheck. Absent for direct fundsOutCall releases.
+    #[prost(message, optional, tag="8")]
+    pub lz_release: ::core::option::Option<LzReleaseParams>,
+}
+/// LzReleaseParams carries the LayerZero-specific crosscheck fields for an
+/// lzFundsOutCall release. Absent means a direct fundsOutCall release.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LzReleaseParams {
+    /// dst_eid is the LayerZero endpoint ID of the destination chain
+    /// (e.g. ETH mainnet = 30101, ETH Sepolia = 40161).
+    #[prost(uint32, tag="1")]
+    pub dst_eid: u32,
+    /// min_amount_ld is the minimum acceptable amount after LZ slippage.
+    #[prost(uint64, tag="2")]
+    pub min_amount_ld: u64,
+    /// recipient is the 32-byte padded destination address on the target chain.
+    #[prost(bytes="vec", tag="3")]
+    pub recipient: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RgbDestination {
