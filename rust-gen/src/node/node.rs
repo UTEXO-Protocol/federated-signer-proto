@@ -26,16 +26,12 @@ pub mod source_proof {
         Ccd(super::CcdSource),
     }
 }
+/// tx_hash only, by design: the node resolves BridgeFundsIn.operationId from its
+/// own indexed evm_events row, so a caller cannot choose what the enclave binds.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EvmSource {
     #[prost(string, tag="1")]
     pub tx_hash: ::prost::alloc::string::String,
-    /// On-chain BridgeFundsIn.operationId of the source deposit (the bridge
-    /// transfer id). Distinct from the RGB hub operation_idx; the enclave's #60
-    /// FundsIn cross-check binds the on-chain operationId to THIS value, not to
-    /// the destination operation index.
-    #[prost(uint64, tag="2")]
-    pub funds_in_operation_id: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RgbSource {

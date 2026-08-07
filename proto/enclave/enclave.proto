@@ -125,11 +125,10 @@ message EvmSource {
   bytes token = 4; // 20-byte ERC-20 address; empty for native currency.
   bytes recipient = 5; // 20-byte recipient address.
   uint64 commission = 6; // Commission reported by the source event.
-  // On-chain BridgeFundsIn.operationId of the source deposit (the bridge
-  // transfer id). The #60 FundsIn cross-check (verify_funds_in_event) binds the
-  // on-chain operationId to THIS field, decoupled from RgbDestination.operation_idx
-  // (the RGB hub's own operation index, used only for the replay-guard key).
-  uint64 funds_in_operation_id = 7;
+  // On-chain BridgeFundsIn.operationId of the source deposit, exactly 32 bytes.
+  // Required: the enclave binds the FundsIn log to it and refuses to sign
+  // without it. Not RgbDestination.operation_idx, which is a different id-space.
+  bytes funds_in_operation_id = 7;
 }
 
 message RgbSource {
@@ -158,6 +157,22 @@ message EvmDestination {
   bytes proxy_contract = 5; // 20-byte EIP-712 verifying contract address.
   uint64 calldata_amount = 6; // Amount pre-extracted from call_data.
   uint64 calldata_commission = 7; // Commission pre-extracted from call_data.
+  // lz_release, if set, signals that this is an lzFundsOutCall release and
+  // carries the LZ-specific fields for TeeLzFundsOut digest derivation and
+  // crosscheck. Absent for direct fundsOutCall releases.
+  optional LzReleaseParams lz_release = 8;
+}
+
+// LzReleaseParams carries the LayerZero-specific crosscheck fields for an
+// lzFundsOutCall release. Absent means a direct fundsOutCall release.
+message LzReleaseParams {
+  // dst_eid is the LayerZero endpoint ID of the destination chain
+  // (e.g. ETH mainnet = 30101, ETH Sepolia = 40161).
+  uint32 dst_eid = 1;
+  // min_amount_ld is the minimum acceptable amount after LZ slippage.
+  uint64 min_amount_ld = 2;
+  // recipient is the 32-byte padded destination address on the target chain.
+  bytes recipient = 3;
 }
 
 message RgbDestination {
