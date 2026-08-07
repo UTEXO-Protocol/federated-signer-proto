@@ -131,6 +131,22 @@ message EnrichedEvmPayload {
   // and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
   // this is empty; `call_data` still carries the fundsOut calldata there.
   bytes unsigned_tx = 8;
+  // lz_release, if set, signals that this is an lzFundsOutCall release and
+  // carries the LZ-specific fields the enclave uses for crosscheck and
+  // TeeLzFundsOut digest derivation. Absent for direct fundsOutCall releases.
+  optional LzReleaseParams lz_release = 9;
+}
+
+// LzReleaseParams carries the LayerZero-specific crosscheck fields for an
+// lzFundsOutCall release. Absent means a direct fundsOutCall release.
+message LzReleaseParams {
+  // dst_eid is the LayerZero endpoint ID of the destination chain
+  // (e.g. ETH mainnet = 30101, ETH Sepolia = 40161).
+  uint32 dst_eid = 1;
+  // min_amount_ld is the minimum acceptable amount after LZ slippage.
+  uint64 min_amount_ld = 2;
+  // recipient is the 32-byte padded destination address on the target chain.
+  bytes recipient = 3;
 }
 
 // EnrichedCcdPayload carries the account-transaction hash the enclave signs

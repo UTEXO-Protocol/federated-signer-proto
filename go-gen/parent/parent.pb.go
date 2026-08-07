@@ -697,7 +697,11 @@ type EnrichedEvmPayload struct {
 	// computes the signing digest itself — see enclave `SignRawDigestRequest`
 	// and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
 	// this is empty; `call_data` still carries the fundsOut calldata there.
-	UnsignedTx    []byte `protobuf:"bytes,8,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"`
+	UnsignedTx []byte `protobuf:"bytes,8,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"`
+	// lz_release, if set, signals that this is an lzFundsOutCall release and
+	// carries the LZ-specific fields the enclave uses for crosscheck and
+	// TeeLzFundsOut digest derivation. Absent for direct fundsOutCall releases.
+	LzRelease     *LzReleaseParams `protobuf:"bytes,9,opt,name=lz_release,json=lzRelease,proto3,oneof" json:"lz_release,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -788,6 +792,79 @@ func (x *EnrichedEvmPayload) GetUnsignedTx() []byte {
 	return nil
 }
 
+func (x *EnrichedEvmPayload) GetLzRelease() *LzReleaseParams {
+	if x != nil {
+		return x.LzRelease
+	}
+	return nil
+}
+
+// LzReleaseParams carries the LayerZero-specific crosscheck fields for an
+// lzFundsOutCall release. Absent means a direct fundsOutCall release.
+type LzReleaseParams struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// dst_eid is the LayerZero endpoint ID of the destination chain
+	// (e.g. ETH mainnet = 30101, ETH Sepolia = 40161).
+	DstEid uint32 `protobuf:"varint,1,opt,name=dst_eid,json=dstEid,proto3" json:"dst_eid,omitempty"`
+	// min_amount_ld is the minimum acceptable amount after LZ slippage.
+	MinAmountLd uint64 `protobuf:"varint,2,opt,name=min_amount_ld,json=minAmountLd,proto3" json:"min_amount_ld,omitempty"`
+	// recipient is the 32-byte padded destination address on the target chain.
+	Recipient     []byte `protobuf:"bytes,3,opt,name=recipient,proto3" json:"recipient,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LzReleaseParams) Reset() {
+	*x = LzReleaseParams{}
+	mi := &file_enclave_parent_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LzReleaseParams) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LzReleaseParams) ProtoMessage() {}
+
+func (x *LzReleaseParams) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_parent_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LzReleaseParams.ProtoReflect.Descriptor instead.
+func (*LzReleaseParams) Descriptor() ([]byte, []int) {
+	return file_enclave_parent_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *LzReleaseParams) GetDstEid() uint32 {
+	if x != nil {
+		return x.DstEid
+	}
+	return 0
+}
+
+func (x *LzReleaseParams) GetMinAmountLd() uint64 {
+	if x != nil {
+		return x.MinAmountLd
+	}
+	return 0
+}
+
+func (x *LzReleaseParams) GetRecipient() []byte {
+	if x != nil {
+		return x.Recipient
+	}
+	return nil
+}
+
 // EnrichedCcdPayload carries the account-transaction hash the enclave signs
 // with the governance Ed25519 key. The listener has already deserialized the
 // unsigned transaction, re-derived and matched this hash, and verified the
@@ -801,7 +878,7 @@ type EnrichedCcdPayload struct {
 
 func (x *EnrichedCcdPayload) Reset() {
 	*x = EnrichedCcdPayload{}
-	mi := &file_enclave_parent_proto_msgTypes[9]
+	mi := &file_enclave_parent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -813,7 +890,7 @@ func (x *EnrichedCcdPayload) String() string {
 func (*EnrichedCcdPayload) ProtoMessage() {}
 
 func (x *EnrichedCcdPayload) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[9]
+	mi := &file_enclave_parent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -826,7 +903,7 @@ func (x *EnrichedCcdPayload) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnrichedCcdPayload.ProtoReflect.Descriptor instead.
 func (*EnrichedCcdPayload) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{9}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *EnrichedCcdPayload) GetHash() []byte {
@@ -845,7 +922,7 @@ type InitializeRequest struct {
 
 func (x *InitializeRequest) Reset() {
 	*x = InitializeRequest{}
-	mi := &file_enclave_parent_proto_msgTypes[10]
+	mi := &file_enclave_parent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -857,7 +934,7 @@ func (x *InitializeRequest) String() string {
 func (*InitializeRequest) ProtoMessage() {}
 
 func (x *InitializeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[10]
+	mi := &file_enclave_parent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -870,7 +947,7 @@ func (x *InitializeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitializeRequest.ProtoReflect.Descriptor instead.
 func (*InitializeRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{10}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *InitializeRequest) GetCloningSecret() string {
@@ -890,7 +967,7 @@ type InitializeResponse struct {
 
 func (x *InitializeResponse) Reset() {
 	*x = InitializeResponse{}
-	mi := &file_enclave_parent_proto_msgTypes[11]
+	mi := &file_enclave_parent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -902,7 +979,7 @@ func (x *InitializeResponse) String() string {
 func (*InitializeResponse) ProtoMessage() {}
 
 func (x *InitializeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[11]
+	mi := &file_enclave_parent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -915,7 +992,7 @@ func (x *InitializeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitializeResponse.ProtoReflect.Descriptor instead.
 func (*InitializeResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{11}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *InitializeResponse) GetAttestation() []byte {
@@ -942,7 +1019,7 @@ type CloneRequest struct {
 
 func (x *CloneRequest) Reset() {
 	*x = CloneRequest{}
-	mi := &file_enclave_parent_proto_msgTypes[12]
+	mi := &file_enclave_parent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -954,7 +1031,7 @@ func (x *CloneRequest) String() string {
 func (*CloneRequest) ProtoMessage() {}
 
 func (x *CloneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[12]
+	mi := &file_enclave_parent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -967,7 +1044,7 @@ func (x *CloneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloneRequest.ProtoReflect.Descriptor instead.
 func (*CloneRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{12}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CloneRequest) GetAttestation() []byte {
@@ -993,7 +1070,7 @@ type CloneResponse struct {
 
 func (x *CloneResponse) Reset() {
 	*x = CloneResponse{}
-	mi := &file_enclave_parent_proto_msgTypes[13]
+	mi := &file_enclave_parent_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1005,7 +1082,7 @@ func (x *CloneResponse) String() string {
 func (*CloneResponse) ProtoMessage() {}
 
 func (x *CloneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[13]
+	mi := &file_enclave_parent_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1018,7 +1095,7 @@ func (x *CloneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloneResponse.ProtoReflect.Descriptor instead.
 func (*CloneResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{13}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CloneResponse) GetEncryptedSeed() []byte {
@@ -1036,7 +1113,7 @@ type GetLastSavedBlockRequest struct {
 
 func (x *GetLastSavedBlockRequest) Reset() {
 	*x = GetLastSavedBlockRequest{}
-	mi := &file_enclave_parent_proto_msgTypes[14]
+	mi := &file_enclave_parent_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1048,7 +1125,7 @@ func (x *GetLastSavedBlockRequest) String() string {
 func (*GetLastSavedBlockRequest) ProtoMessage() {}
 
 func (x *GetLastSavedBlockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[14]
+	mi := &file_enclave_parent_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1061,7 +1138,7 @@ func (x *GetLastSavedBlockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLastSavedBlockRequest.ProtoReflect.Descriptor instead.
 func (*GetLastSavedBlockRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{14}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{15}
 }
 
 type GetLastSavedBlockResponse struct {
@@ -1074,7 +1151,7 @@ type GetLastSavedBlockResponse struct {
 
 func (x *GetLastSavedBlockResponse) Reset() {
 	*x = GetLastSavedBlockResponse{}
-	mi := &file_enclave_parent_proto_msgTypes[15]
+	mi := &file_enclave_parent_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1086,7 +1163,7 @@ func (x *GetLastSavedBlockResponse) String() string {
 func (*GetLastSavedBlockResponse) ProtoMessage() {}
 
 func (x *GetLastSavedBlockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[15]
+	mi := &file_enclave_parent_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1099,7 +1176,7 @@ func (x *GetLastSavedBlockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLastSavedBlockResponse.ProtoReflect.Descriptor instead.
 func (*GetLastSavedBlockResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{15}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetLastSavedBlockResponse) GetBlockHeight() uint32 {
@@ -1126,7 +1203,7 @@ type SubmitHeadersRequest struct {
 
 func (x *SubmitHeadersRequest) Reset() {
 	*x = SubmitHeadersRequest{}
-	mi := &file_enclave_parent_proto_msgTypes[16]
+	mi := &file_enclave_parent_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1138,7 +1215,7 @@ func (x *SubmitHeadersRequest) String() string {
 func (*SubmitHeadersRequest) ProtoMessage() {}
 
 func (x *SubmitHeadersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[16]
+	mi := &file_enclave_parent_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1151,7 +1228,7 @@ func (x *SubmitHeadersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitHeadersRequest.ProtoReflect.Descriptor instead.
 func (*SubmitHeadersRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{16}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SubmitHeadersRequest) GetHeaders() [][]byte {
@@ -1179,7 +1256,7 @@ type SubmitHeadersResponse struct {
 
 func (x *SubmitHeadersResponse) Reset() {
 	*x = SubmitHeadersResponse{}
-	mi := &file_enclave_parent_proto_msgTypes[17]
+	mi := &file_enclave_parent_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1191,7 +1268,7 @@ func (x *SubmitHeadersResponse) String() string {
 func (*SubmitHeadersResponse) ProtoMessage() {}
 
 func (x *SubmitHeadersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[17]
+	mi := &file_enclave_parent_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1204,7 +1281,7 @@ func (x *SubmitHeadersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitHeadersResponse.ProtoReflect.Descriptor instead.
 func (*SubmitHeadersResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{17}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SubmitHeadersResponse) GetLastBlockHeight() uint32 {
@@ -1237,7 +1314,7 @@ type AttestedPublicKeyRequest struct {
 
 func (x *AttestedPublicKeyRequest) Reset() {
 	*x = AttestedPublicKeyRequest{}
-	mi := &file_enclave_parent_proto_msgTypes[18]
+	mi := &file_enclave_parent_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1249,7 +1326,7 @@ func (x *AttestedPublicKeyRequest) String() string {
 func (*AttestedPublicKeyRequest) ProtoMessage() {}
 
 func (x *AttestedPublicKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[18]
+	mi := &file_enclave_parent_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1262,7 +1339,7 @@ func (x *AttestedPublicKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttestedPublicKeyRequest.ProtoReflect.Descriptor instead.
 func (*AttestedPublicKeyRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{18}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AttestedPublicKeyRequest) GetNonce() []byte {
@@ -1298,7 +1375,7 @@ type AttestedPublicKeyResponse struct {
 
 func (x *AttestedPublicKeyResponse) Reset() {
 	*x = AttestedPublicKeyResponse{}
-	mi := &file_enclave_parent_proto_msgTypes[19]
+	mi := &file_enclave_parent_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1310,7 +1387,7 @@ func (x *AttestedPublicKeyResponse) String() string {
 func (*AttestedPublicKeyResponse) ProtoMessage() {}
 
 func (x *AttestedPublicKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_parent_proto_msgTypes[19]
+	mi := &file_enclave_parent_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1323,7 +1400,7 @@ func (x *AttestedPublicKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttestedPublicKeyResponse.ProtoReflect.Descriptor instead.
 func (*AttestedPublicKeyResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_parent_proto_rawDescGZIP(), []int{19}
+	return file_enclave_parent_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AttestedPublicKeyResponse) GetEvmAddress() []byte {
@@ -1482,7 +1559,7 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\"3\n" +
 	"\x12EnrichedBtcPayload\x12\x1d\n" +
 	"\n" +
-	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xa0\x02\n" +
+	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xec\x02\n" +
 	"\x12EnrichedEvmPayload\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x19\n" +
@@ -1492,7 +1569,14 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x13calldata_commission\x18\x06 \x01(\x04R\x12calldataCommission\x12\x14\n" +
 	"\x05nonce\x18\a \x01(\x04R\x05nonce\x12\x1f\n" +
 	"\vunsigned_tx\x18\b \x01(\fR\n" +
-	"unsignedTx\"(\n" +
+	"unsignedTx\x12;\n" +
+	"\n" +
+	"lz_release\x18\t \x01(\v2\x17.parent.LzReleaseParamsH\x00R\tlzRelease\x88\x01\x01B\r\n" +
+	"\v_lz_release\"l\n" +
+	"\x0fLzReleaseParams\x12\x17\n" +
+	"\adst_eid\x18\x01 \x01(\rR\x06dstEid\x12\"\n" +
+	"\rmin_amount_ld\x18\x02 \x01(\x04R\vminAmountLd\x12\x1c\n" +
+	"\trecipient\x18\x03 \x01(\fR\trecipient\"(\n" +
 	"\x12EnrichedCcdPayload\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\fR\x04hash\":\n" +
 	"\x11InitializeRequest\x12%\n" +
@@ -1560,7 +1644,7 @@ func file_enclave_parent_proto_rawDescGZIP() []byte {
 	return file_enclave_parent_proto_rawDescData
 }
 
-var file_enclave_parent_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_enclave_parent_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_enclave_parent_proto_goTypes = []any{
 	(*SignRequest)(nil),               // 0: parent.SignRequest
 	(*SourceProof)(nil),               // 1: parent.SourceProof
@@ -1571,52 +1655,54 @@ var file_enclave_parent_proto_goTypes = []any{
 	(*EnrichedRgbPayload)(nil),        // 6: parent.EnrichedRgbPayload
 	(*EnrichedBtcPayload)(nil),        // 7: parent.EnrichedBtcPayload
 	(*EnrichedEvmPayload)(nil),        // 8: parent.EnrichedEvmPayload
-	(*EnrichedCcdPayload)(nil),        // 9: parent.EnrichedCcdPayload
-	(*InitializeRequest)(nil),         // 10: parent.InitializeRequest
-	(*InitializeResponse)(nil),        // 11: parent.InitializeResponse
-	(*CloneRequest)(nil),              // 12: parent.CloneRequest
-	(*CloneResponse)(nil),             // 13: parent.CloneResponse
-	(*GetLastSavedBlockRequest)(nil),  // 14: parent.GetLastSavedBlockRequest
-	(*GetLastSavedBlockResponse)(nil), // 15: parent.GetLastSavedBlockResponse
-	(*SubmitHeadersRequest)(nil),      // 16: parent.SubmitHeadersRequest
-	(*SubmitHeadersResponse)(nil),     // 17: parent.SubmitHeadersResponse
-	(*AttestedPublicKeyRequest)(nil),  // 18: parent.AttestedPublicKeyRequest
-	(*AttestedPublicKeyResponse)(nil), // 19: parent.AttestedPublicKeyResponse
-	(*signer.SignRequest)(nil),        // 20: signer.SignRequest
-	(*signer.PublicKeyRequest)(nil),   // 21: signer.PublicKeyRequest
-	(*signer.SignatureResponse)(nil),  // 22: signer.SignatureResponse
-	(*signer.PublicKeyResponse)(nil),  // 23: signer.PublicKeyResponse
+	(*LzReleaseParams)(nil),           // 9: parent.LzReleaseParams
+	(*EnrichedCcdPayload)(nil),        // 10: parent.EnrichedCcdPayload
+	(*InitializeRequest)(nil),         // 11: parent.InitializeRequest
+	(*InitializeResponse)(nil),        // 12: parent.InitializeResponse
+	(*CloneRequest)(nil),              // 13: parent.CloneRequest
+	(*CloneResponse)(nil),             // 14: parent.CloneResponse
+	(*GetLastSavedBlockRequest)(nil),  // 15: parent.GetLastSavedBlockRequest
+	(*GetLastSavedBlockResponse)(nil), // 16: parent.GetLastSavedBlockResponse
+	(*SubmitHeadersRequest)(nil),      // 17: parent.SubmitHeadersRequest
+	(*SubmitHeadersResponse)(nil),     // 18: parent.SubmitHeadersResponse
+	(*AttestedPublicKeyRequest)(nil),  // 19: parent.AttestedPublicKeyRequest
+	(*AttestedPublicKeyResponse)(nil), // 20: parent.AttestedPublicKeyResponse
+	(*signer.SignRequest)(nil),        // 21: signer.SignRequest
+	(*signer.PublicKeyRequest)(nil),   // 22: signer.PublicKeyRequest
+	(*signer.SignatureResponse)(nil),  // 23: signer.SignatureResponse
+	(*signer.PublicKeyResponse)(nil),  // 24: signer.PublicKeyResponse
 }
 var file_enclave_parent_proto_depIdxs = []int32{
-	20, // 0: parent.SignRequest.common:type_name -> signer.SignRequest
+	21, // 0: parent.SignRequest.common:type_name -> signer.SignRequest
 	1,  // 1: parent.SignRequest.source:type_name -> parent.SourceProof
 	8,  // 2: parent.SignRequest.evm_data:type_name -> parent.EnrichedEvmPayload
 	6,  // 3: parent.SignRequest.rgb_data:type_name -> parent.EnrichedRgbPayload
 	7,  // 4: parent.SignRequest.btc_data:type_name -> parent.EnrichedBtcPayload
-	9,  // 5: parent.SignRequest.ccd_data:type_name -> parent.EnrichedCcdPayload
+	10, // 5: parent.SignRequest.ccd_data:type_name -> parent.EnrichedCcdPayload
 	2,  // 6: parent.SourceProof.evm:type_name -> parent.EvmSource
 	3,  // 7: parent.SourceProof.rgb:type_name -> parent.RgbSource
 	4,  // 8: parent.SourceProof.ccd:type_name -> parent.CcdSource
 	5,  // 9: parent.RgbSource.merkle_proofs:type_name -> parent.MerkleProofEntry
-	0,  // 10: parent.ParentService.Sign:input_type -> parent.SignRequest
-	21, // 11: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
-	10, // 12: parent.ParentService.Initialize:input_type -> parent.InitializeRequest
-	12, // 13: parent.ParentService.Clone:input_type -> parent.CloneRequest
-	14, // 14: parent.ParentService.GetLastSavedBlock:input_type -> parent.GetLastSavedBlockRequest
-	16, // 15: parent.ParentService.SubmitHeaders:input_type -> parent.SubmitHeadersRequest
-	18, // 16: parent.ParentService.AttestedPublicKey:input_type -> parent.AttestedPublicKeyRequest
-	22, // 17: parent.ParentService.Sign:output_type -> signer.SignatureResponse
-	23, // 18: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
-	11, // 19: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
-	13, // 20: parent.ParentService.Clone:output_type -> parent.CloneResponse
-	15, // 21: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
-	17, // 22: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
-	19, // 23: parent.ParentService.AttestedPublicKey:output_type -> parent.AttestedPublicKeyResponse
-	17, // [17:24] is the sub-list for method output_type
-	10, // [10:17] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	9,  // 10: parent.EnrichedEvmPayload.lz_release:type_name -> parent.LzReleaseParams
+	0,  // 11: parent.ParentService.Sign:input_type -> parent.SignRequest
+	22, // 12: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
+	11, // 13: parent.ParentService.Initialize:input_type -> parent.InitializeRequest
+	13, // 14: parent.ParentService.Clone:input_type -> parent.CloneRequest
+	15, // 15: parent.ParentService.GetLastSavedBlock:input_type -> parent.GetLastSavedBlockRequest
+	17, // 16: parent.ParentService.SubmitHeaders:input_type -> parent.SubmitHeadersRequest
+	19, // 17: parent.ParentService.AttestedPublicKey:input_type -> parent.AttestedPublicKeyRequest
+	23, // 18: parent.ParentService.Sign:output_type -> signer.SignatureResponse
+	24, // 19: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
+	12, // 20: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
+	14, // 21: parent.ParentService.Clone:output_type -> parent.CloneResponse
+	16, // 22: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
+	18, // 23: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
+	20, // 24: parent.ParentService.AttestedPublicKey:output_type -> parent.AttestedPublicKeyResponse
+	18, // [18:25] is the sub-list for method output_type
+	11, // [11:18] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_enclave_parent_proto_init() }
@@ -1635,13 +1721,14 @@ func file_enclave_parent_proto_init() {
 		(*SourceProof_Rgb)(nil),
 		(*SourceProof_Ccd)(nil),
 	}
+	file_enclave_parent_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enclave_parent_proto_rawDesc), len(file_enclave_parent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
