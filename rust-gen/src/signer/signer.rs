@@ -58,6 +58,13 @@ pub enum DataType {
     /// can no longer be reached by field omission, and an un-migrated listener
     /// that omits the consignment fails closed instead of silently signing.
     BtcUtxo = 7,
+    /// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
+    /// PublicKey-only: there is no CCD signing path keyed on data_type — CCD
+    /// signing is routed by EnrichedCcdPayload. This value exists so the
+    /// governance pubkey can be read over the plain PublicKey RPC, without an
+    /// NSM attestation document (AttestedPublicKey is unavailable wherever the
+    /// enclave runs without a Nitro Security Module, e.g. dev).
+    CcdGovernance = 8,
 }
 impl DataType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -74,6 +81,7 @@ impl DataType {
             Self::OwnerMultipleSignature => "OWNER_MULTIPLE_SIGNATURE",
             Self::EvmGasTx => "EVM_GAS_TX",
             Self::BtcUtxo => "BTC_UTXO",
+            Self::CcdGovernance => "CCD_GOVERNANCE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -87,6 +95,7 @@ impl DataType {
             "OWNER_MULTIPLE_SIGNATURE" => Some(Self::OwnerMultipleSignature),
             "EVM_GAS_TX" => Some(Self::EvmGasTx),
             "BTC_UTXO" => Some(Self::BtcUtxo),
+            "CCD_GOVERNANCE" => Some(Self::CcdGovernance),
             _ => None,
         }
     }

@@ -43,6 +43,13 @@ const (
 	// can no longer be reached by field omission, and an un-migrated listener
 	// that omits the consignment fails closed instead of silently signing.
 	DataType_BTC_UTXO DataType = 7
+	// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
+	// PublicKey-only: there is no CCD signing path keyed on data_type — CCD
+	// signing is routed by EnrichedCcdPayload. This value exists so the
+	// governance pubkey can be read over the plain PublicKey RPC, without an
+	// NSM attestation document (AttestedPublicKey is unavailable wherever the
+	// enclave runs without a Nitro Security Module, e.g. dev).
+	DataType_CCD_GOVERNANCE DataType = 8
 )
 
 // Enum value maps for DataType.
@@ -56,6 +63,7 @@ var (
 		5: "OWNER_MULTIPLE_SIGNATURE",
 		6: "EVM_GAS_TX",
 		7: "BTC_UTXO",
+		8: "CCD_GOVERNANCE",
 	}
 	DataType_value = map[string]int32{
 		"TRANSACTION":              0,
@@ -66,6 +74,7 @@ var (
 		"OWNER_MULTIPLE_SIGNATURE": 5,
 		"EVM_GAS_TX":               6,
 		"BTC_UTXO":                 7,
+		"CCD_GOVERNANCE":           8,
 	}
 )
 
@@ -361,7 +370,7 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\n" +
 	"identifier\x18\x02 \x01(\rH\x00R\n" +
 	"identifier\x88\x01\x01B\r\n" +
-	"\v_identifier*\x91\x01\n" +
+	"\v_identifier*\xa5\x01\n" +
 	"\bDataType\x12\x0f\n" +
 	"\vTRANSACTION\x10\x00\x12\r\n" +
 	"\tSIGNATURE\x10\x01\x12\x0e\n" +
@@ -372,7 +381,8 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\x18OWNER_MULTIPLE_SIGNATURE\x10\x05\x12\x0e\n" +
 	"\n" +
 	"EVM_GAS_TX\x10\x06\x12\f\n" +
-	"\bBTC_UTXO\x10\aBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
+	"\bBTC_UTXO\x10\a\x12\x12\n" +
+	"\x0eCCD_GOVERNANCE\x10\bBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
 
 var (
 	file_signer_signer_proto_rawDescOnce sync.Once
