@@ -25,6 +25,15 @@ pub struct SignatureResponse {
     /// that don't carry calldata (raw digest / PSBT). Audit M-02 / #93, #63 / #97.
     #[prost(bytes="vec", tag="4")]
     pub call_data: ::prost::alloc::vec::Vec<u8>,
+    /// The key that produced `signature`, for schemes where it cannot be recovered
+    /// from the signature itself. Set on the Concordium Ed25519 path, where the
+    /// consumer must map the signature onto the governance account's key index and
+    /// has no ecrecover equivalent to derive the signer with. Left empty on
+    /// recoverable paths (EVM/Tron secp256k1) and on PSBT, which carries its own
+    /// key material. Set by the enclave, so it identifies the key that actually
+    /// signed rather than one a caller believes is active.
+    #[prost(bytes="vec", tag="5")]
+    pub public_key: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PublicKeyRequest {
@@ -33,12 +42,53 @@ pub struct PublicKeyRequest {
     #[prost(enumeration="DataType", tag="2")]
     pub data_type: i32,
 }
+/// Lane is the unordered pair of networks one signer group serves, and that
+/// group's identity: a group's enclaves back exactly one lane, mirroring the
+/// on-chain enclave signer set, which MultisigProxy scopes per source chain.
+///
+/// Order carries no meaning — (a, b) and (b, a) are the same lane — because a
+/// group signs both legs of the pair it owns. A network paired with itself
+/// addresses that network's sourceless operations (governance calls, BTC_UTXO),
+/// which have no source network to route on.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Lane {
+    #[prost(uint32, tag="1")]
+    pub network_a: u32,
+    #[prost(uint32, tag="2")]
+    pub network_b: u32,
+}
+/// SignerPublicKey is one key, held by one node, of one signer group.
+///
+/// Only public_key is known at every hop. The grouping fields are orchestrator
+/// knowledge: a node holds a key without knowing which lane it serves or what
+/// index it was assigned, so both are absent on node-level responses. Absent
+/// means "the responder does not know", never a default.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct PublicKeyResponse {
+pub struct SignerPublicKey {
     #[prost(bytes="vec", tag="1")]
     pub public_key: ::prost::alloc::vec::Vec<u8>,
-    #[prost(uint32, optional, tag="2")]
+    /// Group holding this key. Callers use it to pick a key whose group can
+    /// actually sign for their route: PublicKeyRequest carries only the network,
+    /// so a network served by several lanes returns several keys and the lane is
+    /// the only thing distinguishing them.
+    #[prost(message, optional, tag="2")]
+    pub lane: ::core::option::Option<Lane>,
+    /// Node index within its group. Diagnostic only — signature ordering and key
+    /// indices are resolved from on-chain signer sets, never from this.
+    #[prost(uint32, optional, tag="3")]
     pub identifier: ::core::option::Option<u32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PublicKeyResponse {
+    /// Every key that can sign for the requested network. A node answers with its
+    /// own single key; the orchestrator and the bridge answer with every key of
+    /// every signer group serving that network, each tagged with its lane.
+    ///
+    /// It is a list because per-enclave key types (EVM_GAS_TX, Tron TRANSACTION)
+    /// have no single answer once more than one group serves a network — callers
+    /// filter by lane to a key their route can actually sign with.
+    #[prost(message, repeated, tag="3")]
+    pub keys: ::prost::alloc::vec::Vec<SignerPublicKey>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

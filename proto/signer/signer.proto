@@ -49,6 +49,14 @@ message SignatureResponse {
   // (the EIP-712 digest is keccak256 over this calldata). Empty for signatures
   // that don't carry calldata (raw digest / PSBT). Audit M-02 / #93, #63 / #97.
   bytes call_data = 4;
+  // The key that produced `signature`, for schemes where it cannot be recovered
+  // from the signature itself. Set on the Concordium Ed25519 path, where the
+  // consumer must map the signature onto the governance account's key index and
+  // has no ecrecover equivalent to derive the signer with. Left empty on
+  // recoverable paths (EVM/Tron secp256k1) and on PSBT, which carries its own
+  // key material. Set by the enclave, so it identifies the key that actually
+  // signed rather than one a caller believes is active.
+  bytes public_key = 5;
 }
 
 message PublicKeyRequest {
@@ -56,7 +64,50 @@ message PublicKeyRequest {
   DataType data_type = 2;
 }
 
-message PublicKeyResponse {
+// Lane is the unordered pair of networks one signer group serves, and that
+// group's identity: a group's enclaves back exactly one lane, mirroring the
+// on-chain enclave signer set, which MultisigProxy scopes per source chain.
+//
+// Order carries no meaning — (a, b) and (b, a) are the same lane — because a
+// group signs both legs of the pair it owns. A network paired with itself
+// addresses that network's sourceless operations (governance calls, BTC_UTXO),
+// which have no source network to route on.
+message Lane {
+  uint32 network_a = 1;
+  uint32 network_b = 2;
+}
+
+// SignerPublicKey is one key, held by one node, of one signer group.
+//
+// Only public_key is known at every hop. The grouping fields are orchestrator
+// knowledge: a node holds a key without knowing which lane it serves or what
+// index it was assigned, so both are absent on node-level responses. Absent
+// means "the responder does not know", never a default.
+message SignerPublicKey {
   bytes public_key = 1;
-  optional uint32 identifier = 2;
+  // Group holding this key. Callers use it to pick a key whose group can
+  // actually sign for their route: PublicKeyRequest carries only the network,
+  // so a network served by several lanes returns several keys and the lane is
+  // the only thing distinguishing them.
+  Lane lane = 2;
+  // Node index within its group. Diagnostic only — signature ordering and key
+  // indices are resolved from on-chain signer sets, never from this.
+  optional uint32 identifier = 3;
+}
+
+message PublicKeyResponse {
+  // Superseded by `keys`, which carries the same key plus the group it belongs
+  // to. Two fields describing one answer let a responder fill only one and a
+  // consumer read only the other, so there is deliberately no scalar form.
+  reserved 1, 2;
+  reserved "public_key", "identifier";
+
+  // Every key that can sign for the requested network. A node answers with its
+  // own single key; the orchestrator and the bridge answer with every key of
+  // every signer group serving that network, each tagged with its lane.
+  //
+  // It is a list because per-enclave key types (EVM_GAS_TX, Tron TRANSACTION)
+  // have no single answer once more than one group serves a network — callers
+  // filter by lane to a key their route can actually sign with.
+  repeated SignerPublicKey keys = 3;
 }

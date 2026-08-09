@@ -2161,8 +2161,14 @@ func (x *SignCcdRequest) GetHash() []byte {
 }
 
 type CcdSignatureResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Signature     []byte                 `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"` // 64-byte Concordium Ed25519 signature.
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Signature []byte                 `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"` // 64-byte Concordium Ed25519 signature.
+	// 32-byte Ed25519 public key that produced `signature`. Ed25519 signatures are
+	// not recoverable, so the consumer cannot derive the signer the way it does on
+	// EVM; it needs the key to look the signature's credential and key index up in
+	// the governance account. Derived in the same operation as the signature, so
+	// the two cannot disagree.
+	PublicKey     []byte `protobuf:"bytes,2,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2200,6 +2206,13 @@ func (*CcdSignatureResponse) Descriptor() ([]byte, []int) {
 func (x *CcdSignatureResponse) GetSignature() []byte {
 	if x != nil {
 		return x.Signature
+	}
+	return nil
+}
+
+func (x *CcdSignatureResponse) GetPublicKey() []byte {
+	if x != nil {
+		return x.PublicKey
 	}
 	return nil
 }
@@ -3060,9 +3073,11 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x1aRawDigestSignatureResponse\x12\x1c\n" +
 	"\tsignature\x18\x01 \x01(\fR\tsignature\"$\n" +
 	"\x0eSignCcdRequest\x12\x12\n" +
-	"\x04hash\x18\x01 \x01(\fR\x04hash\"4\n" +
+	"\x04hash\x18\x01 \x01(\fR\x04hash\"S\n" +
 	"\x14CcdSignatureResponse\x12\x1c\n" +
-	"\tsignature\x18\x01 \x01(\fR\tsignature\";\n" +
+	"\tsignature\x18\x01 \x01(\fR\tsignature\x12\x1d\n" +
+	"\n" +
+	"public_key\x18\x02 \x01(\fR\tpublicKey\";\n" +
 	"\x16ProxyFederationRequest\x12!\n" +
 	"\fmessage_hash\x18\x01 \x01(\fR\vmessageHash\";\n" +
 	"\x1bFederationSignatureResponse\x12\x1c\n" +
