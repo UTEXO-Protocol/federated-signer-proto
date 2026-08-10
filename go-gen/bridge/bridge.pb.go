@@ -120,10 +120,10 @@ const file_bridge_bridge_proto_rawDesc = "" +
 	"\tdata_type\x18\x03 \x01(\x0e2\x10.signer.DataTypeR\bdataType\x12\"\n" +
 	"\x04data\x18\x04 \x01(\v2\x0e.node.SignDataR\x04data\x12'\n" +
 	"\x0fexpected_signer\x18\x05 \x01(\fR\x0eexpectedSignerB\x0e\n" +
-	"\f_transfer_id2\x88\x01\n" +
+	"\f_transfer_id2\x8f\x01\n" +
 	"\fBridgeSigner\x126\n" +
-	"\x04Sign\x12\x13.bridge.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
-	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponseBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/bridge;bridgepbb\x06proto3"
+	"\x04Sign\x12\x13.bridge.SignRequest\x1a\x19.signer.SignatureResponse\x12G\n" +
+	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a .signer.SignerPublicKeysResponseBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/bridge;bridgepbb\x06proto3"
 
 var (
 	file_bridge_bridge_proto_rawDescOnce sync.Once
@@ -139,12 +139,12 @@ func file_bridge_bridge_proto_rawDescGZIP() []byte {
 
 var file_bridge_bridge_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
 var file_bridge_bridge_proto_goTypes = []any{
-	(*SignRequest)(nil),              // 0: bridge.SignRequest
-	(signer.DataType)(0),             // 1: signer.DataType
-	(*node.SignData)(nil),            // 2: node.SignData
-	(*signer.PublicKeyRequest)(nil),  // 3: signer.PublicKeyRequest
-	(*signer.SignatureResponse)(nil), // 4: signer.SignatureResponse
-	(*signer.PublicKeyResponse)(nil), // 5: signer.PublicKeyResponse
+	(*SignRequest)(nil),                     // 0: bridge.SignRequest
+	(signer.DataType)(0),                    // 1: signer.DataType
+	(*node.SignData)(nil),                   // 2: node.SignData
+	(*signer.PublicKeyRequest)(nil),         // 3: signer.PublicKeyRequest
+	(*signer.SignatureResponse)(nil),        // 4: signer.SignatureResponse
+	(*signer.SignerPublicKeysResponse)(nil), // 5: signer.SignerPublicKeysResponse
 }
 var file_bridge_bridge_proto_depIdxs = []int32{
 	1, // 0: bridge.SignRequest.data_type:type_name -> signer.DataType
@@ -152,7 +152,7 @@ var file_bridge_bridge_proto_depIdxs = []int32{
 	0, // 2: bridge.BridgeSigner.Sign:input_type -> bridge.SignRequest
 	3, // 3: bridge.BridgeSigner.PublicKey:input_type -> signer.PublicKeyRequest
 	4, // 4: bridge.BridgeSigner.Sign:output_type -> signer.SignatureResponse
-	5, // 5: bridge.BridgeSigner.PublicKey:output_type -> signer.PublicKeyResponse
+	5, // 5: bridge.BridgeSigner.PublicKey:output_type -> signer.SignerPublicKeysResponse
 	4, // [4:6] is the sub-list for method output_type
 	2, // [2:4] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name

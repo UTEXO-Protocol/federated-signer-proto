@@ -39,8 +39,9 @@ const (
 type BridgeSignerClient interface {
 	// Enriches with source data, forwards enriched request to the Orchestrator / signer nodes, returns signature.
 	Sign(ctx context.Context, in *SignRequest, opts ...grpc.CallOption) (*signer.SignatureResponse, error)
-	// Returns Enclave's public key (proxied).
-	PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.PublicKeyResponse, error)
+	// Returns every signer-group key serving the requested network, as proxied
+	// from the Orchestrator.
+	PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.SignerPublicKeysResponse, error)
 }
 
 type bridgeSignerClient struct {
@@ -61,9 +62,9 @@ func (c *bridgeSignerClient) Sign(ctx context.Context, in *SignRequest, opts ...
 	return out, nil
 }
 
-func (c *bridgeSignerClient) PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.PublicKeyResponse, error) {
+func (c *bridgeSignerClient) PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.SignerPublicKeysResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(signer.PublicKeyResponse)
+	out := new(signer.SignerPublicKeysResponse)
 	err := c.cc.Invoke(ctx, BridgeSigner_PublicKey_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -82,8 +83,9 @@ func (c *bridgeSignerClient) PublicKey(ctx context.Context, in *signer.PublicKey
 type BridgeSignerServer interface {
 	// Enriches with source data, forwards enriched request to the Orchestrator / signer nodes, returns signature.
 	Sign(context.Context, *SignRequest) (*signer.SignatureResponse, error)
-	// Returns Enclave's public key (proxied).
-	PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.PublicKeyResponse, error)
+	// Returns every signer-group key serving the requested network, as proxied
+	// from the Orchestrator.
+	PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.SignerPublicKeysResponse, error)
 }
 
 // UnimplementedBridgeSignerServer should be embedded to have
@@ -96,7 +98,7 @@ type UnimplementedBridgeSignerServer struct{}
 func (UnimplementedBridgeSignerServer) Sign(context.Context, *SignRequest) (*signer.SignatureResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Sign not implemented")
 }
-func (UnimplementedBridgeSignerServer) PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.PublicKeyResponse, error) {
+func (UnimplementedBridgeSignerServer) PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.SignerPublicKeysResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PublicKey not implemented")
 }
 func (UnimplementedBridgeSignerServer) testEmbeddedByValue() {}

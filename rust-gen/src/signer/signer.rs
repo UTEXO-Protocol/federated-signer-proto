@@ -57,12 +57,9 @@ pub struct Lane {
     #[prost(uint32, tag="2")]
     pub network_b: u32,
 }
-/// SignerPublicKey is one key, held by one node, of one signer group.
-///
-/// Only public_key is known at every hop. The grouping fields are orchestrator
-/// knowledge: a node holds a key without knowing which lane it serves or what
-/// index it was assigned, so both are absent on node-level responses. Absent
-/// means "the responder does not know", never a default.
+/// SignerPublicKey is one key, held by one node, of one signer group. Every
+/// field is known wherever this message is produced — only the group-aware
+/// layers build it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SignerPublicKey {
     #[prost(bytes="vec", tag="1")]
@@ -75,20 +72,34 @@ pub struct SignerPublicKey {
     pub lane: ::core::option::Option<Lane>,
     /// Node index within its group. Diagnostic only — signature ordering and key
     /// indices are resolved from on-chain signer sets, never from this.
-    #[prost(uint32, optional, tag="3")]
-    pub identifier: ::core::option::Option<u32>,
+    #[prost(uint32, tag="3")]
+    pub identifier: u32,
 }
+/// SignerPublicKeysResponse answers a PublicKeyRequest at the layers that know
+/// about signer groups: the orchestrator and the bridge.
+///
+/// Lower layers answer with PublicKeyResponse instead. An enclave or node holds
+/// one key and has no notion of lanes or node indices, so it has nothing to tag
+/// that key with — giving it this message would only make it write empties.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PublicKeyResponse {
-    /// Every key that can sign for the requested network. A node answers with its
-    /// own single key; the orchestrator and the bridge answer with every key of
-    /// every signer group serving that network, each tagged with its lane.
+pub struct SignerPublicKeysResponse {
+    /// Every key that can sign for the requested network, across all signer groups
+    /// serving it.
     ///
-    /// It is a list because per-enclave key types (EVM_GAS_TX, Tron TRANSACTION)
-    /// have no single answer once more than one group serves a network — callers
-    /// filter by lane to a key their route can actually sign with.
-    #[prost(message, repeated, tag="3")]
+    /// A list because per-enclave key types (EVM_GAS_TX, Tron TRANSACTION) have no
+    /// single answer once more than one group serves a network — callers filter by
+    /// lane down to a key their route can actually sign with.
+    #[prost(message, repeated, tag="1")]
     pub keys: ::prost::alloc::vec::Vec<SignerPublicKey>,
+}
+/// PublicKeyResponse is the single-key answer from one enclave, via the parent
+/// and the node. See SignerPublicKeysResponse for the group-aware layers.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PublicKeyResponse {
+    #[prost(bytes="vec", tag="1")]
+    pub public_key: ::prost::alloc::vec::Vec<u8>,
+    #[prost(uint32, optional, tag="2")]
+    pub identifier: ::core::option::Option<u32>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

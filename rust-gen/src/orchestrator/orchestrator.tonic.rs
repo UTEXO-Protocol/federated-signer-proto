@@ -122,7 +122,7 @@ pub mod federated_signer_orchestrator_client {
             &mut self,
             request: impl tonic::IntoRequest<super::super::signer::PublicKeyRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::super::signer::PublicKeyResponse>,
+            tonic::Response<super::super::signer::SignerPublicKeysResponse>,
             tonic::Status,
         > {
             self.inner
@@ -173,7 +173,7 @@ pub mod federated_signer_orchestrator_server {
             &self,
             request: tonic::Request<super::super::signer::PublicKeyRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::super::signer::PublicKeyResponse>,
+            tonic::Response<super::super::signer::SignerPublicKeysResponse>,
             tonic::Status,
         >;
     }
@@ -306,7 +306,7 @@ pub mod federated_signer_orchestrator_server {
                         T: FederatedSignerOrchestrator,
                     > tonic::server::UnaryService<super::super::signer::PublicKeyRequest>
                     for PublicKeySvc<T> {
-                        type Response = super::super::signer::PublicKeyResponse;
+                        type Response = super::super::signer::SignerPublicKeysResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,

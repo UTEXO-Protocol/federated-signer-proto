@@ -107,10 +107,10 @@ const file_orchestrator_orchestrator_proto_rawDesc = "" +
 	"\x06common\x18\x01 \x01(\v2\x13.signer.SignRequestR\x06common\x124\n" +
 	"\fsource_proof\x18\x02 \x01(\v2\x11.node.SourceProofR\vsourceProof\x12\"\n" +
 	"\x04data\x18\x03 \x01(\v2\x0e.node.SignDataR\x04data\x12'\n" +
-	"\x0fexpected_signer\x18\x04 \x01(\fR\x0eexpectedSigner2\x9d\x01\n" +
+	"\x0fexpected_signer\x18\x04 \x01(\fR\x0eexpectedSigner2\xa4\x01\n" +
 	"\x1bFederatedSignerOrchestrator\x12<\n" +
-	"\x04Sign\x12\x19.orchestrator.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
-	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponseBUZSgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator;orchestratorpbb\x06proto3"
+	"\x04Sign\x12\x19.orchestrator.SignRequest\x1a\x19.signer.SignatureResponse\x12G\n" +
+	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a .signer.SignerPublicKeysResponseBUZSgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator;orchestratorpbb\x06proto3"
 
 var (
 	file_orchestrator_orchestrator_proto_rawDescOnce sync.Once
@@ -126,13 +126,13 @@ func file_orchestrator_orchestrator_proto_rawDescGZIP() []byte {
 
 var file_orchestrator_orchestrator_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
 var file_orchestrator_orchestrator_proto_goTypes = []any{
-	(*SignRequest)(nil),              // 0: orchestrator.SignRequest
-	(*signer.SignRequest)(nil),       // 1: signer.SignRequest
-	(*node.SourceProof)(nil),         // 2: node.SourceProof
-	(*node.SignData)(nil),            // 3: node.SignData
-	(*signer.PublicKeyRequest)(nil),  // 4: signer.PublicKeyRequest
-	(*signer.SignatureResponse)(nil), // 5: signer.SignatureResponse
-	(*signer.PublicKeyResponse)(nil), // 6: signer.PublicKeyResponse
+	(*SignRequest)(nil),                     // 0: orchestrator.SignRequest
+	(*signer.SignRequest)(nil),              // 1: signer.SignRequest
+	(*node.SourceProof)(nil),                // 2: node.SourceProof
+	(*node.SignData)(nil),                   // 3: node.SignData
+	(*signer.PublicKeyRequest)(nil),         // 4: signer.PublicKeyRequest
+	(*signer.SignatureResponse)(nil),        // 5: signer.SignatureResponse
+	(*signer.SignerPublicKeysResponse)(nil), // 6: signer.SignerPublicKeysResponse
 }
 var file_orchestrator_orchestrator_proto_depIdxs = []int32{
 	1, // 0: orchestrator.SignRequest.common:type_name -> signer.SignRequest
@@ -141,7 +141,7 @@ var file_orchestrator_orchestrator_proto_depIdxs = []int32{
 	0, // 3: orchestrator.FederatedSignerOrchestrator.Sign:input_type -> orchestrator.SignRequest
 	4, // 4: orchestrator.FederatedSignerOrchestrator.PublicKey:input_type -> signer.PublicKeyRequest
 	5, // 5: orchestrator.FederatedSignerOrchestrator.Sign:output_type -> signer.SignatureResponse
-	6, // 6: orchestrator.FederatedSignerOrchestrator.PublicKey:output_type -> signer.PublicKeyResponse
+	6, // 6: orchestrator.FederatedSignerOrchestrator.PublicKey:output_type -> signer.SignerPublicKeysResponse
 	5, // [5:7] is the sub-list for method output_type
 	3, // [3:5] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name

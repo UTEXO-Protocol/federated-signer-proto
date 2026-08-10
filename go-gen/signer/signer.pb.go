@@ -366,12 +366,9 @@ func (x *Lane) GetNetworkB() uint32 {
 	return 0
 }
 
-// SignerPublicKey is one key, held by one node, of one signer group.
-//
-// Only public_key is known at every hop. The grouping fields are orchestrator
-// knowledge: a node holds a key without knowing which lane it serves or what
-// index it was assigned, so both are absent on node-level responses. Absent
-// means "the responder does not know", never a default.
+// SignerPublicKey is one key, held by one node, of one signer group. Every
+// field is known wherever this message is produced — only the group-aware
+// layers build it.
 type SignerPublicKey struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	PublicKey []byte                 `protobuf:"bytes,1,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
@@ -382,7 +379,7 @@ type SignerPublicKey struct {
 	Lane *Lane `protobuf:"bytes,2,opt,name=lane,proto3" json:"lane,omitempty"`
 	// Node index within its group. Diagnostic only — signature ordering and key
 	// indices are resolved from on-chain signer sets, never from this.
-	Identifier    *uint32 `protobuf:"varint,3,opt,name=identifier,proto3,oneof" json:"identifier,omitempty"`
+	Identifier    uint32 `protobuf:"varint,3,opt,name=identifier,proto3" json:"identifier,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -432,29 +429,81 @@ func (x *SignerPublicKey) GetLane() *Lane {
 }
 
 func (x *SignerPublicKey) GetIdentifier() uint32 {
-	if x != nil && x.Identifier != nil {
-		return *x.Identifier
+	if x != nil {
+		return x.Identifier
 	}
 	return 0
 }
 
-type PublicKeyResponse struct {
+// SignerPublicKeysResponse answers a PublicKeyRequest at the layers that know
+// about signer groups: the orchestrator and the bridge.
+//
+// Lower layers answer with PublicKeyResponse instead. An enclave or node holds
+// one key and has no notion of lanes or node indices, so it has nothing to tag
+// that key with — giving it this message would only make it write empties.
+type SignerPublicKeysResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Every key that can sign for the requested network. A node answers with its
-	// own single key; the orchestrator and the bridge answer with every key of
-	// every signer group serving that network, each tagged with its lane.
+	// Every key that can sign for the requested network, across all signer groups
+	// serving it.
 	//
-	// It is a list because per-enclave key types (EVM_GAS_TX, Tron TRANSACTION)
-	// have no single answer once more than one group serves a network — callers
-	// filter by lane to a key their route can actually sign with.
-	Keys          []*SignerPublicKey `protobuf:"bytes,3,rep,name=keys,proto3" json:"keys,omitempty"`
+	// A list because per-enclave key types (EVM_GAS_TX, Tron TRANSACTION) have no
+	// single answer once more than one group serves a network — callers filter by
+	// lane down to a key their route can actually sign with.
+	Keys          []*SignerPublicKey `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignerPublicKeysResponse) Reset() {
+	*x = SignerPublicKeysResponse{}
+	mi := &file_signer_signer_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignerPublicKeysResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignerPublicKeysResponse) ProtoMessage() {}
+
+func (x *SignerPublicKeysResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_signer_signer_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignerPublicKeysResponse.ProtoReflect.Descriptor instead.
+func (*SignerPublicKeysResponse) Descriptor() ([]byte, []int) {
+	return file_signer_signer_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SignerPublicKeysResponse) GetKeys() []*SignerPublicKey {
+	if x != nil {
+		return x.Keys
+	}
+	return nil
+}
+
+// PublicKeyResponse is the single-key answer from one enclave, via the parent
+// and the node. See SignerPublicKeysResponse for the group-aware layers.
+type PublicKeyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PublicKey     []byte                 `protobuf:"bytes,1,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
+	Identifier    *uint32                `protobuf:"varint,2,opt,name=identifier,proto3,oneof" json:"identifier,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PublicKeyResponse) Reset() {
 	*x = PublicKeyResponse{}
-	mi := &file_signer_signer_proto_msgTypes[5]
+	mi := &file_signer_signer_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -466,7 +515,7 @@ func (x *PublicKeyResponse) String() string {
 func (*PublicKeyResponse) ProtoMessage() {}
 
 func (x *PublicKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_signer_signer_proto_msgTypes[5]
+	mi := &file_signer_signer_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -479,14 +528,21 @@ func (x *PublicKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublicKeyResponse.ProtoReflect.Descriptor instead.
 func (*PublicKeyResponse) Descriptor() ([]byte, []int) {
-	return file_signer_signer_proto_rawDescGZIP(), []int{5}
+	return file_signer_signer_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *PublicKeyResponse) GetKeys() []*SignerPublicKey {
+func (x *PublicKeyResponse) GetPublicKey() []byte {
 	if x != nil {
-		return x.Keys
+		return x.PublicKey
 	}
 	return nil
+}
+
+func (x *PublicKeyResponse) GetIdentifier() uint32 {
+	if x != nil && x.Identifier != nil {
+		return *x.Identifier
+	}
+	return 0
 }
 
 var File_signer_signer_proto protoreflect.FileDescriptor
@@ -514,19 +570,23 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\tdata_type\x18\x02 \x01(\x0e2\x10.signer.DataTypeR\bdataType\"@\n" +
 	"\x04Lane\x12\x1b\n" +
 	"\tnetwork_a\x18\x01 \x01(\rR\bnetworkA\x12\x1b\n" +
-	"\tnetwork_b\x18\x02 \x01(\rR\bnetworkB\"\x86\x01\n" +
+	"\tnetwork_b\x18\x02 \x01(\rR\bnetworkB\"r\n" +
 	"\x0fSignerPublicKey\x12\x1d\n" +
 	"\n" +
 	"public_key\x18\x01 \x01(\fR\tpublicKey\x12 \n" +
-	"\x04lane\x18\x02 \x01(\v2\f.signer.LaneR\x04lane\x12#\n" +
+	"\x04lane\x18\x02 \x01(\v2\f.signer.LaneR\x04lane\x12\x1e\n" +
 	"\n" +
-	"identifier\x18\x03 \x01(\rH\x00R\n" +
+	"identifier\x18\x03 \x01(\rR\n" +
+	"identifier\"G\n" +
+	"\x18SignerPublicKeysResponse\x12+\n" +
+	"\x04keys\x18\x01 \x03(\v2\x17.signer.SignerPublicKeyR\x04keys\"f\n" +
+	"\x11PublicKeyResponse\x12\x1d\n" +
+	"\n" +
+	"public_key\x18\x01 \x01(\fR\tpublicKey\x12#\n" +
+	"\n" +
+	"identifier\x18\x02 \x01(\rH\x00R\n" +
 	"identifier\x88\x01\x01B\r\n" +
-	"\v_identifier\"d\n" +
-	"\x11PublicKeyResponse\x12+\n" +
-	"\x04keys\x18\x03 \x03(\v2\x17.signer.SignerPublicKeyR\x04keysJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\n" +
-	"public_keyR\n" +
-	"identifier*\xa5\x01\n" +
+	"\v_identifier*\xa5\x01\n" +
 	"\bDataType\x12\x0f\n" +
 	"\vTRANSACTION\x10\x00\x12\r\n" +
 	"\tSIGNATURE\x10\x01\x12\x0e\n" +
@@ -553,21 +613,22 @@ func file_signer_signer_proto_rawDescGZIP() []byte {
 }
 
 var file_signer_signer_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_signer_signer_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_signer_signer_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_signer_signer_proto_goTypes = []any{
-	(DataType)(0),             // 0: signer.DataType
-	(*SignRequest)(nil),       // 1: signer.SignRequest
-	(*SignatureResponse)(nil), // 2: signer.SignatureResponse
-	(*PublicKeyRequest)(nil),  // 3: signer.PublicKeyRequest
-	(*Lane)(nil),              // 4: signer.Lane
-	(*SignerPublicKey)(nil),   // 5: signer.SignerPublicKey
-	(*PublicKeyResponse)(nil), // 6: signer.PublicKeyResponse
+	(DataType)(0),                    // 0: signer.DataType
+	(*SignRequest)(nil),              // 1: signer.SignRequest
+	(*SignatureResponse)(nil),        // 2: signer.SignatureResponse
+	(*PublicKeyRequest)(nil),         // 3: signer.PublicKeyRequest
+	(*Lane)(nil),                     // 4: signer.Lane
+	(*SignerPublicKey)(nil),          // 5: signer.SignerPublicKey
+	(*SignerPublicKeysResponse)(nil), // 6: signer.SignerPublicKeysResponse
+	(*PublicKeyResponse)(nil),        // 7: signer.PublicKeyResponse
 }
 var file_signer_signer_proto_depIdxs = []int32{
 	0, // 0: signer.SignRequest.data_type:type_name -> signer.DataType
 	0, // 1: signer.PublicKeyRequest.data_type:type_name -> signer.DataType
 	4, // 2: signer.SignerPublicKey.lane:type_name -> signer.Lane
-	5, // 3: signer.PublicKeyResponse.keys:type_name -> signer.SignerPublicKey
+	5, // 3: signer.SignerPublicKeysResponse.keys:type_name -> signer.SignerPublicKey
 	4, // [4:4] is the sub-list for method output_type
 	4, // [4:4] is the sub-list for method input_type
 	4, // [4:4] is the sub-list for extension type_name
@@ -581,14 +642,14 @@ func file_signer_signer_proto_init() {
 		return
 	}
 	file_signer_signer_proto_msgTypes[1].OneofWrappers = []any{}
-	file_signer_signer_proto_msgTypes[4].OneofWrappers = []any{}
+	file_signer_signer_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_signer_signer_proto_rawDesc), len(file_signer_signer_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

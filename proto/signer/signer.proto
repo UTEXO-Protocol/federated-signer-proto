@@ -77,12 +77,9 @@ message Lane {
   uint32 network_b = 2;
 }
 
-// SignerPublicKey is one key, held by one node, of one signer group.
-//
-// Only public_key is known at every hop. The grouping fields are orchestrator
-// knowledge: a node holds a key without knowing which lane it serves or what
-// index it was assigned, so both are absent on node-level responses. Absent
-// means "the responder does not know", never a default.
+// SignerPublicKey is one key, held by one node, of one signer group. Every
+// field is known wherever this message is produced — only the group-aware
+// layers build it.
 message SignerPublicKey {
   bytes public_key = 1;
   // Group holding this key. Callers use it to pick a key whose group can
@@ -92,22 +89,28 @@ message SignerPublicKey {
   Lane lane = 2;
   // Node index within its group. Diagnostic only — signature ordering and key
   // indices are resolved from on-chain signer sets, never from this.
-  optional uint32 identifier = 3;
+  uint32 identifier = 3;
 }
 
-message PublicKeyResponse {
-  // Superseded by `keys`, which carries the same key plus the group it belongs
-  // to. Two fields describing one answer let a responder fill only one and a
-  // consumer read only the other, so there is deliberately no scalar form.
-  reserved 1, 2;
-  reserved "public_key", "identifier";
-
-  // Every key that can sign for the requested network. A node answers with its
-  // own single key; the orchestrator and the bridge answer with every key of
-  // every signer group serving that network, each tagged with its lane.
+// SignerPublicKeysResponse answers a PublicKeyRequest at the layers that know
+// about signer groups: the orchestrator and the bridge.
+//
+// Lower layers answer with PublicKeyResponse instead. An enclave or node holds
+// one key and has no notion of lanes or node indices, so it has nothing to tag
+// that key with — giving it this message would only make it write empties.
+message SignerPublicKeysResponse {
+  // Every key that can sign for the requested network, across all signer groups
+  // serving it.
   //
-  // It is a list because per-enclave key types (EVM_GAS_TX, Tron TRANSACTION)
-  // have no single answer once more than one group serves a network — callers
-  // filter by lane to a key their route can actually sign with.
-  repeated SignerPublicKey keys = 3;
+  // A list because per-enclave key types (EVM_GAS_TX, Tron TRANSACTION) have no
+  // single answer once more than one group serves a network — callers filter by
+  // lane down to a key their route can actually sign with.
+  repeated SignerPublicKey keys = 1;
+}
+
+// PublicKeyResponse is the single-key answer from one enclave, via the parent
+// and the node. See SignerPublicKeysResponse for the group-aware layers.
+message PublicKeyResponse {
+  bytes public_key = 1;
+  optional uint32 identifier = 2;
 }

@@ -17,8 +17,9 @@ option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/bri
 service BridgeSigner {
   // Enriches with source data, forwards enriched request to the Orchestrator / signer nodes, returns signature.
   rpc Sign(SignRequest) returns (signer.SignatureResponse);
-  // Returns Enclave's public key (proxied).
-  rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
+  // Returns every signer-group key serving the requested network, as proxied
+  // from the Orchestrator.
+  rpc PublicKey(signer.PublicKeyRequest) returns (signer.SignerPublicKeysResponse);
 }
 
 message SignRequest {

@@ -13,8 +13,10 @@ option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/orc
 service FederatedSignerOrchestrator {
   // Validates data, proxies requests to the Nodes, returns signature.
   rpc Sign(SignRequest) returns (signer.SignatureResponse);
-  // Returns Enclave's public key (proxied).
-  rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
+  // Returns every signer-group key serving the requested network. A network
+  // served by more than one lane has more than one key, so the caller filters
+  // by lane to one its route can sign with.
+  rpc PublicKey(signer.PublicKeyRequest) returns (signer.SignerPublicKeysResponse);
 }
 
 message SignRequest {

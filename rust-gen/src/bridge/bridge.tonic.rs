@@ -115,7 +115,7 @@ pub mod bridge_signer_client {
             &mut self,
             request: impl tonic::IntoRequest<super::super::signer::PublicKeyRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::super::signer::PublicKeyResponse>,
+            tonic::Response<super::super::signer::SignerPublicKeysResponse>,
             tonic::Status,
         > {
             self.inner
@@ -161,7 +161,7 @@ pub mod bridge_signer_server {
             &self,
             request: tonic::Request<super::super::signer::PublicKeyRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::super::signer::PublicKeyResponse>,
+            tonic::Response<super::super::signer::SignerPublicKeysResponse>,
             tonic::Status,
         >;
     }
@@ -291,7 +291,7 @@ pub mod bridge_signer_server {
                         T: BridgeSigner,
                     > tonic::server::UnaryService<super::super::signer::PublicKeyRequest>
                     for PublicKeySvc<T> {
-                        type Response = super::super::signer::PublicKeyResponse;
+                        type Response = super::super::signer::SignerPublicKeysResponse;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
