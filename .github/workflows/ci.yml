@@ -21,6 +21,7 @@ jobs:
 
       - uses: bufbuild/buf-action@v1
         with:
+          version: 1.71.0   # keep in sync with install-buf in the Makefile
           lint: true
           breaking: ${{ !contains(github.event.pull_request.labels.*.name, 'breaking-change') }}
           breaking_against: "https://github.com/${{ github.repository }}.git#branch=main"
@@ -38,6 +39,7 @@ jobs:
 
       - uses: bufbuild/buf-action@v1
         with:
+          version: 1.71.0   # keep in sync with install-buf in the Makefile
           lint: false
           breaking: false
           push: false

@@ -1,23 +1,28 @@
 version: v2
+
+# Remote plugin versions are pinned. Unpinned `remote:` entries resolve to whatever
+# is latest at run time, so a new plugin release makes CI regenerate code that no
+# longer matches what is committed and the gen-check job fails on an unrelated PR.
+# Bump these deliberately and commit the regenerated output in the same change.
 plugins:
-  - remote: buf.build/protocolbuffers/go
+  - remote: buf.build/protocolbuffers/go:v1.36.12
     out: go-gen
     opt:
       - module=github.com/UTEXO-Protocol/federated-signer-proto/go-gen
 
-  - remote: buf.build/grpc/go
+  - remote: buf.build/grpc/go:v1.6.2
     out: go-gen
     opt:
       - module=github.com/UTEXO-Protocol/federated-signer-proto/go-gen
       - require_unimplemented_servers=false
 
-  - remote: buf.build/community/neoeinstein-prost
+  - remote: buf.build/community/neoeinstein-prost:v0.5.0
     out: rust-gen/src
     opt:
       - compile_well_known_types=true
       - extern_path=.google.protobuf=::prost_types
 
-  - remote: buf.build/community/neoeinstein-tonic
+  - remote: buf.build/community/neoeinstein-tonic:v0.5.0
     out: rust-gen/src
     opt:
       - compile_well_known_types=true
