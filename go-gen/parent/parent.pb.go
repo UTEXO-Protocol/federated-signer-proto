@@ -1013,6 +1013,8 @@ type CloneRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	Attestation      []byte                 `protobuf:"bytes,1,opt,name=attestation,proto3" json:"attestation,omitempty"`
 	EncryptionPubkey []byte                 `protobuf:"bytes,2,opt,name=encryption_pubkey,json=encryptionPubkey,proto3" json:"encryption_pubkey,omitempty"`
+	ClusterPublicKey []byte                 `protobuf:"bytes,3,opt,name=cluster_public_key,json=clusterPublicKey,proto3" json:"cluster_public_key,omitempty"` // 20-byte EVM address that must match the donor.
+	CloningDigest    []byte                 `protobuf:"bytes,4,opt,name=cloning_digest,json=cloningDigest,proto3" json:"cloning_digest,omitempty"`            // 32-byte digest bound to the pre-shared cloning secret.
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1061,11 +1063,27 @@ func (x *CloneRequest) GetEncryptionPubkey() []byte {
 	return nil
 }
 
+func (x *CloneRequest) GetClusterPublicKey() []byte {
+	if x != nil {
+		return x.ClusterPublicKey
+	}
+	return nil
+}
+
+func (x *CloneRequest) GetCloningDigest() []byte {
+	if x != nil {
+		return x.CloningDigest
+	}
+	return nil
+}
+
 type CloneResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	EncryptedSeed []byte                 `protobuf:"bytes,1,opt,name=encrypted_seed,json=encryptedSeed,proto3" json:"encrypted_seed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	EncryptedSeed    []byte                 `protobuf:"bytes,1,opt,name=encrypted_seed,json=encryptedSeed,proto3" json:"encrypted_seed,omitempty"`
+	DonorPubkey      []byte                 `protobuf:"bytes,2,opt,name=donor_pubkey,json=donorPubkey,proto3" json:"donor_pubkey,omitempty"`                // 32-byte donor ephemeral X25519 public key.
+	DonorAttestation []byte                 `protobuf:"bytes,3,opt,name=donor_attestation,json=donorAttestation,proto3" json:"donor_attestation,omitempty"` // NSM document binding the donor public key.
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CloneResponse) Reset() {
@@ -1101,6 +1119,20 @@ func (*CloneResponse) Descriptor() ([]byte, []int) {
 func (x *CloneResponse) GetEncryptedSeed() []byte {
 	if x != nil {
 		return x.EncryptedSeed
+	}
+	return nil
+}
+
+func (x *CloneResponse) GetDonorPubkey() []byte {
+	if x != nil {
+		return x.DonorPubkey
+	}
+	return nil
+}
+
+func (x *CloneResponse) GetDonorAttestation() []byte {
+	if x != nil {
+		return x.DonorAttestation
 	}
 	return nil
 }
@@ -1584,12 +1616,16 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x12InitializeResponse\x12 \n" +
 	"\vattestation\x18\x01 \x01(\fR\vattestation\x12\x1d\n" +
 	"\n" +
-	"public_key\x18\x02 \x01(\fR\tpublicKey\"]\n" +
+	"public_key\x18\x02 \x01(\fR\tpublicKey\"\xb2\x01\n" +
 	"\fCloneRequest\x12 \n" +
 	"\vattestation\x18\x01 \x01(\fR\vattestation\x12+\n" +
-	"\x11encryption_pubkey\x18\x02 \x01(\fR\x10encryptionPubkey\"6\n" +
+	"\x11encryption_pubkey\x18\x02 \x01(\fR\x10encryptionPubkey\x12,\n" +
+	"\x12cluster_public_key\x18\x03 \x01(\fR\x10clusterPublicKey\x12%\n" +
+	"\x0ecloning_digest\x18\x04 \x01(\fR\rcloningDigest\"\x86\x01\n" +
 	"\rCloneResponse\x12%\n" +
-	"\x0eencrypted_seed\x18\x01 \x01(\fR\rencryptedSeed\"\x1a\n" +
+	"\x0eencrypted_seed\x18\x01 \x01(\fR\rencryptedSeed\x12!\n" +
+	"\fdonor_pubkey\x18\x02 \x01(\fR\vdonorPubkey\x12+\n" +
+	"\x11donor_attestation\x18\x03 \x01(\fR\x10donorAttestation\"\x1a\n" +
 	"\x18GetLastSavedBlockRequest\"]\n" +
 	"\x19GetLastSavedBlockResponse\x12!\n" +
 	"\fblock_height\x18\x01 \x01(\rR\vblockHeight\x12\x1d\n" +

@@ -90,6 +90,11 @@ pub struct InitializeKeyRequest {
     /// If non-empty, takes precedence over seed.
     #[prost(string, tag="2")]
     pub mnemonic: ::prost::alloc::string::String,
+    /// Donor-side cloning secret, delivered at runtime (NOT baked into the EIF, so
+    /// it stays out of the PCRs). Optional: only set for enclaves that will serve
+    /// GetClone. Empty = donor cloning disabled.
+    #[prost(string, tag="3")]
+    pub cloning_secret: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InitializeKeyResponse {
