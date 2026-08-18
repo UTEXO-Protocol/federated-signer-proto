@@ -83,6 +83,12 @@ pub struct EvmSignData {
 pub struct RgbSignData {
     #[prost(uint64, tag="1")]
     pub operation_idx: u64,
+    /// Declared burn amount for data_type=RGB_BURN only; zero otherwise. Carries
+    /// the operator's rebalance intent end-to-end so the enclave can require the
+    /// fascia to destroy exactly this amount - deriving it node-side from the
+    /// same fascia would make that check circular.
+    #[prost(uint64, tag="2")]
+    pub burn_amount: u64,
 }
 /// CcdSignData carries the Concordium account-transaction to be signed by
 /// the governance account (M-of-N Ed25519).

@@ -6,7 +6,7 @@ pub struct SignRequest {
     pub common: ::core::option::Option<super::signer::SignRequest>,
     #[prost(message, optional, tag="2")]
     pub source: ::core::option::Option<SourceProof>,
-    #[prost(oneof="sign_request::Data", tags="3, 4, 5, 6, 7")]
+    #[prost(oneof="sign_request::Data", tags="3, 4, 5, 6, 7, 8")]
     pub data: ::core::option::Option<sign_request::Data>,
 }
 /// Nested message and enum types in `SignRequest`.
@@ -23,6 +23,8 @@ pub mod sign_request {
         CcdData(super::EnrichedCcdPayload),
         #[prost(message, tag="7")]
         RgbInflationData(super::EnrichedRgbInflationPayload),
+        #[prost(message, tag="8")]
+        RgbBurnData(super::EnrichedRgbBurnPayload),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -141,6 +143,31 @@ pub struct EnrichedRgbInflationPayload {
     /// keccak256(fascia); wire integrity, not authorization.
     #[prost(bytes="vec", tag="5")]
     pub fascia_hash: ::prost::alloc::vec::Vec<u8>,
+}
+/// Listener -> Enclave: a rebalance-origin bridge burn (RGB side of a
+/// debit-RGB liquidity rebalance). A separate message per the M-01 pattern so
+/// neither the send nor the mint path can be reached by field omission. A burn
+/// is self-originated - no source deposit, no consignment - so its binding
+/// evidence is the fascia, and its authorization is structural: the fascia must
+/// anchor the exact PSBT being signed, name only the pinned asset, carry ONLY
+/// burn transitions, and destroy exactly the declared amount.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrichedRgbBurnPayload {
+    #[prost(uint64, tag="1")]
+    pub operation_idx: u64,
+    #[prost(bytes="vec", tag="2")]
+    pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag="3")]
+    pub rgb_asset_id: ::prost::alloc::string::String,
+    /// rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
+    #[prost(bytes="vec", tag="4")]
+    pub fascia: ::prost::alloc::vec::Vec<u8>,
+    /// keccak256(fascia); wire integrity, not authorization.
+    #[prost(bytes="vec", tag="5")]
+    pub fascia_hash: ::prost::alloc::vec::Vec<u8>,
+    /// exact burnedAsset units the fascia must destroy.
+    #[prost(uint64, tag="6")]
+    pub burn_amount: u64,
 }
 /// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
 /// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the

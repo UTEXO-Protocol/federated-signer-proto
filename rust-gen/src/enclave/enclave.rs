@@ -205,7 +205,7 @@ pub struct SignRequest {
     pub amount: u64,
     #[prost(oneof="sign_request::SourceNetwork", tags="2, 3, 6")]
     pub source_network: ::core::option::Option<sign_request::SourceNetwork>,
-    #[prost(oneof="sign_request::DestinationNetwork", tags="4, 5, 7")]
+    #[prost(oneof="sign_request::DestinationNetwork", tags="4, 5, 7, 8")]
     pub destination_network: ::core::option::Option<sign_request::DestinationNetwork>,
 }
 /// Nested message and enum types in `SignRequest`.
@@ -227,6 +227,8 @@ pub mod sign_request {
         RgbDestination(super::RgbDestination),
         #[prost(message, tag="7")]
         RgbInflationDestination(super::RgbInflationDestination),
+        #[prost(message, tag="8")]
+        RgbBurnDestination(super::RgbBurnDestination),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -377,6 +379,30 @@ pub struct RgbInflationDestination {
     /// keccak256(fascia); wire integrity, not authorization.
     #[prost(bytes="vec", tag="5")]
     pub fascia_hash: ::prost::alloc::vec::Vec<u8>,
+}
+/// RGB burn destination for a rebalance-origin bridge burn. A separate message
+/// per the M-01 pattern (explicit type, never inference from absent fields).
+/// Sourceless: authorization is structural - see EnrichedRgbBurnPayload.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RgbBurnDestination {
+    /// Destination operation index.
+    #[prost(uint64, tag="1")]
+    pub operation_idx: u64,
+    /// Serialized PSBT to sign.
+    #[prost(bytes="vec", tag="2")]
+    pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
+    /// RGB asset the listener claims is being burned.
+    #[prost(string, tag="3")]
+    pub asset_id: ::prost::alloc::string::String,
+    /// rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
+    #[prost(bytes="vec", tag="4")]
+    pub fascia: ::prost::alloc::vec::Vec<u8>,
+    /// keccak256(fascia); wire integrity, not authorization.
+    #[prost(bytes="vec", tag="5")]
+    pub fascia_hash: ::prost::alloc::vec::Vec<u8>,
+    /// exact burnedAsset units the fascia must destroy.
+    #[prost(uint64, tag="6")]
+    pub burn_amount: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MerkleProofEntry {

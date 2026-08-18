@@ -49,6 +49,7 @@ message SignRequest {
     EnrichedBtcPayload btc_data = 5;
     EnrichedCcdPayload ccd_data = 6;
     EnrichedRgbInflationPayload rgb_inflation_data = 7;
+    EnrichedRgbBurnPayload rgb_burn_data = 8;
   }
 }
 
@@ -122,6 +123,22 @@ message EnrichedRgbInflationPayload {
   string rgb_asset_id = 3;
   bytes fascia = 4; // rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
   bytes fascia_hash = 5; // keccak256(fascia); wire integrity, not authorization.
+}
+
+// Listener -> Enclave: a rebalance-origin bridge burn (RGB side of a
+// debit-RGB liquidity rebalance). A separate message per the M-01 pattern so
+// neither the send nor the mint path can be reached by field omission. A burn
+// is self-originated - no source deposit, no consignment - so its binding
+// evidence is the fascia, and its authorization is structural: the fascia must
+// anchor the exact PSBT being signed, name only the pinned asset, carry ONLY
+// burn transitions, and destroy exactly the declared amount.
+message EnrichedRgbBurnPayload {
+  uint64 operation_idx = 1;
+  bytes psbt_bytes = 2;
+  string rgb_asset_id = 3;
+  bytes fascia = 4; // rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
+  bytes fascia_hash = 5; // keccak256(fascia); wire integrity, not authorization.
+  uint64 burn_amount = 6; // exact burnedAsset units the fascia must destroy.
 }
 
 // Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched

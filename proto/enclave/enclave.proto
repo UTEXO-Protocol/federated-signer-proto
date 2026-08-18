@@ -120,6 +120,7 @@ message SignRequest {
     EvmDestination evm_destination = 4;
     RgbDestination rgb_destination = 5;
     RgbInflationDestination rgb_inflation_destination = 7;
+    RgbBurnDestination rgb_burn_destination = 8;
   }
 }
 
@@ -201,6 +202,18 @@ message RgbInflationDestination {
   string asset_id = 3; // RGB asset the listener claims is being inflated.
   bytes fascia = 4; // rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
   bytes fascia_hash = 5; // keccak256(fascia); wire integrity, not authorization.
+}
+
+// RGB burn destination for a rebalance-origin bridge burn. A separate message
+// per the M-01 pattern (explicit type, never inference from absent fields).
+// Sourceless: authorization is structural - see EnrichedRgbBurnPayload.
+message RgbBurnDestination {
+  uint64 operation_idx = 1; // Destination operation index.
+  bytes psbt_bytes = 2; // Serialized PSBT to sign.
+  string asset_id = 3; // RGB asset the listener claims is being burned.
+  bytes fascia = 4; // rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
+  bytes fascia_hash = 5; // keccak256(fascia); wire integrity, not authorization.
+  uint64 burn_amount = 6; // exact burnedAsset units the fascia must destroy.
 }
 
 message MerkleProofEntry {

@@ -505,8 +505,13 @@ func (x *EvmSignData) GetNonce() uint64 {
 }
 
 type RgbSignData struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	OperationIdx  uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	OperationIdx uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
+	// Declared burn amount for data_type=RGB_BURN only; zero otherwise. Carries
+	// the operator's rebalance intent end-to-end so the enclave can require the
+	// fascia to destroy exactly this amount - deriving it node-side from the
+	// same fascia would make that check circular.
+	BurnAmount    uint64 `protobuf:"varint,2,opt,name=burn_amount,json=burnAmount,proto3" json:"burn_amount,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -544,6 +549,13 @@ func (*RgbSignData) Descriptor() ([]byte, []int) {
 func (x *RgbSignData) GetOperationIdx() uint64 {
 	if x != nil {
 		return x.OperationIdx
+	}
+	return 0
+}
+
+func (x *RgbSignData) GetBurnAmount() uint64 {
+	if x != nil {
+		return x.BurnAmount
 	}
 	return 0
 }
@@ -639,9 +651,11 @@ const file_node_node_proto_rawDesc = "" +
 	"\vEvmSignData\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
-	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"2\n" +
+	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"S\n" +
 	"\vRgbSignData\x12#\n" +
-	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\"B\n" +
+	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12\x1f\n" +
+	"\vburn_amount\x18\x02 \x01(\x04R\n" +
+	"burnAmount\"B\n" +
 	"\vCcdSignData\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\fR\x04hash\x12\x1f\n" +
 	"\vunsigned_tx\x18\x02 \x01(\fR\n" +

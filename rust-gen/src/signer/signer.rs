@@ -119,6 +119,15 @@ pub enum DataType {
     /// can no longer be reached by field omission, and an un-migrated listener
     /// that omits the consignment fails closed instead of silently signing.
     BtcUtxo = 7,
+    /// Rebalance-origin bridge burn PSBT signing (RGB side of a debit-RGB
+    /// liquidity rebalance). Sourceless like BTC_UTXO: the burn is
+    /// self-originated - no deposit and no consignment exist yet - so no
+    /// inbound source validator runs. Authorization is structural, in the
+    /// enclave: the fascia must anchor the exact PSBT being signed, name only
+    /// the pinned asset, carry ONLY burn transitions, and destroy exactly the
+    /// declared amount. Explicit type per the M-01/#69 pattern: neither the
+    /// send nor the mint path can be reached by field omission.
+    RgbBurn = 9,
     /// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
     /// PublicKey-only: there is no CCD signing path keyed on data_type — CCD
     /// signing is routed by EnrichedCcdPayload. This value exists so the
@@ -142,6 +151,7 @@ impl DataType {
             Self::OwnerMultipleSignature => "OWNER_MULTIPLE_SIGNATURE",
             Self::EvmGasTx => "EVM_GAS_TX",
             Self::BtcUtxo => "BTC_UTXO",
+            Self::RgbBurn => "RGB_BURN",
             Self::CcdGovernance => "CCD_GOVERNANCE",
         }
     }
@@ -156,6 +166,7 @@ impl DataType {
             "OWNER_MULTIPLE_SIGNATURE" => Some(Self::OwnerMultipleSignature),
             "EVM_GAS_TX" => Some(Self::EvmGasTx),
             "BTC_UTXO" => Some(Self::BtcUtxo),
+            "RGB_BURN" => Some(Self::RgbBurn),
             "CCD_GOVERNANCE" => Some(Self::CcdGovernance),
             _ => None,
         }
