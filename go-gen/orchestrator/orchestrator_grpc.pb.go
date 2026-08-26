@@ -35,8 +35,10 @@ const (
 type FederatedSignerOrchestratorClient interface {
 	// Validates data, proxies requests to the Nodes, returns signature.
 	Sign(ctx context.Context, in *SignRequest, opts ...grpc.CallOption) (*signer.SignatureResponse, error)
-	// Returns Enclave's public key (proxied).
-	PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.PublicKeyResponse, error)
+	// Returns every signer-group key serving the requested network. A network
+	// served by more than one lane has more than one key, so the caller filters
+	// by lane to one its route can sign with.
+	PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.SignerPublicKeysResponse, error)
 }
 
 type federatedSignerOrchestratorClient struct {
@@ -57,9 +59,9 @@ func (c *federatedSignerOrchestratorClient) Sign(ctx context.Context, in *SignRe
 	return out, nil
 }
 
-func (c *federatedSignerOrchestratorClient) PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.PublicKeyResponse, error) {
+func (c *federatedSignerOrchestratorClient) PublicKey(ctx context.Context, in *signer.PublicKeyRequest, opts ...grpc.CallOption) (*signer.SignerPublicKeysResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(signer.PublicKeyResponse)
+	out := new(signer.SignerPublicKeysResponse)
 	err := c.cc.Invoke(ctx, FederatedSignerOrchestrator_PublicKey_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -75,8 +77,10 @@ func (c *federatedSignerOrchestratorClient) PublicKey(ctx context.Context, in *s
 type FederatedSignerOrchestratorServer interface {
 	// Validates data, proxies requests to the Nodes, returns signature.
 	Sign(context.Context, *SignRequest) (*signer.SignatureResponse, error)
-	// Returns Enclave's public key (proxied).
-	PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.PublicKeyResponse, error)
+	// Returns every signer-group key serving the requested network. A network
+	// served by more than one lane has more than one key, so the caller filters
+	// by lane to one its route can sign with.
+	PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.SignerPublicKeysResponse, error)
 }
 
 // UnimplementedFederatedSignerOrchestratorServer should be embedded to have
@@ -89,7 +93,7 @@ type UnimplementedFederatedSignerOrchestratorServer struct{}
 func (UnimplementedFederatedSignerOrchestratorServer) Sign(context.Context, *SignRequest) (*signer.SignatureResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Sign not implemented")
 }
-func (UnimplementedFederatedSignerOrchestratorServer) PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.PublicKeyResponse, error) {
+func (UnimplementedFederatedSignerOrchestratorServer) PublicKey(context.Context, *signer.PublicKeyRequest) (*signer.SignerPublicKeysResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PublicKey not implemented")
 }
 func (UnimplementedFederatedSignerOrchestratorServer) testEmbeddedByValue() {}
