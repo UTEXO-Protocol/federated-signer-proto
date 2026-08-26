@@ -119,6 +119,13 @@ pub enum DataType {
     /// can no longer be reached by field omission, and an un-migrated listener
     /// that omits the consignment fails closed instead of silently signing.
     BtcUtxo = 7,
+    /// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
+    /// PublicKey-only: there is no CCD signing path keyed on data_type — CCD
+    /// signing is routed by EnrichedCcdPayload. This value exists so the
+    /// governance pubkey can be read over the plain PublicKey RPC, without an
+    /// NSM attestation document (AttestedPublicKey is unavailable wherever the
+    /// enclave runs without a Nitro Security Module, e.g. dev).
+    CcdGovernance = 8,
     /// Rebalance-origin bridge burn PSBT signing (RGB side of a debit-RGB
     /// liquidity rebalance). Sourceless like BTC_UTXO: the burn is
     /// self-originated - no deposit and no consignment exist yet - so no
@@ -128,13 +135,6 @@ pub enum DataType {
     /// declared amount. Explicit type per the M-01/#69 pattern: neither the
     /// send nor the mint path can be reached by field omission.
     RgbBurn = 9,
-    /// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
-    /// PublicKey-only: there is no CCD signing path keyed on data_type — CCD
-    /// signing is routed by EnrichedCcdPayload. This value exists so the
-    /// governance pubkey can be read over the plain PublicKey RPC, without an
-    /// NSM attestation document (AttestedPublicKey is unavailable wherever the
-    /// enclave runs without a Nitro Security Module, e.g. dev).
-    CcdGovernance = 8,
 }
 impl DataType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -151,8 +151,8 @@ impl DataType {
             Self::OwnerMultipleSignature => "OWNER_MULTIPLE_SIGNATURE",
             Self::EvmGasTx => "EVM_GAS_TX",
             Self::BtcUtxo => "BTC_UTXO",
-            Self::RgbBurn => "RGB_BURN",
             Self::CcdGovernance => "CCD_GOVERNANCE",
+            Self::RgbBurn => "RGB_BURN",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -166,8 +166,8 @@ impl DataType {
             "OWNER_MULTIPLE_SIGNATURE" => Some(Self::OwnerMultipleSignature),
             "EVM_GAS_TX" => Some(Self::EvmGasTx),
             "BTC_UTXO" => Some(Self::BtcUtxo),
-            "RGB_BURN" => Some(Self::RgbBurn),
             "CCD_GOVERNANCE" => Some(Self::CcdGovernance),
+            "RGB_BURN" => Some(Self::RgbBurn),
             _ => None,
         }
     }

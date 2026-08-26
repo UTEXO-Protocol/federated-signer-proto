@@ -43,6 +43,13 @@ const (
 	// can no longer be reached by field omission, and an un-migrated listener
 	// that omits the consignment fails closed instead of silently signing.
 	DataType_BTC_UTXO DataType = 7
+	// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
+	// PublicKey-only: there is no CCD signing path keyed on data_type — CCD
+	// signing is routed by EnrichedCcdPayload. This value exists so the
+	// governance pubkey can be read over the plain PublicKey RPC, without an
+	// NSM attestation document (AttestedPublicKey is unavailable wherever the
+	// enclave runs without a Nitro Security Module, e.g. dev).
+	DataType_CCD_GOVERNANCE DataType = 8
 	// Rebalance-origin bridge burn PSBT signing (RGB side of a debit-RGB
 	// liquidity rebalance). Sourceless like BTC_UTXO: the burn is
 	// self-originated - no deposit and no consignment exist yet - so no
@@ -52,13 +59,6 @@ const (
 	// declared amount. Explicit type per the M-01/#69 pattern: neither the
 	// send nor the mint path can be reached by field omission.
 	DataType_RGB_BURN DataType = 9
-	// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
-	// PublicKey-only: there is no CCD signing path keyed on data_type — CCD
-	// signing is routed by EnrichedCcdPayload. This value exists so the
-	// governance pubkey can be read over the plain PublicKey RPC, without an
-	// NSM attestation document (AttestedPublicKey is unavailable wherever the
-	// enclave runs without a Nitro Security Module, e.g. dev).
-	DataType_CCD_GOVERNANCE DataType = 8
 )
 
 // Enum value maps for DataType.
@@ -72,8 +72,8 @@ var (
 		5: "OWNER_MULTIPLE_SIGNATURE",
 		6: "EVM_GAS_TX",
 		7: "BTC_UTXO",
-		9: "RGB_BURN",
 		8: "CCD_GOVERNANCE",
+		9: "RGB_BURN",
 	}
 	DataType_value = map[string]int32{
 		"TRANSACTION":              0,
@@ -84,8 +84,8 @@ var (
 		"OWNER_MULTIPLE_SIGNATURE": 5,
 		"EVM_GAS_TX":               6,
 		"BTC_UTXO":                 7,
-		"RGB_BURN":                 9,
 		"CCD_GOVERNANCE":           8,
+		"RGB_BURN":                 9,
 	}
 )
 
@@ -608,9 +608,9 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\x18OWNER_MULTIPLE_SIGNATURE\x10\x05\x12\x0e\n" +
 	"\n" +
 	"EVM_GAS_TX\x10\x06\x12\f\n" +
-	"\bBTC_UTXO\x10\a\x12\f\n" +
-	"\bRGB_BURN\x10\t\x12\x12\n" +
-	"\x0eCCD_GOVERNANCE\x10\bBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
+	"\bBTC_UTXO\x10\a\x12\x12\n" +
+	"\x0eCCD_GOVERNANCE\x10\b\x12\f\n" +
+	"\bRGB_BURN\x10\tBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
 
 var (
 	file_signer_signer_proto_rawDescOnce sync.Once
