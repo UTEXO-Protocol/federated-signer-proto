@@ -6,7 +6,7 @@ pub struct SignRequest {
     pub common: ::core::option::Option<super::signer::SignRequest>,
     #[prost(message, optional, tag="2")]
     pub source: ::core::option::Option<SourceProof>,
-    #[prost(oneof="sign_request::Data", tags="3, 4, 5, 6")]
+    #[prost(oneof="sign_request::Data", tags="3, 4, 5, 6, 7")]
     pub data: ::core::option::Option<sign_request::Data>,
 }
 /// Nested message and enum types in `SignRequest`.
@@ -21,6 +21,8 @@ pub mod sign_request {
         BtcData(super::EnrichedBtcPayload),
         #[prost(message, tag="6")]
         CcdData(super::EnrichedCcdPayload),
+        #[prost(message, tag="7")]
+        RgbInflationData(super::EnrichedRgbInflationPayload),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -116,6 +118,26 @@ pub struct EnrichedRgbPayload {
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+}
+/// Listener -> Enclave: an EVM->RGB mint. A separate message rather than optional
+/// fields on EnrichedRgbPayload so the send path can never be reached by omitting
+/// the consignment (M-01: explicit type, not inference from absent fields). An
+/// inflation produces no consignment - nothing is handed to a counterparty - so
+/// its binding evidence is the fascia the wallet prepared.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnrichedRgbInflationPayload {
+    #[prost(uint64, tag="1")]
+    pub operation_idx: u64,
+    #[prost(bytes="vec", tag="2")]
+    pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag="3")]
+    pub rgb_asset_id: ::prost::alloc::string::String,
+    /// rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
+    #[prost(bytes="vec", tag="4")]
+    pub fascia: ::prost::alloc::vec::Vec<u8>,
+    /// keccak256(fascia); wire integrity, not authorization.
+    #[prost(bytes="vec", tag="5")]
+    pub fascia_hash: ::prost::alloc::vec::Vec<u8>,
 }
 /// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
 /// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
