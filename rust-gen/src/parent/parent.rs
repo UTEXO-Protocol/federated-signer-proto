@@ -76,6 +76,22 @@ pub struct RgbSource {
     pub rgb_asset_id: ::prost::alloc::string::String,
     #[prost(message, repeated, tag="5")]
     pub merkle_proofs: ::prost::alloc::vec::Vec<MerkleProofEntry>,
+    /// Every historical BFA mint the consignment descends from, paired with the
+    /// EVM transaction that authorised it. Set only for a burn; the enclave
+    /// verifies every pair on-chain, so these are hints, never evidence.
+    #[prost(message, repeated, tag="6")]
+    pub mint_ancestors: ::prost::alloc::vec::Vec<MintAncestor>,
+}
+/// MintAncestor pairs one historical BFA mint transition with the EVM deposit
+/// that backed it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MintAncestor {
+    /// 32-byte RGB OpId of the TS_BRIDGE transition.
+    #[prost(bytes="vec", tag="1")]
+    pub op_id: ::prost::alloc::vec::Vec<u8>,
+    /// 32-byte EVM transaction hash of its FundsIn deposit.
+    #[prost(bytes="vec", tag="2")]
+    pub tx_hash: ::prost::alloc::vec::Vec<u8>,
 }
 /// CcdSource is the validated Concordium source: the finalized user->governance
 /// transfer (fundsIn burn) or governance burn (destination-chain release) tx hash.
