@@ -1082,6 +1082,7 @@ type SignRequest struct {
 	//
 	//	*SignRequest_EvmDestination
 	//	*SignRequest_RgbDestination
+	//	*SignRequest_RgbInflationDestination
 	DestinationNetwork isSignRequest_DestinationNetwork `protobuf_oneof:"destination_network"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -1183,6 +1184,15 @@ func (x *SignRequest) GetRgbDestination() *RgbDestination {
 	return nil
 }
 
+func (x *SignRequest) GetRgbInflationDestination() *RgbInflationDestination {
+	if x != nil {
+		if x, ok := x.DestinationNetwork.(*SignRequest_RgbInflationDestination); ok {
+			return x.RgbInflationDestination
+		}
+	}
+	return nil
+}
+
 type isSignRequest_SourceNetwork interface {
 	isSignRequest_SourceNetwork()
 }
@@ -1217,9 +1227,15 @@ type SignRequest_RgbDestination struct {
 	RgbDestination *RgbDestination `protobuf:"bytes,5,opt,name=rgb_destination,json=rgbDestination,proto3,oneof"`
 }
 
+type SignRequest_RgbInflationDestination struct {
+	RgbInflationDestination *RgbInflationDestination `protobuf:"bytes,7,opt,name=rgb_inflation_destination,json=rgbInflationDestination,proto3,oneof"`
+}
+
 func (*SignRequest_EvmDestination) isSignRequest_DestinationNetwork() {}
 
 func (*SignRequest_RgbDestination) isSignRequest_DestinationNetwork() {}
+
+func (*SignRequest_RgbInflationDestination) isSignRequest_DestinationNetwork() {}
 
 type EvmSource struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
@@ -1781,6 +1797,88 @@ func (x *RgbDestination) GetConsignmentHash() []byte {
 	return nil
 }
 
+// EVM->RGB mint destination. Deliberately a separate message from
+// RgbDestination: an inflation ships no consignment, and the send path must not
+// be reachable by omitting one (M-01: explicit type, never inference from absent
+// fields). The enclave validates the fascia instead - it must anchor the exact
+// PSBT being signed, name only the pinned asset, and mint exactly the validated
+// source amount.
+type RgbInflationDestination struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OperationIdx  uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"` // Destination operation index.
+	PsbtBytes     []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`           // Serialized PSBT to sign.
+	AssetId       string                 `protobuf:"bytes,3,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`                 // RGB asset the listener claims is being inflated.
+	Fascia        []byte                 `protobuf:"bytes,4,opt,name=fascia,proto3" json:"fascia,omitempty"`                                  // rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
+	FasciaHash    []byte                 `protobuf:"bytes,5,opt,name=fascia_hash,json=fasciaHash,proto3" json:"fascia_hash,omitempty"`        // keccak256(fascia); wire integrity, not authorization.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RgbInflationDestination) Reset() {
+	*x = RgbInflationDestination{}
+	mi := &file_enclave_enclave_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RgbInflationDestination) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RgbInflationDestination) ProtoMessage() {}
+
+func (x *RgbInflationDestination) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_enclave_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RgbInflationDestination.ProtoReflect.Descriptor instead.
+func (*RgbInflationDestination) Descriptor() ([]byte, []int) {
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *RgbInflationDestination) GetOperationIdx() uint64 {
+	if x != nil {
+		return x.OperationIdx
+	}
+	return 0
+}
+
+func (x *RgbInflationDestination) GetPsbtBytes() []byte {
+	if x != nil {
+		return x.PsbtBytes
+	}
+	return nil
+}
+
+func (x *RgbInflationDestination) GetAssetId() string {
+	if x != nil {
+		return x.AssetId
+	}
+	return ""
+}
+
+func (x *RgbInflationDestination) GetFascia() []byte {
+	if x != nil {
+		return x.Fascia
+	}
+	return nil
+}
+
+func (x *RgbInflationDestination) GetFasciaHash() []byte {
+	if x != nil {
+		return x.FasciaHash
+	}
+	return nil
+}
+
 type MerkleProofEntry struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Txid          []byte                 `protobuf:"bytes,1,opt,name=txid,proto3" json:"txid,omitempty"`                                   // 32-byte transaction ID in display byte order.
@@ -1793,7 +1891,7 @@ type MerkleProofEntry struct {
 
 func (x *MerkleProofEntry) Reset() {
 	*x = MerkleProofEntry{}
-	mi := &file_enclave_enclave_proto_msgTypes[16]
+	mi := &file_enclave_enclave_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1805,7 +1903,7 @@ func (x *MerkleProofEntry) String() string {
 func (*MerkleProofEntry) ProtoMessage() {}
 
 func (x *MerkleProofEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[16]
+	mi := &file_enclave_enclave_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1818,7 +1916,7 @@ func (x *MerkleProofEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerkleProofEntry.ProtoReflect.Descriptor instead.
 func (*MerkleProofEntry) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{16}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *MerkleProofEntry) GetTxid() []byte {
@@ -1866,7 +1964,7 @@ type EvmSignatureResponse struct {
 
 func (x *EvmSignatureResponse) Reset() {
 	*x = EvmSignatureResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[17]
+	mi := &file_enclave_enclave_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1878,7 +1976,7 @@ func (x *EvmSignatureResponse) String() string {
 func (*EvmSignatureResponse) ProtoMessage() {}
 
 func (x *EvmSignatureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[17]
+	mi := &file_enclave_enclave_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1891,7 +1989,7 @@ func (x *EvmSignatureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvmSignatureResponse.ProtoReflect.Descriptor instead.
 func (*EvmSignatureResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{17}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *EvmSignatureResponse) GetSignature() []byte {
@@ -1918,7 +2016,7 @@ type SignedPsbtResponse struct {
 
 func (x *SignedPsbtResponse) Reset() {
 	*x = SignedPsbtResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[18]
+	mi := &file_enclave_enclave_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1930,7 +2028,7 @@ func (x *SignedPsbtResponse) String() string {
 func (*SignedPsbtResponse) ProtoMessage() {}
 
 func (x *SignedPsbtResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[18]
+	mi := &file_enclave_enclave_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1943,7 +2041,7 @@ func (x *SignedPsbtResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignedPsbtResponse.ProtoReflect.Descriptor instead.
 func (*SignedPsbtResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{18}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SignedPsbtResponse) GetSignedPsbt() []byte {
@@ -1977,7 +2075,7 @@ type SignBtcRequest struct {
 
 func (x *SignBtcRequest) Reset() {
 	*x = SignBtcRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[19]
+	mi := &file_enclave_enclave_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1989,7 +2087,7 @@ func (x *SignBtcRequest) String() string {
 func (*SignBtcRequest) ProtoMessage() {}
 
 func (x *SignBtcRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[19]
+	mi := &file_enclave_enclave_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2002,7 +2100,7 @@ func (x *SignBtcRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignBtcRequest.ProtoReflect.Descriptor instead.
 func (*SignBtcRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{19}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SignBtcRequest) GetPsbtBytes() []byte {
@@ -2021,7 +2119,7 @@ type SignRawMessageRequest struct {
 
 func (x *SignRawMessageRequest) Reset() {
 	*x = SignRawMessageRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[20]
+	mi := &file_enclave_enclave_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2033,7 +2131,7 @@ func (x *SignRawMessageRequest) String() string {
 func (*SignRawMessageRequest) ProtoMessage() {}
 
 func (x *SignRawMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[20]
+	mi := &file_enclave_enclave_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2046,7 +2144,7 @@ func (x *SignRawMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignRawMessageRequest.ProtoReflect.Descriptor instead.
 func (*SignRawMessageRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{20}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SignRawMessageRequest) GetMessage() []byte {
@@ -2065,7 +2163,7 @@ type RawSignatureResponse struct {
 
 func (x *RawSignatureResponse) Reset() {
 	*x = RawSignatureResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[21]
+	mi := &file_enclave_enclave_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2077,7 +2175,7 @@ func (x *RawSignatureResponse) String() string {
 func (*RawSignatureResponse) ProtoMessage() {}
 
 func (x *RawSignatureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[21]
+	mi := &file_enclave_enclave_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2090,7 +2188,7 @@ func (x *RawSignatureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RawSignatureResponse.ProtoReflect.Descriptor instead.
 func (*RawSignatureResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{21}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RawSignatureResponse) GetSignature() []byte {
@@ -2110,7 +2208,7 @@ type SignRawDigestRequest struct {
 
 func (x *SignRawDigestRequest) Reset() {
 	*x = SignRawDigestRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[22]
+	mi := &file_enclave_enclave_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2122,7 +2220,7 @@ func (x *SignRawDigestRequest) String() string {
 func (*SignRawDigestRequest) ProtoMessage() {}
 
 func (x *SignRawDigestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[22]
+	mi := &file_enclave_enclave_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2135,7 +2233,7 @@ func (x *SignRawDigestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignRawDigestRequest.ProtoReflect.Descriptor instead.
 func (*SignRawDigestRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{22}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SignRawDigestRequest) GetDigest() []byte {
@@ -2161,7 +2259,7 @@ type RawDigestSignatureResponse struct {
 
 func (x *RawDigestSignatureResponse) Reset() {
 	*x = RawDigestSignatureResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[23]
+	mi := &file_enclave_enclave_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2173,7 +2271,7 @@ func (x *RawDigestSignatureResponse) String() string {
 func (*RawDigestSignatureResponse) ProtoMessage() {}
 
 func (x *RawDigestSignatureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[23]
+	mi := &file_enclave_enclave_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2186,7 +2284,7 @@ func (x *RawDigestSignatureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RawDigestSignatureResponse.ProtoReflect.Descriptor instead.
 func (*RawDigestSignatureResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{23}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RawDigestSignatureResponse) GetSignature() []byte {
@@ -2208,7 +2306,7 @@ type SignCcdRequest struct {
 
 func (x *SignCcdRequest) Reset() {
 	*x = SignCcdRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[24]
+	mi := &file_enclave_enclave_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2220,7 +2318,7 @@ func (x *SignCcdRequest) String() string {
 func (*SignCcdRequest) ProtoMessage() {}
 
 func (x *SignCcdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[24]
+	mi := &file_enclave_enclave_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2233,7 +2331,7 @@ func (x *SignCcdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignCcdRequest.ProtoReflect.Descriptor instead.
 func (*SignCcdRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{24}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SignCcdRequest) GetHash() []byte {
@@ -2258,7 +2356,7 @@ type CcdSignatureResponse struct {
 
 func (x *CcdSignatureResponse) Reset() {
 	*x = CcdSignatureResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[25]
+	mi := &file_enclave_enclave_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2270,7 +2368,7 @@ func (x *CcdSignatureResponse) String() string {
 func (*CcdSignatureResponse) ProtoMessage() {}
 
 func (x *CcdSignatureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[25]
+	mi := &file_enclave_enclave_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2283,7 +2381,7 @@ func (x *CcdSignatureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CcdSignatureResponse.ProtoReflect.Descriptor instead.
 func (*CcdSignatureResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{25}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CcdSignatureResponse) GetSignature() []byte {
@@ -2309,7 +2407,7 @@ type ProxyFederationRequest struct {
 
 func (x *ProxyFederationRequest) Reset() {
 	*x = ProxyFederationRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[26]
+	mi := &file_enclave_enclave_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2321,7 +2419,7 @@ func (x *ProxyFederationRequest) String() string {
 func (*ProxyFederationRequest) ProtoMessage() {}
 
 func (x *ProxyFederationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[26]
+	mi := &file_enclave_enclave_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2334,7 +2432,7 @@ func (x *ProxyFederationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProxyFederationRequest.ProtoReflect.Descriptor instead.
 func (*ProxyFederationRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{26}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ProxyFederationRequest) GetMessageHash() []byte {
@@ -2353,7 +2451,7 @@ type FederationSignatureResponse struct {
 
 func (x *FederationSignatureResponse) Reset() {
 	*x = FederationSignatureResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[27]
+	mi := &file_enclave_enclave_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2365,7 +2463,7 @@ func (x *FederationSignatureResponse) String() string {
 func (*FederationSignatureResponse) ProtoMessage() {}
 
 func (x *FederationSignatureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[27]
+	mi := &file_enclave_enclave_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2378,7 +2476,7 @@ func (x *FederationSignatureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FederationSignatureResponse.ProtoReflect.Descriptor instead.
 func (*FederationSignatureResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{27}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *FederationSignatureResponse) GetSignature() []byte {
@@ -2398,7 +2496,7 @@ type InitiateCloningRequest struct {
 
 func (x *InitiateCloningRequest) Reset() {
 	*x = InitiateCloningRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[28]
+	mi := &file_enclave_enclave_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2410,7 +2508,7 @@ func (x *InitiateCloningRequest) String() string {
 func (*InitiateCloningRequest) ProtoMessage() {}
 
 func (x *InitiateCloningRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[28]
+	mi := &file_enclave_enclave_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2423,7 +2521,7 @@ func (x *InitiateCloningRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitiateCloningRequest.ProtoReflect.Descriptor instead.
 func (*InitiateCloningRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{28}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *InitiateCloningRequest) GetCloningSecret() string {
@@ -2451,7 +2549,7 @@ type InitiateCloningResponse struct {
 
 func (x *InitiateCloningResponse) Reset() {
 	*x = InitiateCloningResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[29]
+	mi := &file_enclave_enclave_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2463,7 +2561,7 @@ func (x *InitiateCloningResponse) String() string {
 func (*InitiateCloningResponse) ProtoMessage() {}
 
 func (x *InitiateCloningResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[29]
+	mi := &file_enclave_enclave_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2476,7 +2574,7 @@ func (x *InitiateCloningResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitiateCloningResponse.ProtoReflect.Descriptor instead.
 func (*InitiateCloningResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{29}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *InitiateCloningResponse) GetRequesterAttestation() []byte {
@@ -2512,7 +2610,7 @@ type GetCloneRequest struct {
 
 func (x *GetCloneRequest) Reset() {
 	*x = GetCloneRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[30]
+	mi := &file_enclave_enclave_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2524,7 +2622,7 @@ func (x *GetCloneRequest) String() string {
 func (*GetCloneRequest) ProtoMessage() {}
 
 func (x *GetCloneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[30]
+	mi := &file_enclave_enclave_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2537,7 +2635,7 @@ func (x *GetCloneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCloneRequest.ProtoReflect.Descriptor instead.
 func (*GetCloneRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{30}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetCloneRequest) GetClusterPublicKey() []byte {
@@ -2579,7 +2677,7 @@ type GetCloneResponse struct {
 
 func (x *GetCloneResponse) Reset() {
 	*x = GetCloneResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[31]
+	mi := &file_enclave_enclave_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2591,7 +2689,7 @@ func (x *GetCloneResponse) String() string {
 func (*GetCloneResponse) ProtoMessage() {}
 
 func (x *GetCloneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[31]
+	mi := &file_enclave_enclave_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2604,7 +2702,7 @@ func (x *GetCloneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCloneResponse.ProtoReflect.Descriptor instead.
 func (*GetCloneResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{31}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GetCloneResponse) GetEncryptedSeed() []byte {
@@ -2639,7 +2737,7 @@ type SetCloneRequest struct {
 
 func (x *SetCloneRequest) Reset() {
 	*x = SetCloneRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[32]
+	mi := &file_enclave_enclave_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2651,7 +2749,7 @@ func (x *SetCloneRequest) String() string {
 func (*SetCloneRequest) ProtoMessage() {}
 
 func (x *SetCloneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[32]
+	mi := &file_enclave_enclave_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2664,7 +2762,7 @@ func (x *SetCloneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCloneRequest.ProtoReflect.Descriptor instead.
 func (*SetCloneRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{32}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SetCloneRequest) GetEncryptedSeed() []byte {
@@ -2696,7 +2794,7 @@ type SetCloneResponse struct {
 
 func (x *SetCloneResponse) Reset() {
 	*x = SetCloneResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[33]
+	mi := &file_enclave_enclave_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2708,7 +2806,7 @@ func (x *SetCloneResponse) String() string {
 func (*SetCloneResponse) ProtoMessage() {}
 
 func (x *SetCloneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[33]
+	mi := &file_enclave_enclave_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2721,7 +2819,7 @@ func (x *SetCloneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCloneResponse.ProtoReflect.Descriptor instead.
 func (*SetCloneResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{33}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{34}
 }
 
 type SubmitHeadersRequest struct {
@@ -2739,7 +2837,7 @@ type SubmitHeadersRequest struct {
 
 func (x *SubmitHeadersRequest) Reset() {
 	*x = SubmitHeadersRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[34]
+	mi := &file_enclave_enclave_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2751,7 +2849,7 @@ func (x *SubmitHeadersRequest) String() string {
 func (*SubmitHeadersRequest) ProtoMessage() {}
 
 func (x *SubmitHeadersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[34]
+	mi := &file_enclave_enclave_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2764,7 +2862,7 @@ func (x *SubmitHeadersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitHeadersRequest.ProtoReflect.Descriptor instead.
 func (*SubmitHeadersRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{34}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SubmitHeadersRequest) GetHeaders() [][]byte {
@@ -2792,7 +2890,7 @@ type SubmitHeadersResponse struct {
 
 func (x *SubmitHeadersResponse) Reset() {
 	*x = SubmitHeadersResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[35]
+	mi := &file_enclave_enclave_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2804,7 +2902,7 @@ func (x *SubmitHeadersResponse) String() string {
 func (*SubmitHeadersResponse) ProtoMessage() {}
 
 func (x *SubmitHeadersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[35]
+	mi := &file_enclave_enclave_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2817,7 +2915,7 @@ func (x *SubmitHeadersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitHeadersResponse.ProtoReflect.Descriptor instead.
 func (*SubmitHeadersResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{35}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SubmitHeadersResponse) GetLastBlockHeight() uint32 {
@@ -2849,7 +2947,7 @@ type GetLastSavedBlockRequest struct {
 
 func (x *GetLastSavedBlockRequest) Reset() {
 	*x = GetLastSavedBlockRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[36]
+	mi := &file_enclave_enclave_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2861,7 +2959,7 @@ func (x *GetLastSavedBlockRequest) String() string {
 func (*GetLastSavedBlockRequest) ProtoMessage() {}
 
 func (x *GetLastSavedBlockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[36]
+	mi := &file_enclave_enclave_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2874,7 +2972,7 @@ func (x *GetLastSavedBlockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLastSavedBlockRequest.ProtoReflect.Descriptor instead.
 func (*GetLastSavedBlockRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{36}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{37}
 }
 
 type GetLastSavedBlockResponse struct {
@@ -2887,7 +2985,7 @@ type GetLastSavedBlockResponse struct {
 
 func (x *GetLastSavedBlockResponse) Reset() {
 	*x = GetLastSavedBlockResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[37]
+	mi := &file_enclave_enclave_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2899,7 +2997,7 @@ func (x *GetLastSavedBlockResponse) String() string {
 func (*GetLastSavedBlockResponse) ProtoMessage() {}
 
 func (x *GetLastSavedBlockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[37]
+	mi := &file_enclave_enclave_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2912,7 +3010,7 @@ func (x *GetLastSavedBlockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLastSavedBlockResponse.ProtoReflect.Descriptor instead.
 func (*GetLastSavedBlockResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{37}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GetLastSavedBlockResponse) GetBlockHeight() uint32 {
@@ -2939,7 +3037,7 @@ type ErrorResponse struct {
 
 func (x *ErrorResponse) Reset() {
 	*x = ErrorResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[38]
+	mi := &file_enclave_enclave_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2951,7 +3049,7 @@ func (x *ErrorResponse) String() string {
 func (*ErrorResponse) ProtoMessage() {}
 
 func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[38]
+	mi := &file_enclave_enclave_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2964,7 +3062,7 @@ func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ErrorResponse.ProtoReflect.Descriptor instead.
 func (*ErrorResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{38}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ErrorResponse) GetCode() uint32 {
@@ -3068,7 +3166,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x1cGetAttestedPublicKeyResponse\x12<\n" +
 	"\vpublic_keys\x18\x01 \x01(\v2\x1b.enclave.PublicKeysResponseR\n" +
 	"publicKeys\x12'\n" +
-	"\x0fattestation_doc\x18\x02 \x01(\fR\x0eattestationDoc\"\xf5\x02\n" +
+	"\x0fattestation_doc\x18\x02 \x01(\fR\x0eattestationDoc\"\xd5\x03\n" +
 	"\vSignRequest\x12\x16\n" +
 	"\x06amount\x18\x01 \x01(\x04R\x06amount\x123\n" +
 	"\n" +
@@ -3078,7 +3176,8 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\n" +
 	"ccd_source\x18\x06 \x01(\v2\x12.enclave.CcdSourceH\x00R\tccdSource\x12B\n" +
 	"\x0fevm_destination\x18\x04 \x01(\v2\x17.enclave.EvmDestinationH\x01R\x0eevmDestination\x12B\n" +
-	"\x0frgb_destination\x18\x05 \x01(\v2\x17.enclave.RgbDestinationH\x01R\x0ergbDestinationB\x10\n" +
+	"\x0frgb_destination\x18\x05 \x01(\v2\x17.enclave.RgbDestinationH\x01R\x0ergbDestination\x12^\n" +
+	"\x19rgb_inflation_destination\x18\a \x01(\v2 .enclave.RgbInflationDestinationH\x01R\x17rgbInflationDestinationB\x10\n" +
 	"\x0esource_networkB\x15\n" +
 	"\x13destination_network\"\xf5\x01\n" +
 	"\tEvmSource\x12\x17\n" +
@@ -3132,7 +3231,15 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x12psbt_output_amount\x18\x03 \x01(\x04R\x10psbtOutputAmount\x12\x19\n" +
 	"\basset_id\x18\x04 \x01(\tR\aassetId\x12 \n" +
 	"\vconsignment\x18\x05 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\"\x8b\x01\n" +
+	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\"\xb1\x01\n" +
+	"\x17RgbInflationDestination\x12#\n" +
+	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12\x1d\n" +
+	"\n" +
+	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12\x19\n" +
+	"\basset_id\x18\x03 \x01(\tR\aassetId\x12\x16\n" +
+	"\x06fascia\x18\x04 \x01(\fR\x06fascia\x12\x1f\n" +
+	"\vfascia_hash\x18\x05 \x01(\fR\n" +
+	"fasciaHash\"\x8b\x01\n" +
 	"\x10MerkleProofEntry\x12\x12\n" +
 	"\x04txid\x18\x01 \x01(\fR\x04txid\x12!\n" +
 	"\fblock_height\x18\x02 \x01(\rR\vblockHeight\x12\x1f\n" +
@@ -3219,7 +3326,7 @@ func file_enclave_enclave_proto_rawDescGZIP() []byte {
 	return file_enclave_enclave_proto_rawDescData
 }
 
-var file_enclave_enclave_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_enclave_enclave_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_enclave_enclave_proto_goTypes = []any{
 	(*EnclaveRequest)(nil),               // 0: enclave.EnclaveRequest
 	(*EnclaveResponse)(nil),              // 1: enclave.EnclaveResponse
@@ -3237,74 +3344,76 @@ var file_enclave_enclave_proto_goTypes = []any{
 	(*EvmDestination)(nil),               // 13: enclave.EvmDestination
 	(*LzReleaseParams)(nil),              // 14: enclave.LzReleaseParams
 	(*RgbDestination)(nil),               // 15: enclave.RgbDestination
-	(*MerkleProofEntry)(nil),             // 16: enclave.MerkleProofEntry
-	(*EvmSignatureResponse)(nil),         // 17: enclave.EvmSignatureResponse
-	(*SignedPsbtResponse)(nil),           // 18: enclave.SignedPsbtResponse
-	(*SignBtcRequest)(nil),               // 19: enclave.SignBtcRequest
-	(*SignRawMessageRequest)(nil),        // 20: enclave.SignRawMessageRequest
-	(*RawSignatureResponse)(nil),         // 21: enclave.RawSignatureResponse
-	(*SignRawDigestRequest)(nil),         // 22: enclave.SignRawDigestRequest
-	(*RawDigestSignatureResponse)(nil),   // 23: enclave.RawDigestSignatureResponse
-	(*SignCcdRequest)(nil),               // 24: enclave.SignCcdRequest
-	(*CcdSignatureResponse)(nil),         // 25: enclave.CcdSignatureResponse
-	(*ProxyFederationRequest)(nil),       // 26: enclave.ProxyFederationRequest
-	(*FederationSignatureResponse)(nil),  // 27: enclave.FederationSignatureResponse
-	(*InitiateCloningRequest)(nil),       // 28: enclave.InitiateCloningRequest
-	(*InitiateCloningResponse)(nil),      // 29: enclave.InitiateCloningResponse
-	(*GetCloneRequest)(nil),              // 30: enclave.GetCloneRequest
-	(*GetCloneResponse)(nil),             // 31: enclave.GetCloneResponse
-	(*SetCloneRequest)(nil),              // 32: enclave.SetCloneRequest
-	(*SetCloneResponse)(nil),             // 33: enclave.SetCloneResponse
-	(*SubmitHeadersRequest)(nil),         // 34: enclave.SubmitHeadersRequest
-	(*SubmitHeadersResponse)(nil),        // 35: enclave.SubmitHeadersResponse
-	(*GetLastSavedBlockRequest)(nil),     // 36: enclave.GetLastSavedBlockRequest
-	(*GetLastSavedBlockResponse)(nil),    // 37: enclave.GetLastSavedBlockResponse
-	(*ErrorResponse)(nil),                // 38: enclave.ErrorResponse
+	(*RgbInflationDestination)(nil),      // 16: enclave.RgbInflationDestination
+	(*MerkleProofEntry)(nil),             // 17: enclave.MerkleProofEntry
+	(*EvmSignatureResponse)(nil),         // 18: enclave.EvmSignatureResponse
+	(*SignedPsbtResponse)(nil),           // 19: enclave.SignedPsbtResponse
+	(*SignBtcRequest)(nil),               // 20: enclave.SignBtcRequest
+	(*SignRawMessageRequest)(nil),        // 21: enclave.SignRawMessageRequest
+	(*RawSignatureResponse)(nil),         // 22: enclave.RawSignatureResponse
+	(*SignRawDigestRequest)(nil),         // 23: enclave.SignRawDigestRequest
+	(*RawDigestSignatureResponse)(nil),   // 24: enclave.RawDigestSignatureResponse
+	(*SignCcdRequest)(nil),               // 25: enclave.SignCcdRequest
+	(*CcdSignatureResponse)(nil),         // 26: enclave.CcdSignatureResponse
+	(*ProxyFederationRequest)(nil),       // 27: enclave.ProxyFederationRequest
+	(*FederationSignatureResponse)(nil),  // 28: enclave.FederationSignatureResponse
+	(*InitiateCloningRequest)(nil),       // 29: enclave.InitiateCloningRequest
+	(*InitiateCloningResponse)(nil),      // 30: enclave.InitiateCloningResponse
+	(*GetCloneRequest)(nil),              // 31: enclave.GetCloneRequest
+	(*GetCloneResponse)(nil),             // 32: enclave.GetCloneResponse
+	(*SetCloneRequest)(nil),              // 33: enclave.SetCloneRequest
+	(*SetCloneResponse)(nil),             // 34: enclave.SetCloneResponse
+	(*SubmitHeadersRequest)(nil),         // 35: enclave.SubmitHeadersRequest
+	(*SubmitHeadersResponse)(nil),        // 36: enclave.SubmitHeadersResponse
+	(*GetLastSavedBlockRequest)(nil),     // 37: enclave.GetLastSavedBlockRequest
+	(*GetLastSavedBlockResponse)(nil),    // 38: enclave.GetLastSavedBlockResponse
+	(*ErrorResponse)(nil),                // 39: enclave.ErrorResponse
 }
 var file_enclave_enclave_proto_depIdxs = []int32{
 	2,  // 0: enclave.EnclaveRequest.initialize_key:type_name -> enclave.InitializeKeyRequest
 	4,  // 1: enclave.EnclaveRequest.get_public_key:type_name -> enclave.GetPublicKeyRequest
 	8,  // 2: enclave.EnclaveRequest.sign:type_name -> enclave.SignRequest
-	20, // 3: enclave.EnclaveRequest.sign_raw_message:type_name -> enclave.SignRawMessageRequest
-	26, // 4: enclave.EnclaveRequest.proxy_federation:type_name -> enclave.ProxyFederationRequest
-	28, // 5: enclave.EnclaveRequest.initiate_cloning:type_name -> enclave.InitiateCloningRequest
-	30, // 6: enclave.EnclaveRequest.get_clone:type_name -> enclave.GetCloneRequest
-	32, // 7: enclave.EnclaveRequest.set_clone:type_name -> enclave.SetCloneRequest
-	22, // 8: enclave.EnclaveRequest.sign_raw_digest:type_name -> enclave.SignRawDigestRequest
-	34, // 9: enclave.EnclaveRequest.submit_headers:type_name -> enclave.SubmitHeadersRequest
-	36, // 10: enclave.EnclaveRequest.get_last_saved_block:type_name -> enclave.GetLastSavedBlockRequest
+	21, // 3: enclave.EnclaveRequest.sign_raw_message:type_name -> enclave.SignRawMessageRequest
+	27, // 4: enclave.EnclaveRequest.proxy_federation:type_name -> enclave.ProxyFederationRequest
+	29, // 5: enclave.EnclaveRequest.initiate_cloning:type_name -> enclave.InitiateCloningRequest
+	31, // 6: enclave.EnclaveRequest.get_clone:type_name -> enclave.GetCloneRequest
+	33, // 7: enclave.EnclaveRequest.set_clone:type_name -> enclave.SetCloneRequest
+	23, // 8: enclave.EnclaveRequest.sign_raw_digest:type_name -> enclave.SignRawDigestRequest
+	35, // 9: enclave.EnclaveRequest.submit_headers:type_name -> enclave.SubmitHeadersRequest
+	37, // 10: enclave.EnclaveRequest.get_last_saved_block:type_name -> enclave.GetLastSavedBlockRequest
 	6,  // 11: enclave.EnclaveRequest.get_attested_public_key:type_name -> enclave.GetAttestedPublicKeyRequest
-	19, // 12: enclave.EnclaveRequest.sign_btc:type_name -> enclave.SignBtcRequest
-	24, // 13: enclave.EnclaveRequest.sign_ccd:type_name -> enclave.SignCcdRequest
+	20, // 12: enclave.EnclaveRequest.sign_btc:type_name -> enclave.SignBtcRequest
+	25, // 13: enclave.EnclaveRequest.sign_ccd:type_name -> enclave.SignCcdRequest
 	3,  // 14: enclave.EnclaveResponse.initialize_key:type_name -> enclave.InitializeKeyResponse
 	5,  // 15: enclave.EnclaveResponse.public_keys:type_name -> enclave.PublicKeysResponse
-	17, // 16: enclave.EnclaveResponse.evm_signature:type_name -> enclave.EvmSignatureResponse
-	18, // 17: enclave.EnclaveResponse.signed_psbt:type_name -> enclave.SignedPsbtResponse
-	21, // 18: enclave.EnclaveResponse.raw_signature:type_name -> enclave.RawSignatureResponse
-	27, // 19: enclave.EnclaveResponse.federation_sig:type_name -> enclave.FederationSignatureResponse
-	29, // 20: enclave.EnclaveResponse.initiate_cloning:type_name -> enclave.InitiateCloningResponse
-	31, // 21: enclave.EnclaveResponse.get_clone:type_name -> enclave.GetCloneResponse
-	33, // 22: enclave.EnclaveResponse.set_clone:type_name -> enclave.SetCloneResponse
-	23, // 23: enclave.EnclaveResponse.raw_digest_sig:type_name -> enclave.RawDigestSignatureResponse
-	35, // 24: enclave.EnclaveResponse.submit_headers:type_name -> enclave.SubmitHeadersResponse
-	37, // 25: enclave.EnclaveResponse.get_last_saved_block:type_name -> enclave.GetLastSavedBlockResponse
+	18, // 16: enclave.EnclaveResponse.evm_signature:type_name -> enclave.EvmSignatureResponse
+	19, // 17: enclave.EnclaveResponse.signed_psbt:type_name -> enclave.SignedPsbtResponse
+	22, // 18: enclave.EnclaveResponse.raw_signature:type_name -> enclave.RawSignatureResponse
+	28, // 19: enclave.EnclaveResponse.federation_sig:type_name -> enclave.FederationSignatureResponse
+	30, // 20: enclave.EnclaveResponse.initiate_cloning:type_name -> enclave.InitiateCloningResponse
+	32, // 21: enclave.EnclaveResponse.get_clone:type_name -> enclave.GetCloneResponse
+	34, // 22: enclave.EnclaveResponse.set_clone:type_name -> enclave.SetCloneResponse
+	24, // 23: enclave.EnclaveResponse.raw_digest_sig:type_name -> enclave.RawDigestSignatureResponse
+	36, // 24: enclave.EnclaveResponse.submit_headers:type_name -> enclave.SubmitHeadersResponse
+	38, // 25: enclave.EnclaveResponse.get_last_saved_block:type_name -> enclave.GetLastSavedBlockResponse
 	7,  // 26: enclave.EnclaveResponse.get_attested_public_key:type_name -> enclave.GetAttestedPublicKeyResponse
-	25, // 27: enclave.EnclaveResponse.ccd_signature:type_name -> enclave.CcdSignatureResponse
-	38, // 28: enclave.EnclaveResponse.error:type_name -> enclave.ErrorResponse
+	26, // 27: enclave.EnclaveResponse.ccd_signature:type_name -> enclave.CcdSignatureResponse
+	39, // 28: enclave.EnclaveResponse.error:type_name -> enclave.ErrorResponse
 	5,  // 29: enclave.GetAttestedPublicKeyResponse.public_keys:type_name -> enclave.PublicKeysResponse
 	9,  // 30: enclave.SignRequest.evm_source:type_name -> enclave.EvmSource
 	10, // 31: enclave.SignRequest.rgb_source:type_name -> enclave.RgbSource
 	12, // 32: enclave.SignRequest.ccd_source:type_name -> enclave.CcdSource
 	13, // 33: enclave.SignRequest.evm_destination:type_name -> enclave.EvmDestination
 	15, // 34: enclave.SignRequest.rgb_destination:type_name -> enclave.RgbDestination
-	16, // 35: enclave.RgbSource.merkle_proofs:type_name -> enclave.MerkleProofEntry
-	11, // 36: enclave.RgbSource.mint_ancestors:type_name -> enclave.MintAncestor
-	14, // 37: enclave.EvmDestination.lz_release:type_name -> enclave.LzReleaseParams
-	38, // [38:38] is the sub-list for method output_type
-	38, // [38:38] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	16, // 35: enclave.SignRequest.rgb_inflation_destination:type_name -> enclave.RgbInflationDestination
+	17, // 36: enclave.RgbSource.merkle_proofs:type_name -> enclave.MerkleProofEntry
+	11, // 37: enclave.RgbSource.mint_ancestors:type_name -> enclave.MintAncestor
+	14, // 38: enclave.EvmDestination.lz_release:type_name -> enclave.LzReleaseParams
+	39, // [39:39] is the sub-list for method output_type
+	39, // [39:39] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_enclave_enclave_proto_init() }
@@ -3351,6 +3460,7 @@ func file_enclave_enclave_proto_init() {
 		(*SignRequest_CcdSource)(nil),
 		(*SignRequest_EvmDestination)(nil),
 		(*SignRequest_RgbDestination)(nil),
+		(*SignRequest_RgbInflationDestination)(nil),
 	}
 	file_enclave_enclave_proto_msgTypes[13].OneofWrappers = []any{}
 	type x struct{}
@@ -3359,7 +3469,7 @@ func file_enclave_enclave_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enclave_enclave_proto_rawDesc), len(file_enclave_enclave_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   39,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

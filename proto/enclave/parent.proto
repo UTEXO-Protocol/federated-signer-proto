@@ -48,6 +48,7 @@ message SignRequest {
     EnrichedRgbPayload rgb_data = 4;
     EnrichedBtcPayload btc_data = 5;
     EnrichedCcdPayload ccd_data = 6;
+    EnrichedRgbInflationPayload rgb_inflation_data = 7;
   }
 }
 
@@ -116,6 +117,19 @@ message EnrichedRgbPayload {
   string rgb_asset_id = 4;
   bytes consignment = 5;
   bytes consignment_hash = 6;
+}
+
+// Listener -> Enclave: an EVM->RGB mint. A separate message rather than optional
+// fields on EnrichedRgbPayload so the send path can never be reached by omitting
+// the consignment (M-01: explicit type, not inference from absent fields). An
+// inflation produces no consignment - nothing is handed to a counterparty - so
+// its binding evidence is the fascia the wallet prepared.
+message EnrichedRgbInflationPayload {
+  uint64 operation_idx = 1;
+  bytes psbt_bytes = 2;
+  string rgb_asset_id = 3;
+  bytes fascia = 4; // rgb-lib fascia file bytes (serde_json of rgbstd Fascia).
+  bytes fascia_hash = 5; // keccak256(fascia); wire integrity, not authorization.
 }
 
 // Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
