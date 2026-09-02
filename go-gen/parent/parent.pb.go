@@ -622,8 +622,11 @@ type EnrichedRgbPayload struct {
 	RgbAssetId       string                 `protobuf:"bytes,4,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`
 	Consignment      []byte                 `protobuf:"bytes,5,opt,name=consignment,proto3" json:"consignment,omitempty"`
 	ConsignmentHash  []byte                 `protobuf:"bytes,6,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Ancestry of a chained BFA mint - see RgbSignData.mint_ancestors. Empty for
+	// a first mint on a bridge right, and for every non-BFA operation.
+	MintAncestors []*MintAncestor `protobuf:"bytes,7,rep,name=mint_ancestors,json=mintAncestors,proto3" json:"mint_ancestors,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnrichedRgbPayload) Reset() {
@@ -694,6 +697,13 @@ func (x *EnrichedRgbPayload) GetConsignment() []byte {
 func (x *EnrichedRgbPayload) GetConsignmentHash() []byte {
 	if x != nil {
 		return x.ConsignmentHash
+	}
+	return nil
+}
+
+func (x *EnrichedRgbPayload) GetMintAncestors() []*MintAncestor {
+	if x != nil {
+		return x.MintAncestors
 	}
 	return nil
 }
@@ -1648,7 +1658,7 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\vtx_position\x18\x03 \x01(\rR\n" +
 	"txPosition\x12\x1f\n" +
 	"\vmerkle_path\x18\x04 \x03(\fR\n" +
-	"merklePath\"\xf5\x01\n" +
+	"merklePath\"\xb2\x02\n" +
 	"\x12EnrichedRgbPayload\x12#\n" +
 	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12\x1d\n" +
 	"\n" +
@@ -1657,7 +1667,8 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\frgb_asset_id\x18\x04 \x01(\tR\n" +
 	"rgbAssetId\x12 \n" +
 	"\vconsignment\x18\x05 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\"3\n" +
+	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\x12;\n" +
+	"\x0emint_ancestors\x18\a \x03(\v2\x14.parent.MintAncestorR\rmintAncestors\"3\n" +
 	"\x12EnrichedBtcPayload\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xec\x02\n" +
@@ -1790,26 +1801,27 @@ var file_enclave_parent_proto_depIdxs = []int32{
 	5,  // 8: parent.SourceProof.ccd:type_name -> parent.CcdSource
 	6,  // 9: parent.RgbSource.merkle_proofs:type_name -> parent.MerkleProofEntry
 	4,  // 10: parent.RgbSource.mint_ancestors:type_name -> parent.MintAncestor
-	10, // 11: parent.EnrichedEvmPayload.lz_release:type_name -> parent.LzReleaseParams
-	0,  // 12: parent.ParentService.Sign:input_type -> parent.SignRequest
-	23, // 13: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
-	12, // 14: parent.ParentService.Initialize:input_type -> parent.InitializeRequest
-	14, // 15: parent.ParentService.Clone:input_type -> parent.CloneRequest
-	16, // 16: parent.ParentService.GetLastSavedBlock:input_type -> parent.GetLastSavedBlockRequest
-	18, // 17: parent.ParentService.SubmitHeaders:input_type -> parent.SubmitHeadersRequest
-	20, // 18: parent.ParentService.AttestedPublicKey:input_type -> parent.AttestedPublicKeyRequest
-	24, // 19: parent.ParentService.Sign:output_type -> signer.SignatureResponse
-	25, // 20: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
-	13, // 21: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
-	15, // 22: parent.ParentService.Clone:output_type -> parent.CloneResponse
-	17, // 23: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
-	19, // 24: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
-	21, // 25: parent.ParentService.AttestedPublicKey:output_type -> parent.AttestedPublicKeyResponse
-	19, // [19:26] is the sub-list for method output_type
-	12, // [12:19] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	4,  // 11: parent.EnrichedRgbPayload.mint_ancestors:type_name -> parent.MintAncestor
+	10, // 12: parent.EnrichedEvmPayload.lz_release:type_name -> parent.LzReleaseParams
+	0,  // 13: parent.ParentService.Sign:input_type -> parent.SignRequest
+	23, // 14: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
+	12, // 15: parent.ParentService.Initialize:input_type -> parent.InitializeRequest
+	14, // 16: parent.ParentService.Clone:input_type -> parent.CloneRequest
+	16, // 17: parent.ParentService.GetLastSavedBlock:input_type -> parent.GetLastSavedBlockRequest
+	18, // 18: parent.ParentService.SubmitHeaders:input_type -> parent.SubmitHeadersRequest
+	20, // 19: parent.ParentService.AttestedPublicKey:input_type -> parent.AttestedPublicKeyRequest
+	24, // 20: parent.ParentService.Sign:output_type -> signer.SignatureResponse
+	25, // 21: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
+	13, // 22: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
+	15, // 23: parent.ParentService.Clone:output_type -> parent.CloneResponse
+	17, // 24: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
+	19, // 25: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
+	21, // 26: parent.ParentService.AttestedPublicKey:output_type -> parent.AttestedPublicKeyResponse
+	20, // [20:27] is the sub-list for method output_type
+	13, // [13:20] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_enclave_parent_proto_init() }

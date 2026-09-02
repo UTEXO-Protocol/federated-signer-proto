@@ -11,7 +11,7 @@ pub struct SignRequest {
 }
 /// Nested message and enum types in `SignRequest`.
 pub mod sign_request {
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Data {
         #[prost(message, tag="3")]
         EvmData(super::EnrichedEvmPayload),
@@ -118,7 +118,7 @@ pub struct MerkleProofEntry {
     #[prost(bytes="vec", repeated, tag="4")]
     pub merkle_path: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EnrichedRgbPayload {
     #[prost(uint64, tag="1")]
     pub operation_idx: u64,
@@ -132,6 +132,10 @@ pub struct EnrichedRgbPayload {
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+    /// Ancestry of a chained BFA mint - see RgbSignData.mint_ancestors. Empty for
+    /// a first mint on a bridge right, and for every non-BFA operation.
+    #[prost(message, repeated, tag="7")]
+    pub mint_ancestors: ::prost::alloc::vec::Vec<MintAncestor>,
 }
 /// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
 /// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the

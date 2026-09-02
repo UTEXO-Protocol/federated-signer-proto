@@ -1705,8 +1705,13 @@ type RgbDestination struct {
 	AssetId          string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`                               // RGB asset identifier associated with the transfer.
 	Consignment      []byte                 `protobuf:"bytes,5,opt,name=consignment,proto3" json:"consignment,omitempty"`                                      // Raw destination RGB consignment bytes.
 	ConsignmentHash  []byte                 `protobuf:"bytes,6,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`       // keccak256(consignment).
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// The EVM deposit behind every earlier mint this consignment descends from.
+	// The terminal mint is bound to EvmSource.tx_hash instead, so listing it here
+	// is refused: that is the only way a spent lock could be substituted for the
+	// one this request pays with. Hints, never evidence - each is verified.
+	MintAncestors []*MintAncestor `protobuf:"bytes,7,rep,name=mint_ancestors,json=mintAncestors,proto3" json:"mint_ancestors,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RgbDestination) Reset() {
@@ -1777,6 +1782,13 @@ func (x *RgbDestination) GetConsignment() []byte {
 func (x *RgbDestination) GetConsignmentHash() []byte {
 	if x != nil {
 		return x.ConsignmentHash
+	}
+	return nil
+}
+
+func (x *RgbDestination) GetMintAncestors() []*MintAncestor {
+	if x != nil {
+		return x.MintAncestors
 	}
 	return nil
 }
@@ -3124,7 +3136,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x0fLzReleaseParams\x12\x17\n" +
 	"\adst_eid\x18\x01 \x01(\rR\x06dstEid\x12\"\n" +
 	"\rmin_amount_ld\x18\x02 \x01(\x04R\vminAmountLd\x12\x1c\n" +
-	"\trecipient\x18\x03 \x01(\fR\trecipient\"\xea\x01\n" +
+	"\trecipient\x18\x03 \x01(\fR\trecipient\"\xa8\x02\n" +
 	"\x0eRgbDestination\x12#\n" +
 	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12\x1d\n" +
 	"\n" +
@@ -3132,7 +3144,8 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x12psbt_output_amount\x18\x03 \x01(\x04R\x10psbtOutputAmount\x12\x19\n" +
 	"\basset_id\x18\x04 \x01(\tR\aassetId\x12 \n" +
 	"\vconsignment\x18\x05 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\"\x8b\x01\n" +
+	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\x12<\n" +
+	"\x0emint_ancestors\x18\a \x03(\v2\x15.enclave.MintAncestorR\rmintAncestors\"\x8b\x01\n" +
 	"\x10MerkleProofEntry\x12\x12\n" +
 	"\x04txid\x18\x01 \x01(\fR\x04txid\x12!\n" +
 	"\fblock_height\x18\x02 \x01(\rR\vblockHeight\x12\x1f\n" +
@@ -3300,11 +3313,12 @@ var file_enclave_enclave_proto_depIdxs = []int32{
 	16, // 35: enclave.RgbSource.merkle_proofs:type_name -> enclave.MerkleProofEntry
 	11, // 36: enclave.RgbSource.mint_ancestors:type_name -> enclave.MintAncestor
 	14, // 37: enclave.EvmDestination.lz_release:type_name -> enclave.LzReleaseParams
-	38, // [38:38] is the sub-list for method output_type
-	38, // [38:38] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	11, // 38: enclave.RgbDestination.mint_ancestors:type_name -> enclave.MintAncestor
+	39, // [39:39] is the sub-list for method output_type
+	39, // [39:39] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_enclave_enclave_proto_init() }

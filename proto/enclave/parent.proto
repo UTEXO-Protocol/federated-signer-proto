@@ -116,6 +116,9 @@ message EnrichedRgbPayload {
   string rgb_asset_id = 4;
   bytes consignment = 5;
   bytes consignment_hash = 6;
+  // Ancestry of a chained BFA mint - see RgbSignData.mint_ancestors. Empty for
+  // a first mint on a bridge right, and for every non-BFA operation.
+  repeated MintAncestor mint_ancestors = 7;
 }
 
 // Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched

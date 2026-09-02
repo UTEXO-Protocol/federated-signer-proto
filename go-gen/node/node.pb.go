@@ -570,8 +570,14 @@ func (x *EvmSignData) GetNonce() uint64 {
 }
 
 type RgbSignData struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	OperationIdx  uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	OperationIdx uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
+	// Every earlier BFA mint this one's consignment descends from, paired with
+	// the EVM deposit that authorised it. A mint spends the bridge right its
+	// predecessor rolled forward, so mint N carries mints 1..N-1 in its history
+	// and the enclave must re-verify each of their locks. The terminal mint is
+	// NOT listed here: it is bound to this request's own deposit.
+	MintAncestors []*MintAncestor `protobuf:"bytes,2,rep,name=mint_ancestors,json=mintAncestors,proto3" json:"mint_ancestors,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -611,6 +617,13 @@ func (x *RgbSignData) GetOperationIdx() uint64 {
 		return x.OperationIdx
 	}
 	return 0
+}
+
+func (x *RgbSignData) GetMintAncestors() []*MintAncestor {
+	if x != nil {
+		return x.MintAncestors
+	}
+	return nil
 }
 
 // CcdSignData carries the Concordium account-transaction to be signed by
@@ -708,9 +721,10 @@ const file_node_node_proto_rawDesc = "" +
 	"\vEvmSignData\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
-	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"2\n" +
+	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"m\n" +
 	"\vRgbSignData\x12#\n" +
-	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\"B\n" +
+	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x129\n" +
+	"\x0emint_ancestors\x18\x02 \x03(\v2\x12.node.MintAncestorR\rmintAncestors\"B\n" +
 	"\vCcdSignData\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\fR\x04hash\x12\x1f\n" +
 	"\vunsigned_tx\x18\x02 \x01(\fR\n" +
@@ -759,15 +773,16 @@ var file_node_node_proto_depIdxs = []int32{
 	7,  // 7: node.SignData.evm:type_name -> node.EvmSignData
 	8,  // 8: node.SignData.rgb:type_name -> node.RgbSignData
 	9,  // 9: node.SignData.ccd:type_name -> node.CcdSignData
-	0,  // 10: node.FederatedSignerNode.Sign:input_type -> node.SignRequest
-	11, // 11: node.FederatedSignerNode.PublicKey:input_type -> signer.PublicKeyRequest
-	12, // 12: node.FederatedSignerNode.Sign:output_type -> signer.SignatureResponse
-	13, // 13: node.FederatedSignerNode.PublicKey:output_type -> signer.PublicKeyResponse
-	12, // [12:14] is the sub-list for method output_type
-	10, // [10:12] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	4,  // 10: node.RgbSignData.mint_ancestors:type_name -> node.MintAncestor
+	0,  // 11: node.FederatedSignerNode.Sign:input_type -> node.SignRequest
+	11, // 12: node.FederatedSignerNode.PublicKey:input_type -> signer.PublicKeyRequest
+	12, // 13: node.FederatedSignerNode.Sign:output_type -> signer.SignatureResponse
+	13, // 14: node.FederatedSignerNode.PublicKey:output_type -> signer.PublicKeyResponse
+	13, // [13:15] is the sub-list for method output_type
+	11, // [11:13] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_node_node_proto_init() }

@@ -69,14 +69,14 @@ pub struct CcdSource {
     #[prost(bytes="vec", tag="1")]
     pub tx_hash: ::prost::alloc::vec::Vec<u8>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SignData {
     #[prost(oneof="sign_data::Data", tags="1, 2, 3")]
     pub data: ::core::option::Option<sign_data::Data>,
 }
 /// Nested message and enum types in `SignData`.
 pub mod sign_data {
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Data {
         #[prost(message, tag="1")]
         Evm(super::EvmSignData),
@@ -95,10 +95,17 @@ pub struct EvmSignData {
     #[prost(uint64, tag="3")]
     pub nonce: u64,
 }
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RgbSignData {
     #[prost(uint64, tag="1")]
     pub operation_idx: u64,
+    /// Every earlier BFA mint this one's consignment descends from, paired with
+    /// the EVM deposit that authorised it. A mint spends the bridge right its
+    /// predecessor rolled forward, so mint N carries mints 1..N-1 in its history
+    /// and the enclave must re-verify each of their locks. The terminal mint is
+    /// NOT listed here: it is bound to this request's own deposit.
+    #[prost(message, repeated, tag="2")]
+    pub mint_ancestors: ::prost::alloc::vec::Vec<MintAncestor>,
 }
 /// CcdSignData carries the Concordium account-transaction to be signed by
 /// the governance account (M-of-N Ed25519).
