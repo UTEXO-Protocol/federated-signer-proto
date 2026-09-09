@@ -11,7 +11,7 @@ pub struct SignRequest {
 }
 /// Nested message and enum types in `SignRequest`.
 pub mod sign_request {
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Data {
         #[prost(message, tag="3")]
         EvmData(super::EnrichedEvmPayload),
@@ -76,6 +76,22 @@ pub struct RgbSource {
     pub rgb_asset_id: ::prost::alloc::string::String,
     #[prost(message, repeated, tag="5")]
     pub merkle_proofs: ::prost::alloc::vec::Vec<MerkleProofEntry>,
+    /// Every historical BFA mint the consignment descends from, paired with the
+    /// EVM transaction that authorised it. Set only for a burn; the enclave
+    /// verifies every pair on-chain, so these are hints, never evidence.
+    #[prost(message, repeated, tag="6")]
+    pub mint_ancestors: ::prost::alloc::vec::Vec<MintAncestor>,
+}
+/// MintAncestor pairs one historical BFA mint transition with the EVM deposit
+/// that backed it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MintAncestor {
+    /// 32-byte RGB OpId of the TS_BRIDGE transition.
+    #[prost(bytes="vec", tag="1")]
+    pub op_id: ::prost::alloc::vec::Vec<u8>,
+    /// 32-byte EVM transaction hash of its FundsIn deposit.
+    #[prost(bytes="vec", tag="2")]
+    pub tx_hash: ::prost::alloc::vec::Vec<u8>,
 }
 /// CcdSource is the validated Concordium source: the finalized user->governance
 /// transfer (fundsIn burn) or governance burn (destination-chain release) tx hash.
@@ -102,7 +118,7 @@ pub struct MerkleProofEntry {
     #[prost(bytes="vec", repeated, tag="4")]
     pub merkle_path: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EnrichedRgbPayload {
     #[prost(uint64, tag="1")]
     pub operation_idx: u64,
@@ -116,6 +132,10 @@ pub struct EnrichedRgbPayload {
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+    /// Ancestry of a chained BFA mint - see RgbSignData.mint_ancestors. Empty for
+    /// a first mint on a bridge right, and for every non-BFA operation.
+    #[prost(message, repeated, tag="7")]
+    pub mint_ancestors: ::prost::alloc::vec::Vec<MintAncestor>,
 }
 /// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
 /// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
