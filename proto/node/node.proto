@@ -45,6 +45,17 @@ message RgbSource {
   bytes consignment_hash = 2;
   uint64 commission = 3;
   string recipient = 4;
+  // Every historical BFA mint the consignment descends from, paired with the
+  // EVM transaction that authorised it. Set only for a burn; the enclave
+  // verifies every pair on-chain, so these are hints, never evidence.
+  repeated MintAncestor mint_ancestors = 5;
+}
+
+// MintAncestor pairs one historical BFA mint transition with the EVM deposit
+// that backed it.
+message MintAncestor {
+  bytes op_id = 1; // 32-byte RGB OpId of the TS_BRIDGE transition.
+  bytes tx_hash = 2; // 32-byte EVM transaction hash of its FundsIn deposit.
 }
 
 // CcdSource proves a finalized Concordium transaction: the user->governance
@@ -71,6 +82,12 @@ message EvmSignData {
 
 message RgbSignData {
   uint64 operation_idx = 1;
+  // Every earlier BFA mint this one's consignment descends from, paired with
+  // the EVM deposit that authorised it. A mint spends the bridge right its
+  // predecessor rolled forward, so mint N carries mints 1..N-1 in its history
+  // and the enclave must re-verify each of their locks. The terminal mint is
+  // NOT listed here: it is bound to this request's own deposit.
+  repeated MintAncestor mint_ancestors = 2;
 }
 
 // CcdSignData carries the Concordium account-transaction to be signed by
