@@ -570,15 +570,14 @@ func (x *EvmSignData) GetNonce() uint64 {
 }
 
 type RgbSignData struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
-	OperationIdx uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
 	// Every earlier BFA mint this one's consignment descends from, paired with
 	// the EVM deposit that authorised it. A mint spends the bridge right its
 	// predecessor rolled forward, so mint N carries mints 1..N-1 in its history
 	// and the enclave must re-verify each of their locks. The terminal mint is
 	// NOT listed here: it is bound to this request's own deposit.
 	MintAncestors []*MintAncestor `protobuf:"bytes,2,rep,name=mint_ancestors,json=mintAncestors,proto3" json:"mint_ancestors,omitempty"`
-	// Unsigned mint PSBT from bridge_begin; hub-less path only (operation_idx is 0).
+	// Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
 	Psbt []byte `protobuf:"bytes,3,opt,name=psbt,proto3" json:"psbt,omitempty"`
 	// Mint consignment composed with the PSBT; the enclave validates it before signing.
 	Consignment   []byte `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`
@@ -614,13 +613,6 @@ func (x *RgbSignData) ProtoReflect() protoreflect.Message {
 // Deprecated: Use RgbSignData.ProtoReflect.Descriptor instead.
 func (*RgbSignData) Descriptor() ([]byte, []int) {
 	return file_node_node_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *RgbSignData) GetOperationIdx() uint64 {
-	if x != nil {
-		return x.OperationIdx
-	}
-	return 0
 }
 
 func (x *RgbSignData) GetMintAncestors() []*MintAncestor {
@@ -739,12 +731,11 @@ const file_node_node_proto_rawDesc = "" +
 	"\vEvmSignData\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
-	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"\xa3\x01\n" +
-	"\vRgbSignData\x12#\n" +
-	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x129\n" +
+	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"\x93\x01\n" +
+	"\vRgbSignData\x129\n" +
 	"\x0emint_ancestors\x18\x02 \x03(\v2\x12.node.MintAncestorR\rmintAncestors\x12\x12\n" +
 	"\x04psbt\x18\x03 \x01(\fR\x04psbt\x12 \n" +
-	"\vconsignment\x18\x04 \x01(\fR\vconsignment\"B\n" +
+	"\vconsignment\x18\x04 \x01(\fR\vconsignmentJ\x04\b\x01\x10\x02R\roperation_idx\"B\n" +
 	"\vCcdSignData\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\fR\x04hash\x12\x1f\n" +
 	"\vunsigned_tx\x18\x02 \x01(\fR\n" +
