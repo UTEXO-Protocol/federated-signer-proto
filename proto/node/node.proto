@@ -88,6 +88,10 @@ message RgbSignData {
   // and the enclave must re-verify each of their locks. The terminal mint is
   // NOT listed here: it is bound to this request's own deposit.
   repeated MintAncestor mint_ancestors = 2;
+  // Unsigned mint PSBT from bridge_begin; hub-less path only (operation_idx is 0).
+  bytes psbt = 3;
+  // Mint consignment composed with the PSBT; the enclave validates it before signing.
+  bytes consignment = 4;
 }
 
 // CcdSignData carries the Concordium account-transaction to be signed by

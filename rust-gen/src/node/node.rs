@@ -106,6 +106,12 @@ pub struct RgbSignData {
     /// NOT listed here: it is bound to this request's own deposit.
     #[prost(message, repeated, tag="2")]
     pub mint_ancestors: ::prost::alloc::vec::Vec<MintAncestor>,
+    /// Unsigned mint PSBT from bridge_begin; hub-less path only (operation_idx is 0).
+    #[prost(bytes="vec", tag="3")]
+    pub psbt: ::prost::alloc::vec::Vec<u8>,
+    /// Mint consignment composed with the PSBT; the enclave validates it before signing.
+    #[prost(bytes="vec", tag="4")]
+    pub consignment: ::prost::alloc::vec::Vec<u8>,
 }
 /// CcdSignData carries the Concordium account-transaction to be signed by
 /// the governance account (M-of-N Ed25519).

@@ -578,6 +578,10 @@ type RgbSignData struct {
 	// and the enclave must re-verify each of their locks. The terminal mint is
 	// NOT listed here: it is bound to this request's own deposit.
 	MintAncestors []*MintAncestor `protobuf:"bytes,2,rep,name=mint_ancestors,json=mintAncestors,proto3" json:"mint_ancestors,omitempty"`
+	// Unsigned mint PSBT from bridge_begin; hub-less path only (operation_idx is 0).
+	Psbt []byte `protobuf:"bytes,3,opt,name=psbt,proto3" json:"psbt,omitempty"`
+	// Mint consignment composed with the PSBT; the enclave validates it before signing.
+	Consignment   []byte `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -622,6 +626,20 @@ func (x *RgbSignData) GetOperationIdx() uint64 {
 func (x *RgbSignData) GetMintAncestors() []*MintAncestor {
 	if x != nil {
 		return x.MintAncestors
+	}
+	return nil
+}
+
+func (x *RgbSignData) GetPsbt() []byte {
+	if x != nil {
+		return x.Psbt
+	}
+	return nil
+}
+
+func (x *RgbSignData) GetConsignment() []byte {
+	if x != nil {
+		return x.Consignment
 	}
 	return nil
 }
@@ -721,10 +739,12 @@ const file_node_node_proto_rawDesc = "" +
 	"\vEvmSignData\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
-	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"m\n" +
+	"\x05nonce\x18\x03 \x01(\x04R\x05nonce\"\xa3\x01\n" +
 	"\vRgbSignData\x12#\n" +
 	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x129\n" +
-	"\x0emint_ancestors\x18\x02 \x03(\v2\x12.node.MintAncestorR\rmintAncestors\"B\n" +
+	"\x0emint_ancestors\x18\x02 \x03(\v2\x12.node.MintAncestorR\rmintAncestors\x12\x12\n" +
+	"\x04psbt\x18\x03 \x01(\fR\x04psbt\x12 \n" +
+	"\vconsignment\x18\x04 \x01(\fR\vconsignment\"B\n" +
 	"\vCcdSignData\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\fR\x04hash\x12\x1f\n" +
 	"\vunsigned_tx\x18\x02 \x01(\fR\n" +
