@@ -17,4 +17,6 @@ lint:
     - ENUM_ZERO_VALUE_SUFFIX        # same — TRANSACTION=0 is the established wire value
 breaking:
   use:
-    - FILE
+    # WIRE_JSON keeps wire and JSON compatibility but lets a field go once its
+    # number and name are reserved (FILE forbids any field removal).
+    - WIRE_JSON
