@@ -45,6 +45,7 @@ type EnclaveRequest struct {
 	//	*EnclaveRequest_SignBtc
 	//	*EnclaveRequest_SignCcd
 	//	*EnclaveRequest_Health
+	//	*EnclaveRequest_SetEndpoints
 	Request       isEnclaveRequest_Request `protobuf_oneof:"request"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -222,6 +223,15 @@ func (x *EnclaveRequest) GetHealth() *HealthRequest {
 	return nil
 }
 
+func (x *EnclaveRequest) GetSetEndpoints() *SetEndpointsRequest {
+	if x != nil {
+		if x, ok := x.Request.(*EnclaveRequest_SetEndpoints); ok {
+			return x.SetEndpoints
+		}
+	}
+	return nil
+}
+
 type isEnclaveRequest_Request interface {
 	isEnclaveRequest_Request()
 }
@@ -286,6 +296,10 @@ type EnclaveRequest_Health struct {
 	Health *HealthRequest `protobuf:"bytes,16,opt,name=health,proto3,oneof"`
 }
 
+type EnclaveRequest_SetEndpoints struct {
+	SetEndpoints *SetEndpointsRequest `protobuf:"bytes,17,opt,name=set_endpoints,json=setEndpoints,proto3,oneof"`
+}
+
 func (*EnclaveRequest_InitializeKey) isEnclaveRequest_Request() {}
 
 func (*EnclaveRequest_GetPublicKey) isEnclaveRequest_Request() {}
@@ -316,6 +330,8 @@ func (*EnclaveRequest_SignCcd) isEnclaveRequest_Request() {}
 
 func (*EnclaveRequest_Health) isEnclaveRequest_Request() {}
 
+func (*EnclaveRequest_SetEndpoints) isEnclaveRequest_Request() {}
+
 type EnclaveResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Response:
@@ -336,6 +352,7 @@ type EnclaveResponse struct {
 	//	*EnclaveResponse_CcdSignature
 	//	*EnclaveResponse_Error
 	//	*EnclaveResponse_Health
+	//	*EnclaveResponse_SetEndpoints
 	Response      isEnclaveResponse_Response `protobuf_oneof:"response"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -522,6 +539,15 @@ func (x *EnclaveResponse) GetHealth() *HealthResponse {
 	return nil
 }
 
+func (x *EnclaveResponse) GetSetEndpoints() *SetEndpointsResponse {
+	if x != nil {
+		if x, ok := x.Response.(*EnclaveResponse_SetEndpoints); ok {
+			return x.SetEndpoints
+		}
+	}
+	return nil
+}
+
 type isEnclaveResponse_Response interface {
 	isEnclaveResponse_Response()
 }
@@ -590,6 +616,10 @@ type EnclaveResponse_Health struct {
 	Health *HealthResponse `protobuf:"bytes,16,opt,name=health,proto3,oneof"`
 }
 
+type EnclaveResponse_SetEndpoints struct {
+	SetEndpoints *SetEndpointsResponse `protobuf:"bytes,17,opt,name=set_endpoints,json=setEndpoints,proto3,oneof"`
+}
+
 func (*EnclaveResponse_InitializeKey) isEnclaveResponse_Response() {}
 
 func (*EnclaveResponse_PublicKeys) isEnclaveResponse_Response() {}
@@ -621,6 +651,8 @@ func (*EnclaveResponse_CcdSignature) isEnclaveResponse_Response() {}
 func (*EnclaveResponse_Error) isEnclaveResponse_Response() {}
 
 func (*EnclaveResponse_Health) isEnclaveResponse_Response() {}
+
+func (*EnclaveResponse_SetEndpoints) isEnclaveResponse_Response() {}
 
 type InitializeKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3011,8 +3043,8 @@ func (*HealthRequest) Descriptor() ([]byte, []int) {
 
 type HealthResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// key_loaded && spv_synced. The only field a caller needs; the rest are
-	// diagnostics for logs.
+	// endpoints_set && key_loaded && spv_synced. The only field a caller needs;
+	// the rest are diagnostics for logs.
 	Ready bool `protobuf:"varint,1,opt,name=ready,proto3" json:"ready,omitempty"`
 	// Signing key present, i.e. the phase state machine reached "active".
 	KeyLoaded bool `protobuf:"varint,2,opt,name=key_loaded,json=keyLoaded,proto3" json:"key_loaded,omitempty"`
@@ -3031,8 +3063,10 @@ type HealthResponse struct {
 	SpvTipAgeSecs uint32 `protobuf:"varint,7,opt,name=spv_tip_age_secs,json=spvTipAgeSecs,proto3" json:"spv_tip_age_secs,omitempty"`
 	// Max age spv_tip_age_secs is compared against.
 	SpvMaxTipAgeSecs uint32 `protobuf:"varint,8,opt,name=spv_max_tip_age_secs,json=spvMaxTipAgeSecs,proto3" json:"spv_max_tip_age_secs,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// SetEndpoints was accepted.
+	EndpointsSet  bool `protobuf:"varint,9,opt,name=endpoints_set,json=endpointsSet,proto3" json:"endpoints_set,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *HealthResponse) Reset() {
@@ -3121,6 +3155,121 @@ func (x *HealthResponse) GetSpvMaxTipAgeSecs() uint32 {
 	return 0
 }
 
+func (x *HealthResponse) GetEndpointsSet() bool {
+	if x != nil {
+		return x.EndpointsSet
+	}
+	return false
+}
+
+// The chain endpoints the enclave reads from. The operator sets them once,
+// after launch. The enclave refuses a second set. Until the set, the enclave
+// signs nothing and opens no chain connection. A build that does not use a
+// value requires it empty.
+type SetEndpointsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ElectrumUrl   string                 `protobuf:"bytes,1,opt,name=electrum_url,json=electrumUrl,proto3" json:"electrum_url,omitempty"`            // ssl://host:port or tcp://host:port.
+	EvmRpcHost    string                 `protobuf:"bytes,2,opt,name=evm_rpc_host,json=evmRpcHost,proto3" json:"evm_rpc_host,omitempty"`             // TLS name of the EVM RPC. No scheme, path or port.
+	EvmRpcCaDer   []byte                 `protobuf:"bytes,3,opt,name=evm_rpc_ca_der,json=evmRpcCaDer,proto3" json:"evm_rpc_ca_der,omitempty"`        // DER of the only CA the EVM RPC TLS trusts.
+	EvmRpcTlsPort uint32                 `protobuf:"varint,4,opt,name=evm_rpc_tls_port,json=evmRpcTlsPort,proto3" json:"evm_rpc_tls_port,omitempty"` // TLS port of the EVM RPC, 1-65535.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetEndpointsRequest) Reset() {
+	*x = SetEndpointsRequest{}
+	mi := &file_enclave_enclave_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetEndpointsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetEndpointsRequest) ProtoMessage() {}
+
+func (x *SetEndpointsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_enclave_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetEndpointsRequest.ProtoReflect.Descriptor instead.
+func (*SetEndpointsRequest) Descriptor() ([]byte, []int) {
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *SetEndpointsRequest) GetElectrumUrl() string {
+	if x != nil {
+		return x.ElectrumUrl
+	}
+	return ""
+}
+
+func (x *SetEndpointsRequest) GetEvmRpcHost() string {
+	if x != nil {
+		return x.EvmRpcHost
+	}
+	return ""
+}
+
+func (x *SetEndpointsRequest) GetEvmRpcCaDer() []byte {
+	if x != nil {
+		return x.EvmRpcCaDer
+	}
+	return nil
+}
+
+func (x *SetEndpointsRequest) GetEvmRpcTlsPort() uint32 {
+	if x != nil {
+		return x.EvmRpcTlsPort
+	}
+	return 0
+}
+
+type SetEndpointsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetEndpointsResponse) Reset() {
+	*x = SetEndpointsResponse{}
+	mi := &file_enclave_enclave_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetEndpointsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetEndpointsResponse) ProtoMessage() {}
+
+func (x *SetEndpointsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_enclave_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetEndpointsResponse.ProtoReflect.Descriptor instead.
+func (*SetEndpointsResponse) Descriptor() ([]byte, []int) {
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{41}
+}
+
 type ErrorResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Code          uint32                 `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`      // Stable enclave error category.
@@ -3131,7 +3280,7 @@ type ErrorResponse struct {
 
 func (x *ErrorResponse) Reset() {
 	*x = ErrorResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[40]
+	mi := &file_enclave_enclave_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3143,7 +3292,7 @@ func (x *ErrorResponse) String() string {
 func (*ErrorResponse) ProtoMessage() {}
 
 func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[40]
+	mi := &file_enclave_enclave_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3156,7 +3305,7 @@ func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ErrorResponse.ProtoReflect.Descriptor instead.
 func (*ErrorResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{40}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ErrorResponse) GetCode() uint32 {
@@ -3177,7 +3326,7 @@ var File_enclave_enclave_proto protoreflect.FileDescriptor
 
 const file_enclave_enclave_proto_rawDesc = "" +
 	"\n" +
-	"\x15enclave/enclave.proto\x12\aenclave\"\x99\b\n" +
+	"\x15enclave/enclave.proto\x12\aenclave\"\xde\b\n" +
 	"\x0eEnclaveRequest\x12F\n" +
 	"\x0einitialize_key\x18\x01 \x01(\v2\x1d.enclave.InitializeKeyRequestH\x00R\rinitializeKey\x12D\n" +
 	"\x0eget_public_key\x18\x02 \x01(\v2\x1c.enclave.GetPublicKeyRequestH\x00R\fgetPublicKey\x12*\n" +
@@ -3194,8 +3343,9 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x17get_attested_public_key\x18\r \x01(\v2$.enclave.GetAttestedPublicKeyRequestH\x00R\x14getAttestedPublicKey\x124\n" +
 	"\bsign_btc\x18\x0e \x01(\v2\x17.enclave.SignBtcRequestH\x00R\asignBtc\x124\n" +
 	"\bsign_ccd\x18\x0f \x01(\v2\x17.enclave.SignCcdRequestH\x00R\asignCcd\x120\n" +
-	"\x06health\x18\x10 \x01(\v2\x16.enclave.HealthRequestH\x00R\x06healthB\t\n" +
-	"\arequestJ\x04\b\x04\x10\x05\"\xfa\b\n" +
+	"\x06health\x18\x10 \x01(\v2\x16.enclave.HealthRequestH\x00R\x06health\x12C\n" +
+	"\rset_endpoints\x18\x11 \x01(\v2\x1c.enclave.SetEndpointsRequestH\x00R\fsetEndpointsB\t\n" +
+	"\arequestJ\x04\b\x04\x10\x05\"\xc0\t\n" +
 	"\x0fEnclaveResponse\x12G\n" +
 	"\x0einitialize_key\x18\x01 \x01(\v2\x1e.enclave.InitializeKeyResponseH\x00R\rinitializeKey\x12>\n" +
 	"\vpublic_keys\x18\x02 \x01(\v2\x1b.enclave.PublicKeysResponseH\x00R\n" +
@@ -3215,7 +3365,8 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x17get_attested_public_key\x18\r \x01(\v2%.enclave.GetAttestedPublicKeyResponseH\x00R\x14getAttestedPublicKey\x12D\n" +
 	"\rccd_signature\x18\x0e \x01(\v2\x1d.enclave.CcdSignatureResponseH\x00R\fccdSignature\x12.\n" +
 	"\x05error\x18\x0f \x01(\v2\x16.enclave.ErrorResponseH\x00R\x05error\x121\n" +
-	"\x06health\x18\x10 \x01(\v2\x17.enclave.HealthResponseH\x00R\x06healthB\n" +
+	"\x06health\x18\x10 \x01(\v2\x17.enclave.HealthResponseH\x00R\x06health\x12D\n" +
+	"\rset_endpoints\x18\x11 \x01(\v2\x1d.enclave.SetEndpointsResponseH\x00R\fsetEndpointsB\n" +
 	"\n" +
 	"\bresponse\"m\n" +
 	"\x14InitializeKeyRequest\x12\x12\n" +
@@ -3398,7 +3549,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\fblock_height\x18\x01 \x01(\rR\vblockHeight\x12\x1d\n" +
 	"\n" +
 	"block_hash\x18\x02 \x01(\fR\tblockHash\"\x0f\n" +
-	"\rHealthRequest\"\x9b\x02\n" +
+	"\rHealthRequest\"\xc0\x02\n" +
 	"\x0eHealthResponse\x12\x14\n" +
 	"\x05ready\x18\x01 \x01(\bR\x05ready\x12\x1d\n" +
 	"\n" +
@@ -3410,7 +3561,15 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\fspv_tip_time\x18\x06 \x01(\rR\n" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
-	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\"=\n" +
+	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xa8\x01\n" +
+	"\x13SetEndpointsRequest\x12!\n" +
+	"\felectrum_url\x18\x01 \x01(\tR\velectrumUrl\x12 \n" +
+	"\fevm_rpc_host\x18\x02 \x01(\tR\n" +
+	"evmRpcHost\x12#\n" +
+	"\x0eevm_rpc_ca_der\x18\x03 \x01(\fR\vevmRpcCaDer\x12'\n" +
+	"\x10evm_rpc_tls_port\x18\x04 \x01(\rR\revmRpcTlsPort\"\x16\n" +
+	"\x14SetEndpointsResponse\"=\n" +
 	"\rErrorResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\rR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessageBKZIgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/enclave;enclavepbb\x06proto3"
@@ -3427,7 +3586,7 @@ func file_enclave_enclave_proto_rawDescGZIP() []byte {
 	return file_enclave_enclave_proto_rawDescData
 }
 
-var file_enclave_enclave_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_enclave_enclave_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
 var file_enclave_enclave_proto_goTypes = []any{
 	(*EnclaveRequest)(nil),               // 0: enclave.EnclaveRequest
 	(*EnclaveResponse)(nil),              // 1: enclave.EnclaveResponse
@@ -3469,7 +3628,9 @@ var file_enclave_enclave_proto_goTypes = []any{
 	(*GetLastSavedBlockResponse)(nil),    // 37: enclave.GetLastSavedBlockResponse
 	(*HealthRequest)(nil),                // 38: enclave.HealthRequest
 	(*HealthResponse)(nil),               // 39: enclave.HealthResponse
-	(*ErrorResponse)(nil),                // 40: enclave.ErrorResponse
+	(*SetEndpointsRequest)(nil),          // 40: enclave.SetEndpointsRequest
+	(*SetEndpointsResponse)(nil),         // 41: enclave.SetEndpointsResponse
+	(*ErrorResponse)(nil),                // 42: enclave.ErrorResponse
 }
 var file_enclave_enclave_proto_depIdxs = []int32{
 	2,  // 0: enclave.EnclaveRequest.initialize_key:type_name -> enclave.InitializeKeyRequest
@@ -3487,37 +3648,39 @@ var file_enclave_enclave_proto_depIdxs = []int32{
 	19, // 12: enclave.EnclaveRequest.sign_btc:type_name -> enclave.SignBtcRequest
 	24, // 13: enclave.EnclaveRequest.sign_ccd:type_name -> enclave.SignCcdRequest
 	38, // 14: enclave.EnclaveRequest.health:type_name -> enclave.HealthRequest
-	3,  // 15: enclave.EnclaveResponse.initialize_key:type_name -> enclave.InitializeKeyResponse
-	5,  // 16: enclave.EnclaveResponse.public_keys:type_name -> enclave.PublicKeysResponse
-	17, // 17: enclave.EnclaveResponse.evm_signature:type_name -> enclave.EvmSignatureResponse
-	18, // 18: enclave.EnclaveResponse.signed_psbt:type_name -> enclave.SignedPsbtResponse
-	21, // 19: enclave.EnclaveResponse.raw_signature:type_name -> enclave.RawSignatureResponse
-	27, // 20: enclave.EnclaveResponse.federation_sig:type_name -> enclave.FederationSignatureResponse
-	29, // 21: enclave.EnclaveResponse.initiate_cloning:type_name -> enclave.InitiateCloningResponse
-	31, // 22: enclave.EnclaveResponse.get_clone:type_name -> enclave.GetCloneResponse
-	33, // 23: enclave.EnclaveResponse.set_clone:type_name -> enclave.SetCloneResponse
-	23, // 24: enclave.EnclaveResponse.raw_digest_sig:type_name -> enclave.RawDigestSignatureResponse
-	35, // 25: enclave.EnclaveResponse.submit_headers:type_name -> enclave.SubmitHeadersResponse
-	37, // 26: enclave.EnclaveResponse.get_last_saved_block:type_name -> enclave.GetLastSavedBlockResponse
-	7,  // 27: enclave.EnclaveResponse.get_attested_public_key:type_name -> enclave.GetAttestedPublicKeyResponse
-	25, // 28: enclave.EnclaveResponse.ccd_signature:type_name -> enclave.CcdSignatureResponse
-	40, // 29: enclave.EnclaveResponse.error:type_name -> enclave.ErrorResponse
-	39, // 30: enclave.EnclaveResponse.health:type_name -> enclave.HealthResponse
-	5,  // 31: enclave.GetAttestedPublicKeyResponse.public_keys:type_name -> enclave.PublicKeysResponse
-	9,  // 32: enclave.SignRequest.evm_source:type_name -> enclave.EvmSource
-	10, // 33: enclave.SignRequest.rgb_source:type_name -> enclave.RgbSource
-	12, // 34: enclave.SignRequest.ccd_source:type_name -> enclave.CcdSource
-	13, // 35: enclave.SignRequest.evm_destination:type_name -> enclave.EvmDestination
-	15, // 36: enclave.SignRequest.rgb_destination:type_name -> enclave.RgbDestination
-	16, // 37: enclave.RgbSource.merkle_proofs:type_name -> enclave.MerkleProofEntry
-	11, // 38: enclave.RgbSource.mint_ancestors:type_name -> enclave.MintAncestor
-	14, // 39: enclave.EvmDestination.lz_release:type_name -> enclave.LzReleaseParams
-	11, // 40: enclave.RgbDestination.mint_ancestors:type_name -> enclave.MintAncestor
-	41, // [41:41] is the sub-list for method output_type
-	41, // [41:41] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	40, // 15: enclave.EnclaveRequest.set_endpoints:type_name -> enclave.SetEndpointsRequest
+	3,  // 16: enclave.EnclaveResponse.initialize_key:type_name -> enclave.InitializeKeyResponse
+	5,  // 17: enclave.EnclaveResponse.public_keys:type_name -> enclave.PublicKeysResponse
+	17, // 18: enclave.EnclaveResponse.evm_signature:type_name -> enclave.EvmSignatureResponse
+	18, // 19: enclave.EnclaveResponse.signed_psbt:type_name -> enclave.SignedPsbtResponse
+	21, // 20: enclave.EnclaveResponse.raw_signature:type_name -> enclave.RawSignatureResponse
+	27, // 21: enclave.EnclaveResponse.federation_sig:type_name -> enclave.FederationSignatureResponse
+	29, // 22: enclave.EnclaveResponse.initiate_cloning:type_name -> enclave.InitiateCloningResponse
+	31, // 23: enclave.EnclaveResponse.get_clone:type_name -> enclave.GetCloneResponse
+	33, // 24: enclave.EnclaveResponse.set_clone:type_name -> enclave.SetCloneResponse
+	23, // 25: enclave.EnclaveResponse.raw_digest_sig:type_name -> enclave.RawDigestSignatureResponse
+	35, // 26: enclave.EnclaveResponse.submit_headers:type_name -> enclave.SubmitHeadersResponse
+	37, // 27: enclave.EnclaveResponse.get_last_saved_block:type_name -> enclave.GetLastSavedBlockResponse
+	7,  // 28: enclave.EnclaveResponse.get_attested_public_key:type_name -> enclave.GetAttestedPublicKeyResponse
+	25, // 29: enclave.EnclaveResponse.ccd_signature:type_name -> enclave.CcdSignatureResponse
+	42, // 30: enclave.EnclaveResponse.error:type_name -> enclave.ErrorResponse
+	39, // 31: enclave.EnclaveResponse.health:type_name -> enclave.HealthResponse
+	41, // 32: enclave.EnclaveResponse.set_endpoints:type_name -> enclave.SetEndpointsResponse
+	5,  // 33: enclave.GetAttestedPublicKeyResponse.public_keys:type_name -> enclave.PublicKeysResponse
+	9,  // 34: enclave.SignRequest.evm_source:type_name -> enclave.EvmSource
+	10, // 35: enclave.SignRequest.rgb_source:type_name -> enclave.RgbSource
+	12, // 36: enclave.SignRequest.ccd_source:type_name -> enclave.CcdSource
+	13, // 37: enclave.SignRequest.evm_destination:type_name -> enclave.EvmDestination
+	15, // 38: enclave.SignRequest.rgb_destination:type_name -> enclave.RgbDestination
+	16, // 39: enclave.RgbSource.merkle_proofs:type_name -> enclave.MerkleProofEntry
+	11, // 40: enclave.RgbSource.mint_ancestors:type_name -> enclave.MintAncestor
+	14, // 41: enclave.EvmDestination.lz_release:type_name -> enclave.LzReleaseParams
+	11, // 42: enclave.RgbDestination.mint_ancestors:type_name -> enclave.MintAncestor
+	43, // [43:43] is the sub-list for method output_type
+	43, // [43:43] is the sub-list for method input_type
+	43, // [43:43] is the sub-list for extension type_name
+	43, // [43:43] is the sub-list for extension extendee
+	0,  // [0:43] is the sub-list for field type_name
 }
 
 func init() { file_enclave_enclave_proto_init() }
@@ -3541,6 +3704,7 @@ func file_enclave_enclave_proto_init() {
 		(*EnclaveRequest_SignBtc)(nil),
 		(*EnclaveRequest_SignCcd)(nil),
 		(*EnclaveRequest_Health)(nil),
+		(*EnclaveRequest_SetEndpoints)(nil),
 	}
 	file_enclave_enclave_proto_msgTypes[1].OneofWrappers = []any{
 		(*EnclaveResponse_InitializeKey)(nil),
@@ -3559,6 +3723,7 @@ func file_enclave_enclave_proto_init() {
 		(*EnclaveResponse_CcdSignature)(nil),
 		(*EnclaveResponse_Error)(nil),
 		(*EnclaveResponse_Health)(nil),
+		(*EnclaveResponse_SetEndpoints)(nil),
 	}
 	file_enclave_enclave_proto_msgTypes[8].OneofWrappers = []any{
 		(*SignRequest_EvmSource)(nil),
@@ -3574,7 +3739,7 @@ func file_enclave_enclave_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enclave_enclave_proto_rawDesc), len(file_enclave_enclave_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   41,
+			NumMessages:   43,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
