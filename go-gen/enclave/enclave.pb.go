@@ -1085,6 +1085,7 @@ type GetAttestedPublicKeyResponse struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	PublicKeys     *PublicKeysResponse    `protobuf:"bytes,1,opt,name=public_keys,json=publicKeys,proto3" json:"public_keys,omitempty"`             // Public-key bundle bound by the attestation.
 	AttestationDoc []byte                 `protobuf:"bytes,2,opt,name=attestation_doc,json=attestationDoc,proto3" json:"attestation_doc,omitempty"` // COSE_Sign1 NSM document, or raw CBOR in mock mode.
+	AttestedPolicy []byte                 `protobuf:"bytes,3,opt,name=attested_policy,json=attestedPolicy,proto3" json:"attested_policy,omitempty"` // Policy bytes that attestation user_data commits.
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1129,6 +1130,13 @@ func (x *GetAttestedPublicKeyResponse) GetPublicKeys() *PublicKeysResponse {
 func (x *GetAttestedPublicKeyResponse) GetAttestationDoc() []byte {
 	if x != nil {
 		return x.AttestationDoc
+	}
+	return nil
+}
+
+func (x *GetAttestedPublicKeyResponse) GetAttestedPolicy() []byte {
+	if x != nil {
+		return x.AttestedPolicy
 	}
 	return nil
 }
@@ -3167,13 +3175,17 @@ func (x *HealthResponse) GetEndpointsSet() bool {
 // signs nothing and opens no chain connection. A build that does not use a
 // value requires it empty.
 type SetEndpointsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ElectrumUrl   string                 `protobuf:"bytes,1,opt,name=electrum_url,json=electrumUrl,proto3" json:"electrum_url,omitempty"`            // ssl://host:port or tcp://host:port.
-	EvmRpcHost    string                 `protobuf:"bytes,2,opt,name=evm_rpc_host,json=evmRpcHost,proto3" json:"evm_rpc_host,omitempty"`             // TLS name of the EVM RPC. No scheme, path or port.
-	EvmRpcCaDer   []byte                 `protobuf:"bytes,3,opt,name=evm_rpc_ca_der,json=evmRpcCaDer,proto3" json:"evm_rpc_ca_der,omitempty"`        // DER of the only CA the EVM RPC TLS trusts.
-	EvmRpcTlsPort uint32                 `protobuf:"varint,4,opt,name=evm_rpc_tls_port,json=evmRpcTlsPort,proto3" json:"evm_rpc_tls_port,omitempty"` // TLS port of the EVM RPC, 1-65535.
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	ElectrumUrl           string                 `protobuf:"bytes,1,opt,name=electrum_url,json=electrumUrl,proto3" json:"electrum_url,omitempty"`                                   // ssl://host:port or tcp://host:port.
+	EvmRpcHost            string                 `protobuf:"bytes,2,opt,name=evm_rpc_host,json=evmRpcHost,proto3" json:"evm_rpc_host,omitempty"`                                    // TLS name of the EVM RPC. No scheme, path or port.
+	EvmRpcCaDer           []byte                 `protobuf:"bytes,3,opt,name=evm_rpc_ca_der,json=evmRpcCaDer,proto3" json:"evm_rpc_ca_der,omitempty"`                               // DER of the only CA the EVM RPC TLS trusts.
+	EvmRpcTlsPort         uint32                 `protobuf:"varint,4,opt,name=evm_rpc_tls_port,json=evmRpcTlsPort,proto3" json:"evm_rpc_tls_port,omitempty"`                        // TLS port of the EVM RPC, 1-65535.
+	KmsKeyArn             string                 `protobuf:"bytes,5,opt,name=kms_key_arn,json=kmsKeyArn,proto3" json:"kms_key_arn,omitempty"`                                       // Full ARN of the KMS key that wraps the seed.
+	KmsRegion             string                 `protobuf:"bytes,6,opt,name=kms_region,json=kmsRegion,proto3" json:"kms_region,omitempty"`                                         // AWS region of the KMS key.
+	KmsSeedId             string                 `protobuf:"bytes,7,opt,name=kms_seed_id,json=kmsSeedId,proto3" json:"kms_seed_id,omitempty"`                                       // Name of the seed object the parent stores.
+	KmsExpectedEvmAddress string                 `protobuf:"bytes,8,opt,name=kms_expected_evm_address,json=kmsExpectedEvmAddress,proto3" json:"kms_expected_evm_address,omitempty"` // 20-byte hex EVM address the seed must give. Empty: none.
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *SetEndpointsRequest) Reset() {
@@ -3232,6 +3244,34 @@ func (x *SetEndpointsRequest) GetEvmRpcTlsPort() uint32 {
 		return x.EvmRpcTlsPort
 	}
 	return 0
+}
+
+func (x *SetEndpointsRequest) GetKmsKeyArn() string {
+	if x != nil {
+		return x.KmsKeyArn
+	}
+	return ""
+}
+
+func (x *SetEndpointsRequest) GetKmsRegion() string {
+	if x != nil {
+		return x.KmsRegion
+	}
+	return ""
+}
+
+func (x *SetEndpointsRequest) GetKmsSeedId() string {
+	if x != nil {
+		return x.KmsSeedId
+	}
+	return ""
+}
+
+func (x *SetEndpointsRequest) GetKmsExpectedEvmAddress() string {
+	if x != nil {
+		return x.KmsExpectedEvmAddress
+	}
+	return ""
 }
 
 type SetEndpointsResponse struct {
@@ -3409,11 +3449,12 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x12evm_gas_tx_address\x18\f \x01(\fR\x0fevmGasTxAddress\x12&\n" +
 	"\x0fccd_ed25519_pub\x18\r \x01(\fR\rccdEd25519Pub\"3\n" +
 	"\x1bGetAttestedPublicKeyRequest\x12\x14\n" +
-	"\x05nonce\x18\x01 \x01(\fR\x05nonce\"\x85\x01\n" +
+	"\x05nonce\x18\x01 \x01(\fR\x05nonce\"\xae\x01\n" +
 	"\x1cGetAttestedPublicKeyResponse\x12<\n" +
 	"\vpublic_keys\x18\x01 \x01(\v2\x1b.enclave.PublicKeysResponseR\n" +
 	"publicKeys\x12'\n" +
-	"\x0fattestation_doc\x18\x02 \x01(\fR\x0eattestationDoc\"\xf5\x02\n" +
+	"\x0fattestation_doc\x18\x02 \x01(\fR\x0eattestationDoc\x12'\n" +
+	"\x0fattested_policy\x18\x03 \x01(\fR\x0eattestedPolicy\"\xf5\x02\n" +
 	"\vSignRequest\x12\x16\n" +
 	"\x06amount\x18\x01 \x01(\x04R\x06amount\x123\n" +
 	"\n" +
@@ -3562,13 +3603,18 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xa8\x01\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xc0\x02\n" +
 	"\x13SetEndpointsRequest\x12!\n" +
 	"\felectrum_url\x18\x01 \x01(\tR\velectrumUrl\x12 \n" +
 	"\fevm_rpc_host\x18\x02 \x01(\tR\n" +
 	"evmRpcHost\x12#\n" +
 	"\x0eevm_rpc_ca_der\x18\x03 \x01(\fR\vevmRpcCaDer\x12'\n" +
-	"\x10evm_rpc_tls_port\x18\x04 \x01(\rR\revmRpcTlsPort\"\x16\n" +
+	"\x10evm_rpc_tls_port\x18\x04 \x01(\rR\revmRpcTlsPort\x12\x1e\n" +
+	"\vkms_key_arn\x18\x05 \x01(\tR\tkmsKeyArn\x12\x1d\n" +
+	"\n" +
+	"kms_region\x18\x06 \x01(\tR\tkmsRegion\x12\x1e\n" +
+	"\vkms_seed_id\x18\a \x01(\tR\tkmsSeedId\x127\n" +
+	"\x18kms_expected_evm_address\x18\b \x01(\tR\x15kmsExpectedEvmAddress\"\x16\n" +
 	"\x14SetEndpointsResponse\"=\n" +
 	"\rErrorResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\rR\x04code\x12\x18\n" +
