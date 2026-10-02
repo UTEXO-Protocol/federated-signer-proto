@@ -97,8 +97,6 @@ pub struct EvmSignData {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RgbSignData {
-    #[prost(uint64, tag="1")]
-    pub operation_idx: u64,
     /// Every earlier BFA mint this one's consignment descends from, paired with
     /// the EVM deposit that authorised it. A mint spends the bridge right its
     /// predecessor rolled forward, so mint N carries mints 1..N-1 in its history
@@ -106,6 +104,12 @@ pub struct RgbSignData {
     /// NOT listed here: it is bound to this request's own deposit.
     #[prost(message, repeated, tag="2")]
     pub mint_ancestors: ::prost::alloc::vec::Vec<MintAncestor>,
+    /// Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
+    #[prost(bytes="vec", tag="3")]
+    pub psbt: ::prost::alloc::vec::Vec<u8>,
+    /// Mint consignment composed with the PSBT; the enclave validates it before signing.
+    #[prost(bytes="vec", tag="4")]
+    pub consignment: ::prost::alloc::vec::Vec<u8>,
 }
 /// CcdSignData carries the Concordium account-transaction to be signed by
 /// the governance account (M-of-N Ed25519).
