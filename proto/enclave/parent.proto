@@ -239,4 +239,6 @@ message AttestedPublicKeyResponse {
   bytes evm_gas_tx_address = 13; // 20 bytes — Ethereum address of gas TX key
 
   bytes ccd_ed25519_pub = 14; // 32 bytes — Concordium Ed25519 governance pubkey
+
+  bytes attested_policy = 15; // Policy bytes that attestation user_data commits
 }

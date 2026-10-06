@@ -321,6 +321,9 @@ pub struct AttestedPublicKeyResponse {
     /// 32 bytes — Concordium Ed25519 governance pubkey
     #[prost(bytes="vec", tag="14")]
     pub ccd_ed25519_pub: ::prost::alloc::vec::Vec<u8>,
+    /// Policy bytes that attestation user_data commits
+    #[prost(bytes="vec", tag="15")]
+    pub attested_policy: ::prost::alloc::vec::Vec<u8>,
 }
 include!("parent.tonic.rs");
 // @@protoc_insertion_point(module)

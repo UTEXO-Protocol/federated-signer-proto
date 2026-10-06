@@ -1476,6 +1476,7 @@ type AttestedPublicKeyResponse struct {
 	EvmGasTxUncompressedPub []byte `protobuf:"bytes,12,opt,name=evm_gas_tx_uncompressed_pub,json=evmGasTxUncompressedPub,proto3" json:"evm_gas_tx_uncompressed_pub,omitempty"` // 64 bytes — separate gas TX key
 	EvmGasTxAddress         []byte `protobuf:"bytes,13,opt,name=evm_gas_tx_address,json=evmGasTxAddress,proto3" json:"evm_gas_tx_address,omitempty"`                           // 20 bytes — Ethereum address of gas TX key
 	CcdEd25519Pub           []byte `protobuf:"bytes,14,opt,name=ccd_ed25519_pub,json=ccdEd25519Pub,proto3" json:"ccd_ed25519_pub,omitempty"`                                   // 32 bytes — Concordium Ed25519 governance pubkey
+	AttestedPolicy          []byte `protobuf:"bytes,15,opt,name=attested_policy,json=attestedPolicy,proto3" json:"attested_policy,omitempty"`                                  // Policy bytes that attestation user_data commits
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -1608,6 +1609,13 @@ func (x *AttestedPublicKeyResponse) GetCcdEd25519Pub() []byte {
 	return nil
 }
 
+func (x *AttestedPublicKeyResponse) GetAttestedPolicy() []byte {
+	if x != nil {
+		return x.AttestedPolicy
+	}
+	return nil
+}
+
 var File_enclave_parent_proto protoreflect.FileDescriptor
 
 const file_enclave_parent_proto_rawDesc = "" +
@@ -1719,7 +1727,7 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x0flast_block_hash\x18\x02 \x01(\fR\rlastBlockHash\x12)\n" +
 	"\x10headers_accepted\x18\x03 \x01(\rR\x0fheadersAccepted\"0\n" +
 	"\x18AttestedPublicKeyRequest\x12\x14\n" +
-	"\x05nonce\x18\x01 \x01(\fR\x05nonce\"\xec\x04\n" +
+	"\x05nonce\x18\x01 \x01(\fR\x05nonce\"\x95\x05\n" +
 	"\x19AttestedPublicKeyResponse\x12\x1f\n" +
 	"\vevm_address\x18\x01 \x01(\fR\n" +
 	"evmAddress\x120\n" +
@@ -1737,7 +1745,8 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"rgbAssetId\x12<\n" +
 	"\x1bevm_gas_tx_uncompressed_pub\x18\f \x01(\fR\x17evmGasTxUncompressedPub\x12+\n" +
 	"\x12evm_gas_tx_address\x18\r \x01(\fR\x0fevmGasTxAddress\x12&\n" +
-	"\x0fccd_ed25519_pub\x18\x0e \x01(\fR\rccdEd25519Pub2\x86\x04\n" +
+	"\x0fccd_ed25519_pub\x18\x0e \x01(\fR\rccdEd25519Pub\x12'\n" +
+	"\x0fattested_policy\x18\x0f \x01(\fR\x0eattestedPolicy2\x86\x04\n" +
 	"\rParentService\x126\n" +
 	"\x04Sign\x12\x13.parent.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponse\x12C\n" +
