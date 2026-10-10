@@ -1850,15 +1850,14 @@ func (x *MerkleProofEntry) GetMerklePath() [][]byte {
 }
 
 type EvmSignatureResponse struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Signature []byte                 `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"` // 65-byte Ethereum signature: r || s || v.
-	// The exact fundsOut calldata the signature commits to. For the RGB->EVM
-	// fundsOut path the enclave derives the OpId-bound fields (burnId,
-	// settlementData/fundsInIds) from the validated consignment and rewrites
-	// them, so this MAY differ from the call_data sent in EvmDestination. The
-	// caller MUST submit these bytes on-chain (the EIP-712 digest is keccak256
-	// over this calldata). Equal to the request's call_data on non-fundsOut /
-	// non-rgb-validation paths.
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 65-byte signature: r (32) || s (32) || v (1). v is the raw recovery id,
+	// 0 or 1, not 27 or 28.
+	Signature []byte `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"`
+	// The request's call_data, unchanged. The enclave validates it as canonical
+	// ABI and signs the EIP-712 TeeFundsOut digest built from the validated
+	// fields; it never rewrites the calldata and never signs its keccak256. The
+	// caller submits these bytes on-chain with the signature.
 	CallData      []byte `protobuf:"bytes,2,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
