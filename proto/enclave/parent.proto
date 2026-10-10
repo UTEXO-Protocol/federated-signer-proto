@@ -141,6 +141,23 @@ message EnrichedEvmPayload {
   // carries the LZ-specific fields the enclave uses for crosscheck and
   // TeeLzFundsOut digest derivation. Absent for direct fundsOutCall releases.
   optional LzReleaseParams lz_release = 9;
+  // burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
+  // The parent forwards it as enclave EvmDestination.burn_destination.
+  // Absent for a legacy (V0) burn.
+  optional BurnDestination burn_destination = 10;
+}
+
+// BurnDestination mirrors enclave.BurnDestination. Field rules and hashing:
+// enclave-signer docs/burn-destination.md.
+message BurnDestination {
+  // version selects the record type. 1 = UtexoBurnDestinationV1.
+  uint32 version = 1;
+  // destination_chain_id is the Bridge route chain id (fundsOut destinationChainId).
+  uint64 destination_chain_id = 2;
+  // dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
+  uint32 dst_eid = 3;
+  // recipient is the chain-native payee address, 1 to 32 bytes.
+  bytes recipient = 4;
 }
 
 // LzReleaseParams carries the LayerZero-specific crosscheck fields for an
