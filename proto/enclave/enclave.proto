@@ -376,6 +376,9 @@ message SetEndpointsRequest {
   string kms_region = 6; // AWS region of the KMS key.
   string kms_seed_id = 7; // Name of the seed object the parent stores.
   string kms_expected_evm_address = 8; // 20-byte hex EVM address the seed must give. Empty: none.
+  // Absolute HTTP path, e.g. /v3/<API_KEY>. Empty means /. No query or fragment.
+  // May contain credentials: do not log it or publish it in attestation data.
+  string evm_rpc_path = 9;
 }
 
 message SetEndpointsResponse {}
