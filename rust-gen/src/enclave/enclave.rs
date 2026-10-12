@@ -646,6 +646,10 @@ pub struct SetEndpointsRequest {
     /// 20-byte hex EVM address the seed must give. Empty: none.
     #[prost(string, tag="8")]
     pub kms_expected_evm_address: ::prost::alloc::string::String,
+    /// Absolute HTTP path, e.g. /v3/<API_KEY>. Empty means /. No query or fragment.
+    /// May contain credentials: do not log it or publish it in attestation data.
+    #[prost(string, tag="9")]
+    pub evm_rpc_path: ::prost::alloc::string::String,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetEndpointsResponse {
