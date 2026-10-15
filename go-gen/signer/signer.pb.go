@@ -50,6 +50,10 @@ const (
 	// NSM attestation document (AttestedPublicKey is unavailable wherever the
 	// enclave runs without a Nitro Security Module, e.g. dev).
 	DataType_CCD_GOVERNANCE DataType = 8
+	// A BFA mint wallet's rights refill: one mintRight sent to 2..255 of the wallet's
+	// own witness invoices. Sourceless: the mint enclave authorises it by shape only,
+	// since no tokens move and every right stays on the enclave's own outputs.
+	DataType_RGB_RIGHTS_REFILL DataType = 9
 )
 
 // Enum value maps for DataType.
@@ -64,6 +68,7 @@ var (
 		6: "EVM_GAS_TX",
 		7: "BTC_UTXO",
 		8: "CCD_GOVERNANCE",
+		9: "RGB_RIGHTS_REFILL",
 	}
 	DataType_value = map[string]int32{
 		"TRANSACTION":              0,
@@ -75,6 +80,7 @@ var (
 		"EVM_GAS_TX":               6,
 		"BTC_UTXO":                 7,
 		"CCD_GOVERNANCE":           8,
+		"RGB_RIGHTS_REFILL":        9,
 	}
 )
 
@@ -586,7 +592,7 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\n" +
 	"identifier\x18\x02 \x01(\rH\x00R\n" +
 	"identifier\x88\x01\x01B\r\n" +
-	"\v_identifier*\xa5\x01\n" +
+	"\v_identifier*\xbc\x01\n" +
 	"\bDataType\x12\x0f\n" +
 	"\vTRANSACTION\x10\x00\x12\r\n" +
 	"\tSIGNATURE\x10\x01\x12\x0e\n" +
@@ -598,7 +604,8 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\n" +
 	"EVM_GAS_TX\x10\x06\x12\f\n" +
 	"\bBTC_UTXO\x10\a\x12\x12\n" +
-	"\x0eCCD_GOVERNANCE\x10\bBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
+	"\x0eCCD_GOVERNANCE\x10\b\x12\x15\n" +
+	"\x11RGB_RIGHTS_REFILL\x10\tBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
 
 var (
 	file_signer_signer_proto_rawDescOnce sync.Once

@@ -30,6 +30,10 @@ enum DataType {
   // NSM attestation document (AttestedPublicKey is unavailable wherever the
   // enclave runs without a Nitro Security Module, e.g. dev).
   CCD_GOVERNANCE = 8;
+  // A BFA mint wallet's rights refill: one mintRight sent to 2..255 of the wallet's
+  // own witness invoices. Sourceless: the mint enclave authorises it by shape only,
+  // since no tokens move and every right stays on the enclave's own outputs.
+  RGB_RIGHTS_REFILL = 9;
 }
 
 message SignRequest {

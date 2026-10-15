@@ -102,6 +102,8 @@ pub struct MerkleProofEntry {
     #[prost(bytes="vec", repeated, tag="4")]
     pub merkle_path: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
 }
+/// Also carries a rights refill (data_type RGB_RIGHTS_REFILL), sent with no SourceProof
+/// and psbt_output_amount 0.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedRgbPayload {
     #[prost(uint64, tag="1")]

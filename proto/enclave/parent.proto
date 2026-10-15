@@ -101,6 +101,8 @@ message MerkleProofEntry {
   repeated bytes merkle_path = 4; // sibling hashes from leaf to root (each 32 bytes)
 }
 
+// Also carries a rights refill (data_type RGB_RIGHTS_REFILL), sent with no SourceProof
+// and psbt_output_amount 0.
 message EnrichedRgbPayload {
   uint64 operation_idx = 1;
   bytes psbt_bytes = 2;

@@ -126,6 +126,10 @@ pub enum DataType {
     /// NSM attestation document (AttestedPublicKey is unavailable wherever the
     /// enclave runs without a Nitro Security Module, e.g. dev).
     CcdGovernance = 8,
+    /// A BFA mint wallet's rights refill: one mintRight sent to 2..255 of the wallet's
+    /// own witness invoices. Sourceless: the mint enclave authorises it by shape only,
+    /// since no tokens move and every right stays on the enclave's own outputs.
+    RgbRightsRefill = 9,
 }
 impl DataType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -143,6 +147,7 @@ impl DataType {
             Self::EvmGasTx => "EVM_GAS_TX",
             Self::BtcUtxo => "BTC_UTXO",
             Self::CcdGovernance => "CCD_GOVERNANCE",
+            Self::RgbRightsRefill => "RGB_RIGHTS_REFILL",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -157,6 +162,7 @@ impl DataType {
             "EVM_GAS_TX" => Some(Self::EvmGasTx),
             "BTC_UTXO" => Some(Self::BtcUtxo),
             "CCD_GOVERNANCE" => Some(Self::CcdGovernance),
+            "RGB_RIGHTS_REFILL" => Some(Self::RgbRightsRefill),
             _ => None,
         }
     }

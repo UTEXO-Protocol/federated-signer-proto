@@ -28,6 +28,7 @@ message EnclaveRequest {
     SignCcdRequest sign_ccd = 15;
     HealthRequest health = 16;
     SetEndpointsRequest set_endpoints = 17;
+    SignRightsRefillRequest sign_rights_refill = 18;
   }
 }
 
@@ -254,6 +255,17 @@ message SignedPsbtResponse {
 // Response is a SignedPsbtResponse, same as the RGB-send path. Audit M-01 / #69.
 message SignBtcRequest {
   bytes psbt_bytes = 1; // Raw PSBT to sign (plain BTC; no consignment).
+}
+
+// BFA mint wallet rights refill (data_type RGB_RIGHTS_REFILL): one mintRight in,
+// 2..255 mintRights out to the enclave's own revealed outputs, no tokens. It has no
+// source and no EVM deposit, so only the mint signer handles it, by shape alone.
+// Response is a SignedPsbtResponse.
+message SignRightsRefillRequest {
+  bytes psbt_bytes = 1;
+  bytes consignment = 2;
+  bytes consignment_hash = 3; // keccak256 of consignment.
+  string asset_id = 4;
 }
 
 message SignRawMessageRequest {

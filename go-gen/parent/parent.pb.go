@@ -549,6 +549,8 @@ func (x *MerkleProofEntry) GetMerklePath() [][]byte {
 	return nil
 }
 
+// Also carries a rights refill (data_type RGB_RIGHTS_REFILL), sent with no SourceProof
+// and psbt_output_amount 0.
 type EnrichedRgbPayload struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	OperationIdx     uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`
