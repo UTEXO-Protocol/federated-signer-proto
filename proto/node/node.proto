@@ -98,8 +98,11 @@ message RgbSignData {
   reserved "mint_ancestors";
   // Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
   bytes psbt = 3;
-  // Mint consignment composed with the PSBT; the enclave validates it before signing.
+  // Mint consignment composed with the PSBT; the burn enclaves validate theirs. A mint
+  // signer that checks the PSBT alone ignores it.
   bytes consignment = 4;
+  // PSBT of the tx that created the right the mint or refill spends; it pins that UTXO.
+  bytes parent_psbt = 5;
 }
 
 // CcdSignData carries the Concordium account-transaction to be signed by

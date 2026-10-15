@@ -559,8 +559,10 @@ type EnrichedRgbPayload struct {
 	RgbAssetId       string                 `protobuf:"bytes,4,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`
 	Consignment      []byte                 `protobuf:"bytes,5,opt,name=consignment,proto3" json:"consignment,omitempty"`
 	ConsignmentHash  []byte                 `protobuf:"bytes,6,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// PSBT of the tx that created the right a mint or refill spends; it pins that UTXO.
+	ParentPsbt    []byte `protobuf:"bytes,8,opt,name=parent_psbt,json=parentPsbt,proto3" json:"parent_psbt,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EnrichedRgbPayload) Reset() {
@@ -631,6 +633,13 @@ func (x *EnrichedRgbPayload) GetConsignment() []byte {
 func (x *EnrichedRgbPayload) GetConsignmentHash() []byte {
 	if x != nil {
 		return x.ConsignmentHash
+	}
+	return nil
+}
+
+func (x *EnrichedRgbPayload) GetParentPsbt() []byte {
+	if x != nil {
+		return x.ParentPsbt
 	}
 	return nil
 }
@@ -1674,7 +1683,7 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\vtx_position\x18\x03 \x01(\rR\n" +
 	"txPosition\x12\x1f\n" +
 	"\vmerkle_path\x18\x04 \x03(\fR\n" +
-	"merklePath\"\x8b\x02\n" +
+	"merklePath\"\xac\x02\n" +
 	"\x12EnrichedRgbPayload\x12#\n" +
 	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12\x1d\n" +
 	"\n" +
@@ -1683,7 +1692,9 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\frgb_asset_id\x18\x04 \x01(\tR\n" +
 	"rgbAssetId\x12 \n" +
 	"\vconsignment\x18\x05 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHashJ\x04\b\a\x10\bR\x0emint_ancestors\"3\n" +
+	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\x12\x1f\n" +
+	"\vparent_psbt\x18\b \x01(\fR\n" +
+	"parentPsbtJ\x04\b\a\x10\bR\x0emint_ancestors\"3\n" +
 	"\x12EnrichedBtcPayload\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xca\x03\n" +

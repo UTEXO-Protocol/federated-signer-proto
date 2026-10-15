@@ -113,6 +113,8 @@ message EnrichedRgbPayload {
   // 7 was mint_ancestors, dropped: deposit ids are derived from the mint.
   reserved 7;
   reserved "mint_ancestors";
+  // PSBT of the tx that created the right a mint or refill spends; it pins that UTXO.
+  bytes parent_psbt = 8;
 }
 
 // Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched

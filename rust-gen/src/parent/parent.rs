@@ -118,6 +118,9 @@ pub struct EnrichedRgbPayload {
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+    /// PSBT of the tx that created the right a mint or refill spends; it pins that UTXO.
+    #[prost(bytes="vec", tag="8")]
+    pub parent_psbt: ::prost::alloc::vec::Vec<u8>,
 }
 /// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
 /// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the

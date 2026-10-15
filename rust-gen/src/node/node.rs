@@ -106,9 +106,13 @@ pub struct RgbSignData {
     /// Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
     #[prost(bytes="vec", tag="3")]
     pub psbt: ::prost::alloc::vec::Vec<u8>,
-    /// Mint consignment composed with the PSBT; the enclave validates it before signing.
+    /// Mint consignment composed with the PSBT; the burn enclaves validate theirs. A mint
+    /// signer that checks the PSBT alone ignores it.
     #[prost(bytes="vec", tag="4")]
     pub consignment: ::prost::alloc::vec::Vec<u8>,
+    /// PSBT of the tx that created the right the mint or refill spends; it pins that UTXO.
+    #[prost(bytes="vec", tag="5")]
+    pub parent_psbt: ::prost::alloc::vec::Vec<u8>,
 }
 /// CcdSignData carries the Concordium account-transaction to be signed by
 /// the governance account (M-of-N Ed25519).

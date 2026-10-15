@@ -384,6 +384,9 @@ pub struct RgbDestination {
     /// keccak256(consignment).
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+    /// PSBT of the tx that created the right a mint spends; it pins that UTXO.
+    #[prost(bytes="vec", tag="8")]
+    pub parent_psbt: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MerkleProofEntry {
@@ -440,19 +443,17 @@ pub struct SignBtcRequest {
 }
 /// BFA mint wallet rights refill (data_type RGB_RIGHTS_REFILL): one mintRight in,
 /// 2..255 mintRights out to the enclave's own revealed outputs, no tokens. It has no
-/// source and no EVM deposit, so only the mint signer handles it, by shape alone.
-/// Response is a SignedPsbtResponse.
+/// source and no EVM deposit, so only the mint signer handles it, by shape alone, from
+/// the PSBT's own RGB data. Response is a SignedPsbtResponse.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SignRightsRefillRequest {
     #[prost(bytes="vec", tag="1")]
     pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
-    #[prost(bytes="vec", tag="2")]
-    pub consignment: ::prost::alloc::vec::Vec<u8>,
-    /// keccak256 of consignment.
-    #[prost(bytes="vec", tag="3")]
-    pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
     #[prost(string, tag="4")]
     pub asset_id: ::prost::alloc::string::String,
+    /// PSBT of the tx that created the right the refill spends; it pins that UTXO.
+    #[prost(bytes="vec", tag="5")]
+    pub parent_psbt: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SignRawMessageRequest {

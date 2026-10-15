@@ -219,6 +219,8 @@ message RgbDestination {
   // 7 was mint_ancestors, dropped: deposit ids are derived from the mint.
   reserved 7;
   reserved "mint_ancestors";
+  // PSBT of the tx that created the right a mint spends; it pins that UTXO.
+  bytes parent_psbt = 8;
 }
 
 message MerkleProofEntry {
@@ -259,13 +261,15 @@ message SignBtcRequest {
 
 // BFA mint wallet rights refill (data_type RGB_RIGHTS_REFILL): one mintRight in,
 // 2..255 mintRights out to the enclave's own revealed outputs, no tokens. It has no
-// source and no EVM deposit, so only the mint signer handles it, by shape alone.
-// Response is a SignedPsbtResponse.
+// source and no EVM deposit, so only the mint signer handles it, by shape alone, from
+// the PSBT's own RGB data. Response is a SignedPsbtResponse.
 message SignRightsRefillRequest {
+  reserved 2, 3;
+  reserved "consignment", "consignment_hash";
   bytes psbt_bytes = 1;
-  bytes consignment = 2;
-  bytes consignment_hash = 3; // keccak256 of consignment.
   string asset_id = 4;
+  // PSBT of the tx that created the right the refill spends; it pins that UTXO.
+  bytes parent_psbt = 5;
 }
 
 message SignRawMessageRequest {
