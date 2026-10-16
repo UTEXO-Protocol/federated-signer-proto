@@ -102,6 +102,8 @@ pub struct MerkleProofEntry {
     #[prost(bytes="vec", repeated, tag="4")]
     pub merkle_path: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
 }
+/// Also carries a rights refill (data_type RGB_RIGHTS_REFILL), sent with no SourceProof
+/// and psbt_output_amount 0.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedRgbPayload {
     #[prost(uint64, tag="1")]
@@ -116,6 +118,9 @@ pub struct EnrichedRgbPayload {
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+    /// PSBT of the tx that created the right a mint or refill spends; it pins that UTXO.
+    #[prost(bytes="vec", tag="8")]
+    pub parent_psbt: ::prost::alloc::vec::Vec<u8>,
 }
 /// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
 /// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
@@ -156,6 +161,28 @@ pub struct EnrichedEvmPayload {
     /// TeeLzFundsOut digest derivation. Absent for direct fundsOutCall releases.
     #[prost(message, optional, tag="9")]
     pub lz_release: ::core::option::Option<LzReleaseParams>,
+    /// burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
+    /// The parent forwards it as enclave EvmDestination.burn_destination.
+    /// Absent for a legacy (V0) burn.
+    #[prost(message, optional, tag="10")]
+    pub burn_destination: ::core::option::Option<BurnDestination>,
+}
+/// BurnDestination mirrors enclave.BurnDestination. Field rules and hashing:
+/// enclave-signer docs/burn-destination.md.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BurnDestination {
+    /// version selects the record type. 1 = UtexoBurnDestinationV1.
+    #[prost(uint32, tag="1")]
+    pub version: u32,
+    /// destination_chain_id is the Bridge route chain id (fundsOut destinationChainId).
+    #[prost(uint64, tag="2")]
+    pub destination_chain_id: u64,
+    /// dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
+    #[prost(uint32, tag="3")]
+    pub dst_eid: u32,
+    /// recipient is the chain-native payee address, 1 to 32 bytes.
+    #[prost(bytes="vec", tag="4")]
+    pub recipient: ::prost::alloc::vec::Vec<u8>,
 }
 /// LzReleaseParams carries the LayerZero-specific crosscheck fields for an
 /// lzFundsOutCall release. Absent means a direct fundsOutCall release.
