@@ -593,8 +593,11 @@ type RgbSignData struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
 	Psbt []byte `protobuf:"bytes,3,opt,name=psbt,proto3" json:"psbt,omitempty"`
-	// Mint consignment composed with the PSBT; the enclave validates it before signing.
-	Consignment   []byte `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`
+	// Mint consignment composed with the PSBT; the burn enclaves validate theirs. A mint
+	// signer that checks the PSBT alone ignores it.
+	Consignment []byte `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`
+	// PSBT of the tx that created the right the mint or refill spends; it pins that UTXO.
+	ParentPsbt    []byte `protobuf:"bytes,5,opt,name=parent_psbt,json=parentPsbt,proto3" json:"parent_psbt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -639,6 +642,13 @@ func (x *RgbSignData) GetPsbt() []byte {
 func (x *RgbSignData) GetConsignment() []byte {
 	if x != nil {
 		return x.Consignment
+	}
+	return nil
+}
+
+func (x *RgbSignData) GetParentPsbt() []byte {
+	if x != nil {
+		return x.ParentPsbt
 	}
 	return nil
 }
@@ -741,10 +751,12 @@ const file_node_node_proto_rawDesc = "" +
 	"\aversion\x18\x01 \x01(\rR\aversion\x120\n" +
 	"\x14destination_chain_id\x18\x02 \x01(\x04R\x12destinationChainId\x12\x17\n" +
 	"\adst_eid\x18\x03 \x01(\rR\x06dstEid\x12\x1c\n" +
-	"\trecipient\x18\x04 \x01(\fR\trecipient\"n\n" +
+	"\trecipient\x18\x04 \x01(\fR\trecipient\"\x8f\x01\n" +
 	"\vRgbSignData\x12\x12\n" +
 	"\x04psbt\x18\x03 \x01(\fR\x04psbt\x12 \n" +
-	"\vconsignment\x18\x04 \x01(\fR\vconsignmentJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\roperation_idxR\x0emint_ancestors\"B\n" +
+	"\vconsignment\x18\x04 \x01(\fR\vconsignment\x12\x1f\n" +
+	"\vparent_psbt\x18\x05 \x01(\fR\n" +
+	"parentPsbtJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\roperation_idxR\x0emint_ancestors\"B\n" +
 	"\vCcdSignData\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\fR\x04hash\x12\x1f\n" +
 	"\vunsigned_tx\x18\x02 \x01(\fR\n" +

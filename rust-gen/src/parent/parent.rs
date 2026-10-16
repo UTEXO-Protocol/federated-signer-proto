@@ -102,6 +102,8 @@ pub struct MerkleProofEntry {
     #[prost(bytes="vec", repeated, tag="4")]
     pub merkle_path: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
 }
+/// Also carries a rights refill (data_type RGB_RIGHTS_REFILL), sent with no SourceProof
+/// and psbt_output_amount 0.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedRgbPayload {
     #[prost(uint64, tag="1")]
@@ -116,6 +118,9 @@ pub struct EnrichedRgbPayload {
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+    /// PSBT of the tx that created the right a mint or refill spends; it pins that UTXO.
+    #[prost(bytes="vec", tag="8")]
+    pub parent_psbt: ::prost::alloc::vec::Vec<u8>,
 }
 /// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
 /// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
