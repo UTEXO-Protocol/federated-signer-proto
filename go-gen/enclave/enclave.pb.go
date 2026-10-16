@@ -1930,15 +1930,14 @@ func (x *MerkleProofEntry) GetMerklePath() [][]byte {
 }
 
 type EvmSignatureResponse struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Signature []byte                 `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"` // 65-byte Ethereum signature: r || s || v.
-	// The exact fundsOut calldata the signature commits to. For the RGB->EVM
-	// fundsOut path the enclave derives the OpId-bound fields (burnId,
-	// settlementData/fundsInIds) from the validated consignment and rewrites
-	// them, so this MAY differ from the call_data sent in EvmDestination. The
-	// caller MUST submit these bytes on-chain (the EIP-712 digest is keccak256
-	// over this calldata). Equal to the request's call_data on non-fundsOut /
-	// non-rgb-validation paths.
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 65-byte signature: r (32) || s (32) || v (1). v is the raw recovery id,
+	// 0 or 1, not 27 or 28.
+	Signature []byte `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"`
+	// The request's call_data, unchanged. The enclave validates it as canonical
+	// ABI and signs the EIP-712 TeeFundsOut digest built from the validated
+	// fields; it never rewrites the calldata and never signs its keccak256. The
+	// caller submits these bytes on-chain with the signature.
 	CallData      []byte `protobuf:"bytes,2,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3157,8 +3156,11 @@ type SetEndpointsRequest struct {
 	KmsRegion             string                 `protobuf:"bytes,6,opt,name=kms_region,json=kmsRegion,proto3" json:"kms_region,omitempty"`                                         // AWS region of the KMS key.
 	KmsSeedId             string                 `protobuf:"bytes,7,opt,name=kms_seed_id,json=kmsSeedId,proto3" json:"kms_seed_id,omitempty"`                                       // Name of the seed object the parent stores.
 	KmsExpectedEvmAddress string                 `protobuf:"bytes,8,opt,name=kms_expected_evm_address,json=kmsExpectedEvmAddress,proto3" json:"kms_expected_evm_address,omitempty"` // 20-byte hex EVM address the seed must give. Empty: none.
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Absolute HTTP path, e.g. /v3/<API_KEY>. Empty means /. No query or fragment.
+	// May contain credentials: do not log it or publish it in attestation data.
+	EvmRpcPath    string `protobuf:"bytes,9,opt,name=evm_rpc_path,json=evmRpcPath,proto3" json:"evm_rpc_path,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SetEndpointsRequest) Reset() {
@@ -3243,6 +3245,13 @@ func (x *SetEndpointsRequest) GetKmsSeedId() string {
 func (x *SetEndpointsRequest) GetKmsExpectedEvmAddress() string {
 	if x != nil {
 		return x.KmsExpectedEvmAddress
+	}
+	return ""
+}
+
+func (x *SetEndpointsRequest) GetEvmRpcPath() string {
+	if x != nil {
+		return x.EvmRpcPath
 	}
 	return ""
 }
@@ -3581,7 +3590,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xc0\x02\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xe2\x02\n" +
 	"\x13SetEndpointsRequest\x12!\n" +
 	"\felectrum_url\x18\x01 \x01(\tR\velectrumUrl\x12 \n" +
 	"\fevm_rpc_host\x18\x02 \x01(\tR\n" +
@@ -3592,7 +3601,9 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\n" +
 	"kms_region\x18\x06 \x01(\tR\tkmsRegion\x12\x1e\n" +
 	"\vkms_seed_id\x18\a \x01(\tR\tkmsSeedId\x127\n" +
-	"\x18kms_expected_evm_address\x18\b \x01(\tR\x15kmsExpectedEvmAddress\"\x16\n" +
+	"\x18kms_expected_evm_address\x18\b \x01(\tR\x15kmsExpectedEvmAddress\x12 \n" +
+	"\fevm_rpc_path\x18\t \x01(\tR\n" +
+	"evmRpcPath\"\x16\n" +
 	"\x14SetEndpointsResponse\"=\n" +
 	"\rErrorResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\rR\x04code\x12\x18\n" +
