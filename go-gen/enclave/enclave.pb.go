@@ -1776,8 +1776,10 @@ type RgbDestination struct {
 	AssetId          string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`                               // RGB asset identifier associated with the transfer.
 	Consignment      []byte                 `protobuf:"bytes,5,opt,name=consignment,proto3" json:"consignment,omitempty"`                                      // Raw destination RGB consignment bytes.
 	ConsignmentHash  []byte                 `protobuf:"bytes,6,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`       // keccak256(consignment).
-	// PSBT of the tx that created the right a mint spends; it pins that UTXO.
-	ParentPsbt    []byte `protobuf:"bytes,8,opt,name=parent_psbt,json=parentPsbt,proto3" json:"parent_psbt,omitempty"`
+	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
+	Fascia []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
+	// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+	ParentFascia  []byte `protobuf:"bytes,10,opt,name=parent_fascia,json=parentFascia,proto3" json:"parent_fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1854,9 +1856,16 @@ func (x *RgbDestination) GetConsignmentHash() []byte {
 	return nil
 }
 
-func (x *RgbDestination) GetParentPsbt() []byte {
+func (x *RgbDestination) GetFascia() []byte {
 	if x != nil {
-		return x.ParentPsbt
+		return x.Fascia
+	}
+	return nil
+}
+
+func (x *RgbDestination) GetParentFascia() []byte {
+	if x != nil {
+		return x.ParentFascia
 	}
 	return nil
 }
@@ -2094,13 +2103,15 @@ func (x *SignBtcRequest) GetPsbtBytes() []byte {
 // BFA mint wallet rights refill (data_type RGB_RIGHTS_REFILL): one mintRight in,
 // 2..255 mintRights out to the enclave's own revealed outputs, no tokens. It has no
 // source and no EVM deposit, so only the mint signer handles it, by shape alone, from
-// the PSBT's own RGB data. Response is a SignedPsbtResponse.
+// its fascia. Response is a SignedPsbtResponse.
 type SignRightsRefillRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	PsbtBytes []byte                 `protobuf:"bytes,1,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`
 	AssetId   string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`
-	// PSBT of the tx that created the right the refill spends; it pins that UTXO.
-	ParentPsbt    []byte `protobuf:"bytes,5,opt,name=parent_psbt,json=parentPsbt,proto3" json:"parent_psbt,omitempty"`
+	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
+	Fascia []byte `protobuf:"bytes,6,opt,name=fascia,proto3" json:"fascia,omitempty"`
+	// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+	ParentFascia  []byte `protobuf:"bytes,7,opt,name=parent_fascia,json=parentFascia,proto3" json:"parent_fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2149,9 +2160,16 @@ func (x *SignRightsRefillRequest) GetAssetId() string {
 	return ""
 }
 
-func (x *SignRightsRefillRequest) GetParentPsbt() []byte {
+func (x *SignRightsRefillRequest) GetFascia() []byte {
 	if x != nil {
-		return x.ParentPsbt
+		return x.Fascia
+	}
+	return nil
+}
+
+func (x *SignRightsRefillRequest) GetParentFascia() []byte {
+	if x != nil {
+		return x.ParentFascia
 	}
 	return nil
 }
@@ -3494,7 +3512,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x0fLzReleaseParams\x12\x17\n" +
 	"\adst_eid\x18\x01 \x01(\rR\x06dstEid\x12\"\n" +
 	"\rmin_amount_ld\x18\x02 \x01(\x04R\vminAmountLd\x12\x1c\n" +
-	"\trecipient\x18\x03 \x01(\fR\trecipient\"\xa1\x02\n" +
+	"\trecipient\x18\x03 \x01(\fR\trecipient\"\xd0\x02\n" +
 	"\x0eRgbDestination\x12#\n" +
 	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12\x1d\n" +
 	"\n" +
@@ -3502,9 +3520,10 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x12psbt_output_amount\x18\x03 \x01(\x04R\x10psbtOutputAmount\x12\x19\n" +
 	"\basset_id\x18\x04 \x01(\tR\aassetId\x12 \n" +
 	"\vconsignment\x18\x05 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\x12\x1f\n" +
-	"\vparent_psbt\x18\b \x01(\fR\n" +
-	"parentPsbtJ\x04\b\a\x10\bR\x0emint_ancestors\"\x8b\x01\n" +
+	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\x12\x16\n" +
+	"\x06fascia\x18\t \x01(\fR\x06fascia\x12#\n" +
+	"\rparent_fascia\x18\n" +
+	" \x01(\fR\fparentFasciaJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\x0emint_ancestorsR\vparent_psbt\"\x8b\x01\n" +
 	"\x10MerkleProofEntry\x12\x12\n" +
 	"\x04txid\x18\x01 \x01(\fR\x04txid\x12!\n" +
 	"\fblock_height\x18\x02 \x01(\rR\vblockHeight\x12\x1f\n" +
@@ -3521,13 +3540,13 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\rinputs_signed\x18\x02 \x01(\rR\finputsSigned\"/\n" +
 	"\x0eSignBtcRequest\x12\x1d\n" +
 	"\n" +
-	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\x9f\x01\n" +
+	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xce\x01\n" +
 	"\x17SignRightsRefillRequest\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\x12\x19\n" +
-	"\basset_id\x18\x04 \x01(\tR\aassetId\x12\x1f\n" +
-	"\vparent_psbt\x18\x05 \x01(\fR\n" +
-	"parentPsbtJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\vconsignmentR\x10consignment_hash\"1\n" +
+	"\basset_id\x18\x04 \x01(\tR\aassetId\x12\x16\n" +
+	"\x06fascia\x18\x06 \x01(\fR\x06fascia\x12#\n" +
+	"\rparent_fascia\x18\a \x01(\fR\fparentFasciaJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06R\vconsignmentR\x10consignment_hashR\vparent_psbt\"1\n" +
 	"\x15SignRawMessageRequest\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\fR\amessage\"4\n" +
 	"\x14RawSignatureResponse\x12\x1c\n" +
