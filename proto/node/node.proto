@@ -96,13 +96,17 @@ message RgbSignData {
   // 2 was mint_ancestors, dropped: deposit ids are derived from the mint.
   reserved 2;
   reserved "mint_ancestors";
-  // Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
+  // Unsigned mint or refill PSBT. rgb-lib strips its RGB data, so the signer reads that from fascia.
   bytes psbt = 3;
-  // Mint consignment composed with the PSBT; the burn enclaves validate theirs. A mint
-  // signer that checks the PSBT alone ignores it.
+  // Mint consignment. Unused since rgb-lib f3975623: the mint signer reads fascia instead.
   bytes consignment = 4;
-  // PSBT of the tx that created the right the mint or refill spends; it pins that UTXO.
-  bytes parent_psbt = 5;
+  // 5 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  reserved 5;
+  reserved "parent_psbt";
+  // Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
+  bytes fascia = 6;
+  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+  bytes parent_fascia = 7;
 }
 
 // CcdSignData carries the Concordium account-transaction to be signed by

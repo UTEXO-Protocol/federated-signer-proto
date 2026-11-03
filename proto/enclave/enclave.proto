@@ -219,8 +219,13 @@ message RgbDestination {
   // 7 was mint_ancestors, dropped: deposit ids are derived from the mint.
   reserved 7;
   reserved "mint_ancestors";
-  // PSBT of the tx that created the right a mint spends; it pins that UTXO.
-  bytes parent_psbt = 8;
+  // 8 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  reserved 8;
+  reserved "parent_psbt";
+  // Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
+  bytes fascia = 9;
+  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+  bytes parent_fascia = 10;
 }
 
 message MerkleProofEntry {
@@ -261,14 +266,19 @@ message SignBtcRequest {
 // BFA mint wallet rights refill (data_type RGB_RIGHTS_REFILL): one mintRight in,
 // 2..255 mintRights out to the enclave's own revealed outputs, no tokens. It has no
 // source and no EVM deposit, so only the mint signer handles it, by shape alone, from
-// the PSBT's own RGB data. Response is a SignedPsbtResponse.
+// its fascia. Response is a SignedPsbtResponse.
 message SignRightsRefillRequest {
   reserved 2, 3;
   reserved "consignment", "consignment_hash";
   bytes psbt_bytes = 1;
   string asset_id = 4;
-  // PSBT of the tx that created the right the refill spends; it pins that UTXO.
-  bytes parent_psbt = 5;
+  // 5 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  reserved 5;
+  reserved "parent_psbt";
+  // Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
+  bytes fascia = 6;
+  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+  bytes parent_fascia = 7;
 }
 
 message SignRawMessageRequest {

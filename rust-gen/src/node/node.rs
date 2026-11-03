@@ -103,16 +103,18 @@ pub struct BurnDestination {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RgbSignData {
-    /// Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
+    /// Unsigned mint or refill PSBT. rgb-lib strips its RGB data, so the signer reads that from fascia.
     #[prost(bytes="vec", tag="3")]
     pub psbt: ::prost::alloc::vec::Vec<u8>,
-    /// Mint consignment composed with the PSBT; the burn enclaves validate theirs. A mint
-    /// signer that checks the PSBT alone ignores it.
+    /// Mint consignment. Unused since rgb-lib f3975623: the mint signer reads fascia instead.
     #[prost(bytes="vec", tag="4")]
     pub consignment: ::prost::alloc::vec::Vec<u8>,
-    /// PSBT of the tx that created the right the mint or refill spends; it pins that UTXO.
-    #[prost(bytes="vec", tag="5")]
-    pub parent_psbt: ::prost::alloc::vec::Vec<u8>,
+    /// Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
+    #[prost(bytes="vec", tag="6")]
+    pub fascia: ::prost::alloc::vec::Vec<u8>,
+    /// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+    #[prost(bytes="vec", tag="7")]
+    pub parent_fascia: ::prost::alloc::vec::Vec<u8>,
 }
 /// CcdSignData carries the Concordium account-transaction to be signed by
 /// the governance account (M-of-N Ed25519).

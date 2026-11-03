@@ -113,8 +113,13 @@ message EnrichedRgbPayload {
   // 7 was mint_ancestors, dropped: deposit ids are derived from the mint.
   reserved 7;
   reserved "mint_ancestors";
-  // PSBT of the tx that created the right a mint or refill spends; it pins that UTXO.
-  bytes parent_psbt = 8;
+  // 8 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  reserved 8;
+  reserved "parent_psbt";
+  // Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
+  bytes fascia = 9;
+  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+  bytes parent_fascia = 10;
 }
 
 // Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
