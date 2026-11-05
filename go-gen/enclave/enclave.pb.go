@@ -3210,8 +3210,8 @@ func (x *HealthResponse) GetEndpointsSet() bool {
 
 // The time, memory and size limits. The operator can change them at run time,
 // and a change needs no new image. Each limit only sets when the enclave refuses
-// a request or how long it waits. No limit changes what the enclave signs. The
-// attestation does not cover these values. docs/runtime-limits.md has the rules.
+// a request or how long it waits. The attestation does not cover these values.
+// docs/runtime-limits.md has the rules.
 type Limits struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	TotalRequestTimeoutSecs  uint64                 `protobuf:"varint,1,opt,name=total_request_timeout_secs,json=totalRequestTimeoutSecs,proto3" json:"total_request_timeout_secs,omitempty"`
@@ -3234,6 +3234,11 @@ type Limits struct {
 	MaxFundsOutCallDataBytes uint64                 `protobuf:"varint,18,opt,name=max_funds_out_call_data_bytes,json=maxFundsOutCallDataBytes,proto3" json:"max_funds_out_call_data_bytes,omitempty"`
 	MaxHeadersPerSubmit      uint64                 `protobuf:"varint,19,opt,name=max_headers_per_submit,json=maxHeadersPerSubmit,proto3" json:"max_headers_per_submit,omitempty"`
 	MaxHeadersPerMinute      uint64                 `protobuf:"varint,20,opt,name=max_headers_per_minute,json=maxHeadersPerMinute,proto3" json:"max_headers_per_minute,omitempty"`
+	EvmRpcTimeoutSecs        uint64                 `protobuf:"varint,21,opt,name=evm_rpc_timeout_secs,json=evmRpcTimeoutSecs,proto3" json:"evm_rpc_timeout_secs,omitempty"`
+	MaxRejectListEntries     uint64                 `protobuf:"varint,22,opt,name=max_reject_list_entries,json=maxRejectListEntries,proto3" json:"max_reject_list_entries,omitempty"`
+	RejectListPageEntries    uint64                 `protobuf:"varint,23,opt,name=reject_list_page_entries,json=rejectListPageEntries,proto3" json:"reject_list_page_entries,omitempty"`
+	MintReplayTtlSecs        uint64                 `protobuf:"varint,24,opt,name=mint_replay_ttl_secs,json=mintReplayTtlSecs,proto3" json:"mint_replay_ttl_secs,omitempty"`
+	MintReplayMaxEntries     uint64                 `protobuf:"varint,25,opt,name=mint_replay_max_entries,json=mintReplayMaxEntries,proto3" json:"mint_replay_max_entries,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -3404,6 +3409,41 @@ func (x *Limits) GetMaxHeadersPerSubmit() uint64 {
 func (x *Limits) GetMaxHeadersPerMinute() uint64 {
 	if x != nil {
 		return x.MaxHeadersPerMinute
+	}
+	return 0
+}
+
+func (x *Limits) GetEvmRpcTimeoutSecs() uint64 {
+	if x != nil {
+		return x.EvmRpcTimeoutSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxRejectListEntries() uint64 {
+	if x != nil {
+		return x.MaxRejectListEntries
+	}
+	return 0
+}
+
+func (x *Limits) GetRejectListPageEntries() uint64 {
+	if x != nil {
+		return x.RejectListPageEntries
+	}
+	return 0
+}
+
+func (x *Limits) GetMintReplayTtlSecs() uint64 {
+	if x != nil {
+		return x.MintReplayTtlSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetMintReplayMaxEntries() uint64 {
+	if x != nil {
+		return x.MintReplayMaxEntries
 	}
 	return 0
 }
@@ -4006,7 +4046,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xd6\a\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xdf\t\n" +
 	"\x06Limits\x12;\n" +
 	"\x1atotal_request_timeout_secs\x18\x01 \x01(\x04R\x17totalRequestTimeoutSecs\x12/\n" +
 	"\x14io_idle_timeout_secs\x18\x02 \x01(\x04R\x11ioIdleTimeoutSecs\x127\n" +
@@ -4028,7 +4068,12 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\rmax_rlp_items\x18\x11 \x01(\x04R\vmaxRlpItems\x12?\n" +
 	"\x1dmax_funds_out_call_data_bytes\x18\x12 \x01(\x04R\x18maxFundsOutCallDataBytes\x123\n" +
 	"\x16max_headers_per_submit\x18\x13 \x01(\x04R\x13maxHeadersPerSubmit\x123\n" +
-	"\x16max_headers_per_minute\x18\x14 \x01(\x04R\x13maxHeadersPerMinute\"Q\n" +
+	"\x16max_headers_per_minute\x18\x14 \x01(\x04R\x13maxHeadersPerMinute\x12/\n" +
+	"\x14evm_rpc_timeout_secs\x18\x15 \x01(\x04R\x11evmRpcTimeoutSecs\x125\n" +
+	"\x17max_reject_list_entries\x18\x16 \x01(\x04R\x14maxRejectListEntries\x127\n" +
+	"\x18reject_list_page_entries\x18\x17 \x01(\x04R\x15rejectListPageEntries\x12/\n" +
+	"\x14mint_replay_ttl_secs\x18\x18 \x01(\x04R\x11mintReplayTtlSecs\x125\n" +
+	"\x17mint_replay_max_entries\x18\x19 \x01(\x04R\x14mintReplayMaxEntries\"Q\n" +
 	"\x10SetLimitsRequest\x12'\n" +
 	"\x06values\x18\x01 \x01(\v2\x0f.enclave.LimitsR\x06values\x12\x14\n" +
 	"\x05reset\x18\x02 \x01(\bR\x05reset\"\x12\n" +
