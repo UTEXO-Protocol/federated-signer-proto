@@ -3239,6 +3239,10 @@ type Limits struct {
 	RejectListPageEntries    uint64                 `protobuf:"varint,23,opt,name=reject_list_page_entries,json=rejectListPageEntries,proto3" json:"reject_list_page_entries,omitempty"`
 	MintReplayTtlSecs        uint64                 `protobuf:"varint,24,opt,name=mint_replay_ttl_secs,json=mintReplayTtlSecs,proto3" json:"mint_replay_ttl_secs,omitempty"`
 	MintReplayMaxEntries     uint64                 `protobuf:"varint,25,opt,name=mint_replay_max_entries,json=mintReplayMaxEntries,proto3" json:"mint_replay_max_entries,omitempty"`
+	MintReplyTtlSecs         uint64                 `protobuf:"varint,26,opt,name=mint_reply_ttl_secs,json=mintReplyTtlSecs,proto3" json:"mint_reply_ttl_secs,omitempty"`
+	MintReplyMaxEntries      uint64                 `protobuf:"varint,27,opt,name=mint_reply_max_entries,json=mintReplyMaxEntries,proto3" json:"mint_reply_max_entries,omitempty"`
+	MintMaxInputs            uint64                 `protobuf:"varint,28,opt,name=mint_max_inputs,json=mintMaxInputs,proto3" json:"mint_max_inputs,omitempty"`
+	MintMaxOutputs           uint64                 `protobuf:"varint,29,opt,name=mint_max_outputs,json=mintMaxOutputs,proto3" json:"mint_max_outputs,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -3444,6 +3448,34 @@ func (x *Limits) GetMintReplayTtlSecs() uint64 {
 func (x *Limits) GetMintReplayMaxEntries() uint64 {
 	if x != nil {
 		return x.MintReplayMaxEntries
+	}
+	return 0
+}
+
+func (x *Limits) GetMintReplyTtlSecs() uint64 {
+	if x != nil {
+		return x.MintReplyTtlSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetMintReplyMaxEntries() uint64 {
+	if x != nil {
+		return x.MintReplyMaxEntries
+	}
+	return 0
+}
+
+func (x *Limits) GetMintMaxInputs() uint64 {
+	if x != nil {
+		return x.MintMaxInputs
+	}
+	return 0
+}
+
+func (x *Limits) GetMintMaxOutputs() uint64 {
+	if x != nil {
+		return x.MintMaxOutputs
 	}
 	return 0
 }
@@ -4046,7 +4078,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xdf\t\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\x95\v\n" +
 	"\x06Limits\x12;\n" +
 	"\x1atotal_request_timeout_secs\x18\x01 \x01(\x04R\x17totalRequestTimeoutSecs\x12/\n" +
 	"\x14io_idle_timeout_secs\x18\x02 \x01(\x04R\x11ioIdleTimeoutSecs\x127\n" +
@@ -4073,7 +4105,11 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x17max_reject_list_entries\x18\x16 \x01(\x04R\x14maxRejectListEntries\x127\n" +
 	"\x18reject_list_page_entries\x18\x17 \x01(\x04R\x15rejectListPageEntries\x12/\n" +
 	"\x14mint_replay_ttl_secs\x18\x18 \x01(\x04R\x11mintReplayTtlSecs\x125\n" +
-	"\x17mint_replay_max_entries\x18\x19 \x01(\x04R\x14mintReplayMaxEntries\"Q\n" +
+	"\x17mint_replay_max_entries\x18\x19 \x01(\x04R\x14mintReplayMaxEntries\x12-\n" +
+	"\x13mint_reply_ttl_secs\x18\x1a \x01(\x04R\x10mintReplyTtlSecs\x123\n" +
+	"\x16mint_reply_max_entries\x18\x1b \x01(\x04R\x13mintReplyMaxEntries\x12&\n" +
+	"\x0fmint_max_inputs\x18\x1c \x01(\x04R\rmintMaxInputs\x12(\n" +
+	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputs\"Q\n" +
 	"\x10SetLimitsRequest\x12'\n" +
 	"\x06values\x18\x01 \x01(\v2\x0f.enclave.LimitsR\x06values\x12\x14\n" +
 	"\x05reset\x18\x02 \x01(\bR\x05reset\"\x12\n" +
