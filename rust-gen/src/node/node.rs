@@ -78,15 +78,43 @@ pub struct EvmSignData {
     pub deadline: u64,
     #[prost(uint64, tag="3")]
     pub nonce: u64,
+    /// burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
+    /// The listener copies it to parent EnrichedEvmPayload.burn_destination.
+    /// It cannot be rebuilt from call_data. Absent for a legacy (V0) burn.
+    #[prost(message, optional, tag="4")]
+    pub burn_destination: ::core::option::Option<BurnDestination>,
+}
+/// BurnDestination mirrors enclave.BurnDestination. Field rules and hashing:
+/// enclave-signer docs/burn-destination.md.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BurnDestination {
+    /// version selects the record type. 1 = UtexoBurnDestinationV1.
+    #[prost(uint32, tag="1")]
+    pub version: u32,
+    /// destination_chain_id is the Bridge route chain id (fundsOut destinationChainId).
+    #[prost(uint64, tag="2")]
+    pub destination_chain_id: u64,
+    /// dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
+    #[prost(uint32, tag="3")]
+    pub dst_eid: u32,
+    /// recipient is the chain-native payee address, 1 to 32 bytes.
+    #[prost(bytes="vec", tag="4")]
+    pub recipient: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RgbSignData {
-    /// Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
+    /// Unsigned mint or refill PSBT. rgb-lib strips its RGB data, so the signer reads that from fascia.
     #[prost(bytes="vec", tag="3")]
     pub psbt: ::prost::alloc::vec::Vec<u8>,
-    /// Mint consignment composed with the PSBT; the enclave validates it before signing.
+    /// Mint consignment. Unused since rgb-lib f3975623: the mint signer reads fascia instead.
     #[prost(bytes="vec", tag="4")]
     pub consignment: ::prost::alloc::vec::Vec<u8>,
+    /// Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
+    #[prost(bytes="vec", tag="6")]
+    pub fascia: ::prost::alloc::vec::Vec<u8>,
+    /// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+    #[prost(bytes="vec", tag="7")]
+    pub parent_fascia: ::prost::alloc::vec::Vec<u8>,
 }
 /// CcdSignData carries the Concordium account-transaction to be signed by
 /// the governance account (M-of-N Ed25519).

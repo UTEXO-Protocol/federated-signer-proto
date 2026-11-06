@@ -28,6 +28,7 @@ message EnclaveRequest {
     SignCcdRequest sign_ccd = 15;
     HealthRequest health = 16;
     SetEndpointsRequest set_endpoints = 17;
+    SignRightsRefillRequest sign_rights_refill = 18;
   }
 }
 
@@ -175,6 +176,25 @@ message EvmDestination {
   // carries the LZ-specific fields for TeeLzFundsOut digest derivation and
   // crosscheck. Absent for direct fundsOutCall releases.
   optional LzReleaseParams lz_release = 8;
+  // burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
+  // Required for a V1+ burn. Absent for a legacy (V0) burn, whose metadata
+  // holds the EVM address itself. Transport only: the enclave hashes the
+  // typed fields, never these protobuf bytes.
+  optional BurnDestination burn_destination = 9;
+}
+
+// BurnDestination carries the fields of a versioned burn destination record.
+// The hash rules per version are in enclave-signer docs/burn-destination.md.
+// A new version adds new fields; existing field numbers never change.
+message BurnDestination {
+  // version selects the record type. 1 = UtexoBurnDestinationV1.
+  uint32 version = 1;
+  // destination_chain_id is the Bridge route chain id (fundsOut destinationChainId).
+  uint64 destination_chain_id = 2;
+  // dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
+  uint32 dst_eid = 3;
+  // recipient is the chain-native payee address, 1 to 32 bytes.
+  bytes recipient = 4;
 }
 
 // LzReleaseParams carries the LayerZero-specific crosscheck fields for an
@@ -199,6 +219,13 @@ message RgbDestination {
   // 7 was mint_ancestors, dropped: deposit ids are derived from the mint.
   reserved 7;
   reserved "mint_ancestors";
+  // 8 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  reserved 8;
+  reserved "parent_psbt";
+  // Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
+  bytes fascia = 9;
+  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+  bytes parent_fascia = 10;
 }
 
 message MerkleProofEntry {
@@ -234,6 +261,24 @@ message SignedPsbtResponse {
 // Response is a SignedPsbtResponse, same as the RGB-send path. Audit M-01 / #69.
 message SignBtcRequest {
   bytes psbt_bytes = 1; // Raw PSBT to sign (plain BTC; no consignment).
+}
+
+// BFA mint wallet rights refill (data_type RGB_RIGHTS_REFILL): one mintRight in,
+// 2..255 mintRights out to the enclave's own revealed outputs, no tokens. It has no
+// source and no EVM deposit, so only the mint signer handles it, by shape alone, from
+// its fascia. Response is a SignedPsbtResponse.
+message SignRightsRefillRequest {
+  reserved 2, 3;
+  reserved "consignment", "consignment_hash";
+  bytes psbt_bytes = 1;
+  string asset_id = 4;
+  // 5 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  reserved 5;
+  reserved "parent_psbt";
+  // Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
+  bytes fascia = 6;
+  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+  bytes parent_fascia = 7;
 }
 
 message SignRawMessageRequest {

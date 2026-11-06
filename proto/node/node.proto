@@ -70,6 +70,23 @@ message EvmSignData {
   bytes call_data = 1;
   uint64 deadline = 2;
   uint64 nonce = 3;
+  // burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
+  // The listener copies it to parent EnrichedEvmPayload.burn_destination.
+  // It cannot be rebuilt from call_data. Absent for a legacy (V0) burn.
+  optional BurnDestination burn_destination = 4;
+}
+
+// BurnDestination mirrors enclave.BurnDestination. Field rules and hashing:
+// enclave-signer docs/burn-destination.md.
+message BurnDestination {
+  // version selects the record type. 1 = UtexoBurnDestinationV1.
+  uint32 version = 1;
+  // destination_chain_id is the Bridge route chain id (fundsOut destinationChainId).
+  uint64 destination_chain_id = 2;
+  // dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
+  uint32 dst_eid = 3;
+  // recipient is the chain-native payee address, 1 to 32 bytes.
+  bytes recipient = 4;
 }
 
 message RgbSignData {
@@ -79,10 +96,17 @@ message RgbSignData {
   // 2 was mint_ancestors, dropped: deposit ids are derived from the mint.
   reserved 2;
   reserved "mint_ancestors";
-  // Unsigned mint PSBT from bridge_begin; the listener validates it with the consignment before signing.
+  // Unsigned mint or refill PSBT. rgb-lib strips its RGB data, so the signer reads that from fascia.
   bytes psbt = 3;
-  // Mint consignment composed with the PSBT; the enclave validates it before signing.
+  // Mint consignment. Unused since rgb-lib f3975623: the mint signer reads fascia instead.
   bytes consignment = 4;
+  // 5 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  reserved 5;
+  reserved "parent_psbt";
+  // Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
+  bytes fascia = 6;
+  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+  bytes parent_fascia = 7;
 }
 
 // CcdSignData carries the Concordium account-transaction to be signed by

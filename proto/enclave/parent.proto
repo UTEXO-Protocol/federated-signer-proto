@@ -101,6 +101,8 @@ message MerkleProofEntry {
   repeated bytes merkle_path = 4; // sibling hashes from leaf to root (each 32 bytes)
 }
 
+// Also carries a rights refill (data_type RGB_RIGHTS_REFILL), sent with no SourceProof
+// and psbt_output_amount 0.
 message EnrichedRgbPayload {
   uint64 operation_idx = 1;
   bytes psbt_bytes = 2;
@@ -111,6 +113,13 @@ message EnrichedRgbPayload {
   // 7 was mint_ancestors, dropped: deposit ids are derived from the mint.
   reserved 7;
   reserved "mint_ancestors";
+  // 8 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  reserved 8;
+  reserved "parent_psbt";
+  // Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
+  bytes fascia = 9;
+  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
+  bytes parent_fascia = 10;
 }
 
 // Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
@@ -141,6 +150,23 @@ message EnrichedEvmPayload {
   // carries the LZ-specific fields the enclave uses for crosscheck and
   // TeeLzFundsOut digest derivation. Absent for direct fundsOutCall releases.
   optional LzReleaseParams lz_release = 9;
+  // burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
+  // The parent forwards it as enclave EvmDestination.burn_destination.
+  // Absent for a legacy (V0) burn.
+  optional BurnDestination burn_destination = 10;
+}
+
+// BurnDestination mirrors enclave.BurnDestination. Field rules and hashing:
+// enclave-signer docs/burn-destination.md.
+message BurnDestination {
+  // version selects the record type. 1 = UtexoBurnDestinationV1.
+  uint32 version = 1;
+  // destination_chain_id is the Bridge route chain id (fundsOut destinationChainId).
+  uint64 destination_chain_id = 2;
+  // dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
+  uint32 dst_eid = 3;
+  // recipient is the chain-native payee address, 1 to 32 bytes.
+  bytes recipient = 4;
 }
 
 // LzReleaseParams carries the LayerZero-specific crosscheck fields for an
