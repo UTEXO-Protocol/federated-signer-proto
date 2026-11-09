@@ -1490,9 +1490,7 @@ type AttestedPublicKeyResponse struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	EvmAddress         []byte                 `protobuf:"bytes,1,opt,name=evm_address,json=evmAddress,proto3" json:"evm_address,omitempty"`                           // 20 bytes
 	EvmUncompressedPub []byte                 `protobuf:"bytes,2,opt,name=evm_uncompressed_pub,json=evmUncompressedPub,proto3" json:"evm_uncompressed_pub,omitempty"` // 64 bytes (X||Y) — ALSO present in attestation_doc.public_key
-	BtcCompressedPub   []byte                 `protobuf:"bytes,3,opt,name=btc_compressed_pub,json=btcCompressedPub,proto3" json:"btc_compressed_pub,omitempty"`       // 33 bytes
-	BtcXpub            string                 `protobuf:"bytes,4,opt,name=btc_xpub,json=btcXpub,proto3" json:"btc_xpub,omitempty"`
-	MasterFingerprint  []byte                 `protobuf:"bytes,5,opt,name=master_fingerprint,json=masterFingerprint,proto3" json:"master_fingerprint,omitempty"` // 4 bytes
+	MasterFingerprint  []byte                 `protobuf:"bytes,5,opt,name=master_fingerprint,json=masterFingerprint,proto3" json:"master_fingerprint,omitempty"`      // 4 bytes
 	AccountXpubVanilla string                 `protobuf:"bytes,6,opt,name=account_xpub_vanilla,json=accountXpubVanilla,proto3" json:"account_xpub_vanilla,omitempty"`
 	AccountXpubColored string                 `protobuf:"bytes,7,opt,name=account_xpub_colored,json=accountXpubColored,proto3" json:"account_xpub_colored,omitempty"`
 	AttestationDoc     []byte                 `protobuf:"bytes,8,opt,name=attestation_doc,json=attestationDoc,proto3" json:"attestation_doc,omitempty"` // COSE_Sign1 NSM doc (real) or raw CBOR (mock)
@@ -1505,7 +1503,6 @@ type AttestedPublicKeyResponse struct {
 	RgbAssetId              string `protobuf:"bytes,11,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`
 	EvmGasTxUncompressedPub []byte `protobuf:"bytes,12,opt,name=evm_gas_tx_uncompressed_pub,json=evmGasTxUncompressedPub,proto3" json:"evm_gas_tx_uncompressed_pub,omitempty"` // 64 bytes — separate gas TX key
 	EvmGasTxAddress         []byte `protobuf:"bytes,13,opt,name=evm_gas_tx_address,json=evmGasTxAddress,proto3" json:"evm_gas_tx_address,omitempty"`                           // 20 bytes — Ethereum address of gas TX key
-	CcdEd25519Pub           []byte `protobuf:"bytes,14,opt,name=ccd_ed25519_pub,json=ccdEd25519Pub,proto3" json:"ccd_ed25519_pub,omitempty"`                                   // 32 bytes — Concordium Ed25519 governance pubkey
 	AttestedPolicy          []byte `protobuf:"bytes,15,opt,name=attested_policy,json=attestedPolicy,proto3" json:"attested_policy,omitempty"`                                  // Policy bytes that attestation user_data commits
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
@@ -1553,20 +1550,6 @@ func (x *AttestedPublicKeyResponse) GetEvmUncompressedPub() []byte {
 		return x.EvmUncompressedPub
 	}
 	return nil
-}
-
-func (x *AttestedPublicKeyResponse) GetBtcCompressedPub() []byte {
-	if x != nil {
-		return x.BtcCompressedPub
-	}
-	return nil
-}
-
-func (x *AttestedPublicKeyResponse) GetBtcXpub() string {
-	if x != nil {
-		return x.BtcXpub
-	}
-	return ""
 }
 
 func (x *AttestedPublicKeyResponse) GetMasterFingerprint() []byte {
@@ -1628,13 +1611,6 @@ func (x *AttestedPublicKeyResponse) GetEvmGasTxUncompressedPub() []byte {
 func (x *AttestedPublicKeyResponse) GetEvmGasTxAddress() []byte {
 	if x != nil {
 		return x.EvmGasTxAddress
-	}
-	return nil
-}
-
-func (x *AttestedPublicKeyResponse) GetCcdEd25519Pub() []byte {
-	if x != nil {
-		return x.CcdEd25519Pub
 	}
 	return nil
 }
@@ -1763,13 +1739,11 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x0flast_block_hash\x18\x02 \x01(\fR\rlastBlockHash\x12)\n" +
 	"\x10headers_accepted\x18\x03 \x01(\rR\x0fheadersAccepted\"0\n" +
 	"\x18AttestedPublicKeyRequest\x12\x14\n" +
-	"\x05nonce\x18\x01 \x01(\fR\x05nonce\"\x95\x05\n" +
+	"\x05nonce\x18\x01 \x01(\fR\x05nonce\"\xe5\x04\n" +
 	"\x19AttestedPublicKeyResponse\x12\x1f\n" +
 	"\vevm_address\x18\x01 \x01(\fR\n" +
 	"evmAddress\x120\n" +
-	"\x14evm_uncompressed_pub\x18\x02 \x01(\fR\x12evmUncompressedPub\x12,\n" +
-	"\x12btc_compressed_pub\x18\x03 \x01(\fR\x10btcCompressedPub\x12\x19\n" +
-	"\bbtc_xpub\x18\x04 \x01(\tR\abtcXpub\x12-\n" +
+	"\x14evm_uncompressed_pub\x18\x02 \x01(\fR\x12evmUncompressedPub\x12-\n" +
 	"\x12master_fingerprint\x18\x05 \x01(\fR\x11masterFingerprint\x120\n" +
 	"\x14account_xpub_vanilla\x18\x06 \x01(\tR\x12accountXpubVanilla\x120\n" +
 	"\x14account_xpub_colored\x18\a \x01(\tR\x12accountXpubColored\x12'\n" +
@@ -1780,9 +1754,8 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\frgb_asset_id\x18\v \x01(\tR\n" +
 	"rgbAssetId\x12<\n" +
 	"\x1bevm_gas_tx_uncompressed_pub\x18\f \x01(\fR\x17evmGasTxUncompressedPub\x12+\n" +
-	"\x12evm_gas_tx_address\x18\r \x01(\fR\x0fevmGasTxAddress\x12&\n" +
-	"\x0fccd_ed25519_pub\x18\x0e \x01(\fR\rccdEd25519Pub\x12'\n" +
-	"\x0fattested_policy\x18\x0f \x01(\fR\x0eattestedPolicy2\x86\x04\n" +
+	"\x12evm_gas_tx_address\x18\r \x01(\fR\x0fevmGasTxAddress\x12'\n" +
+	"\x0fattested_policy\x18\x0f \x01(\fR\x0eattestedPolicyJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x0e\x10\x0fR\x12btc_compressed_pubR\bbtc_xpubR\x0fccd_ed25519_pub2\x86\x04\n" +
 	"\rParentService\x126\n" +
 	"\x04Sign\x12\x13.parent.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponse\x12C\n" +

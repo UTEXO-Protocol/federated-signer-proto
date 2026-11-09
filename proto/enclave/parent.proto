@@ -236,10 +236,13 @@ message AttestedPublicKeyRequest {
 }
 
 message AttestedPublicKeyResponse {
+  // 3 and 4 were the retired BTC key (m/84'/0'/0'/0/0) and its xpub, and 14 was
+  // the retired Concordium key. They signed nothing and left the key bundle.
+  reserved 3, 4, 14;
+  reserved "btc_compressed_pub", "btc_xpub", "ccd_ed25519_pub";
+
   bytes evm_address = 1; // 20 bytes
   bytes evm_uncompressed_pub = 2; // 64 bytes (X||Y) — ALSO present in attestation_doc.public_key
-  bytes btc_compressed_pub = 3; // 33 bytes
-  string btc_xpub = 4;
   bytes master_fingerprint = 5; // 4 bytes
   string account_xpub_vanilla = 6;
   string account_xpub_colored = 7;
@@ -255,8 +258,6 @@ message AttestedPublicKeyResponse {
 
   bytes evm_gas_tx_uncompressed_pub = 12; // 64 bytes — separate gas TX key
   bytes evm_gas_tx_address = 13; // 20 bytes — Ethereum address of gas TX key
-
-  bytes ccd_ed25519_pub = 14; // 32 bytes — Concordium Ed25519 governance pubkey
 
   bytes attested_policy = 15; // Policy bytes that attestation user_data commits
 }
