@@ -1421,10 +1421,10 @@ type EvmDestination struct {
 	// carries the LZ-specific fields for TeeLzFundsOut digest derivation and
 	// crosscheck. Absent for direct fundsOutCall releases.
 	LzRelease *LzReleaseParams `protobuf:"bytes,8,opt,name=lz_release,json=lzRelease,proto3,oneof" json:"lz_release,omitempty"`
-	// burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
-	// Required for a V1+ burn. Absent for a legacy (V0) burn, whose metadata
-	// holds the EVM address itself. Transport only: the enclave hashes the
-	// typed fields, never these protobuf bytes.
+	// burn_destination is the preimage of the hash in the burn's burnReason
+	// global (GS_BURN_REASON). Required for a V1+ burn. Absent for a V0 burn,
+	// whose burnReason holds the EVM address itself. Transport only: the enclave
+	// hashes the typed fields, never these protobuf bytes.
 	BurnDestination *BurnDestination `protobuf:"bytes,9,opt,name=burn_destination,json=burnDestination,proto3,oneof" json:"burn_destination,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -1946,12 +1946,12 @@ func (x *SignedPsbtResponse) GetInputsSigned() uint32 {
 
 // Plain-BTC PSBT signing (create_utxo / plain withdrawals). Distinct from the
 // bridge/RGB-send path (SignRequest): carries NO RGB consignment and NO EVM
-// correlation. The enclave authorises it ONLY against an operator-pinned output
-// allowlist + amount cap (env BTC_ALLOWED_SCRIPTS / BTC_MAX_TOTAL_SATS), never a
-// listener-supplied flag, and signs on the vanilla BIP-86 account so it can
-// never co-sign a colored (RGB-allocated) input. A production (rgb-validation)
-// build refuses to sign when the allowlist/cap are unconfigured (fail-closed).
-// Response is a SignedPsbtResponse, same as the RGB-send path. Audit M-01 / #69.
+// correlation. The enclave authorises it from the PSBT, never from a listener
+// flag. It derives which outputs pay back to scripts it co-controls; the rest
+// must fit the BTC_MAX_UNOWNED_SATS budget. Total input value must fit the
+// BTC_MAX_TOTAL_SATS cap, and the fee must pass the fee policy. A production build
+// requires the cap. It signs only vanilla BIP-86 inputs, never a colored
+// (RGB-allocated) one. Response is a SignedPsbtResponse. Audit M-01 / #69.
 type SignBtcRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PsbtBytes     []byte                 `protobuf:"bytes,1,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"` // Raw PSBT to sign (plain BTC; no consignment).
@@ -2160,8 +2160,8 @@ func (x *RawSignatureResponse) GetSignature() []byte {
 
 type SignRawDigestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Digest        []byte                 `protobuf:"bytes,1,opt,name=digest,proto3" json:"digest,omitempty"`                           // Optional; if set must equal keccak256(unsigned_tx). Dev-mode legacy path signs it directly.
-	UnsignedTx    []byte                 `protobuf:"bytes,2,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"` // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required in release builds for shape/allowlist gating (audit TEE-XC-09 / #68).
+	Digest        []byte                 `protobuf:"bytes,1,opt,name=digest,proto3" json:"digest,omitempty"`                           // Optional; if set must equal keccak256(unsigned_tx), the hash the enclave signs.
+	UnsignedTx    []byte                 `protobuf:"bytes,2,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"` // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required: the enclave checks its shape against the gas-tx allowlist (audit TEE-XC-09 / #68).
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2853,7 +2853,7 @@ type HealthResponse struct {
 	SpvTipAgeSecs uint32 `protobuf:"varint,7,opt,name=spv_tip_age_secs,json=spvTipAgeSecs,proto3" json:"spv_tip_age_secs,omitempty"`
 	// Max age spv_tip_age_secs is compared against.
 	SpvMaxTipAgeSecs uint32 `protobuf:"varint,8,opt,name=spv_max_tip_age_secs,json=spvMaxTipAgeSecs,proto3" json:"spv_max_tip_age_secs,omitempty"`
-	// SetEndpoints was accepted.
+	// The endpoints from SetEndpoints are in force.
 	EndpointsSet  bool `protobuf:"varint,9,opt,name=endpoints_set,json=endpointsSet,proto3" json:"endpoints_set,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
