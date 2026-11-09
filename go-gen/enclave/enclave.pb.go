@@ -1951,7 +1951,7 @@ func (x *SignedPsbtResponse) GetInputsSigned() uint32 {
 // must fit the BTC_MAX_UNOWNED_SATS budget. Total input value must fit the
 // BTC_MAX_TOTAL_SATS cap, and the fee must pass the fee policy. A production build
 // requires the cap. It signs only vanilla BIP-86 inputs, never a colored
-// (RGB-allocated) one. Response is a SignedPsbtResponse. Audit M-01 / #69.
+// (RGB-allocated) one. Response is a SignedPsbtResponse.
 type SignBtcRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PsbtBytes     []byte                 `protobuf:"bytes,1,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"` // Raw PSBT to sign (plain BTC; no consignment).
@@ -2161,7 +2161,7 @@ func (x *RawSignatureResponse) GetSignature() []byte {
 type SignRawDigestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Digest        []byte                 `protobuf:"bytes,1,opt,name=digest,proto3" json:"digest,omitempty"`                           // Optional; if set must equal keccak256(unsigned_tx), the hash the enclave signs.
-	UnsignedTx    []byte                 `protobuf:"bytes,2,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"` // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required: the enclave checks its shape against the gas-tx allowlist (audit TEE-XC-09 / #68).
+	UnsignedTx    []byte                 `protobuf:"bytes,2,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"` // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required: the enclave checks its shape against the gas-tx allowlist.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
