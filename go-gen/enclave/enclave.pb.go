@@ -46,6 +46,8 @@ type EnclaveRequest struct {
 	//	*EnclaveRequest_Health
 	//	*EnclaveRequest_SetEndpoints
 	//	*EnclaveRequest_SignRightsRefill
+	//	*EnclaveRequest_SetLimits
+	//	*EnclaveRequest_GetLimits
 	Request       isEnclaveRequest_Request `protobuf_oneof:"request"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -232,6 +234,24 @@ func (x *EnclaveRequest) GetSignRightsRefill() *SignRightsRefillRequest {
 	return nil
 }
 
+func (x *EnclaveRequest) GetSetLimits() *SetLimitsRequest {
+	if x != nil {
+		if x, ok := x.Request.(*EnclaveRequest_SetLimits); ok {
+			return x.SetLimits
+		}
+	}
+	return nil
+}
+
+func (x *EnclaveRequest) GetGetLimits() *GetLimitsRequest {
+	if x != nil {
+		if x, ok := x.Request.(*EnclaveRequest_GetLimits); ok {
+			return x.GetLimits
+		}
+	}
+	return nil
+}
+
 type isEnclaveRequest_Request interface {
 	isEnclaveRequest_Request()
 }
@@ -300,6 +320,14 @@ type EnclaveRequest_SignRightsRefill struct {
 	SignRightsRefill *SignRightsRefillRequest `protobuf:"bytes,18,opt,name=sign_rights_refill,json=signRightsRefill,proto3,oneof"`
 }
 
+type EnclaveRequest_SetLimits struct {
+	SetLimits *SetLimitsRequest `protobuf:"bytes,19,opt,name=set_limits,json=setLimits,proto3,oneof"`
+}
+
+type EnclaveRequest_GetLimits struct {
+	GetLimits *GetLimitsRequest `protobuf:"bytes,20,opt,name=get_limits,json=getLimits,proto3,oneof"`
+}
+
 func (*EnclaveRequest_InitializeKey) isEnclaveRequest_Request() {}
 
 func (*EnclaveRequest_GetPublicKey) isEnclaveRequest_Request() {}
@@ -332,6 +360,10 @@ func (*EnclaveRequest_SetEndpoints) isEnclaveRequest_Request() {}
 
 func (*EnclaveRequest_SignRightsRefill) isEnclaveRequest_Request() {}
 
+func (*EnclaveRequest_SetLimits) isEnclaveRequest_Request() {}
+
+func (*EnclaveRequest_GetLimits) isEnclaveRequest_Request() {}
+
 type EnclaveResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Response:
@@ -352,6 +384,7 @@ type EnclaveResponse struct {
 	//	*EnclaveResponse_Error
 	//	*EnclaveResponse_Health
 	//	*EnclaveResponse_SetEndpoints
+	//	*EnclaveResponse_Limits
 	Response      isEnclaveResponse_Response `protobuf_oneof:"response"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -538,6 +571,15 @@ func (x *EnclaveResponse) GetSetEndpoints() *SetEndpointsResponse {
 	return nil
 }
 
+func (x *EnclaveResponse) GetLimits() *LimitsResponse {
+	if x != nil {
+		if x, ok := x.Response.(*EnclaveResponse_Limits); ok {
+			return x.Limits
+		}
+	}
+	return nil
+}
+
 type isEnclaveResponse_Response interface {
 	isEnclaveResponse_Response()
 }
@@ -606,6 +648,10 @@ type EnclaveResponse_SetEndpoints struct {
 	SetEndpoints *SetEndpointsResponse `protobuf:"bytes,17,opt,name=set_endpoints,json=setEndpoints,proto3,oneof"`
 }
 
+type EnclaveResponse_Limits struct {
+	Limits *LimitsResponse `protobuf:"bytes,18,opt,name=limits,proto3,oneof"`
+}
+
 func (*EnclaveResponse_InitializeKey) isEnclaveResponse_Response() {}
 
 func (*EnclaveResponse_PublicKeys) isEnclaveResponse_Response() {}
@@ -637,6 +683,8 @@ func (*EnclaveResponse_Error) isEnclaveResponse_Response() {}
 func (*EnclaveResponse_Health) isEnclaveResponse_Response() {}
 
 func (*EnclaveResponse_SetEndpoints) isEnclaveResponse_Response() {}
+
+func (*EnclaveResponse_Limits) isEnclaveResponse_Response() {}
 
 type InitializeKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3160,6 +3208,406 @@ func (x *HealthResponse) GetEndpointsSet() bool {
 	return false
 }
 
+// The time, memory and size limits. The operator can change them at run time,
+// and a change needs no new image. Each limit only sets when the enclave refuses
+// a request or how long it waits. The attestation does not cover these values.
+// docs/runtime-limits.md has the rules.
+type Limits struct {
+	state                    protoimpl.MessageState `protogen:"open.v1"`
+	TotalRequestTimeoutSecs  uint64                 `protobuf:"varint,1,opt,name=total_request_timeout_secs,json=totalRequestTimeoutSecs,proto3" json:"total_request_timeout_secs,omitempty"`
+	IoIdleTimeoutSecs        uint64                 `protobuf:"varint,2,opt,name=io_idle_timeout_secs,json=ioIdleTimeoutSecs,proto3" json:"io_idle_timeout_secs,omitempty"`
+	FirstBytesTimeoutSecs    uint64                 `protobuf:"varint,3,opt,name=first_bytes_timeout_secs,json=firstBytesTimeoutSecs,proto3" json:"first_bytes_timeout_secs,omitempty"`
+	ElectrumTimeoutSecs      uint64                 `protobuf:"varint,4,opt,name=electrum_timeout_secs,json=electrumTimeoutSecs,proto3" json:"electrum_timeout_secs,omitempty"`
+	EsploraTimeoutSecs       uint64                 `protobuf:"varint,5,opt,name=esplora_timeout_secs,json=esploraTimeoutSecs,proto3" json:"esplora_timeout_secs,omitempty"`
+	MaxRgbLibMs              uint64                 `protobuf:"varint,6,opt,name=max_rgb_lib_ms,json=maxRgbLibMs,proto3" json:"max_rgb_lib_ms,omitempty"`
+	MaxWitnessCheckCost      uint64                 `protobuf:"varint,7,opt,name=max_witness_check_cost,json=maxWitnessCheckCost,proto3" json:"max_witness_check_cost,omitempty"`
+	MaxBundleIdCost          uint64                 `protobuf:"varint,8,opt,name=max_bundle_id_cost,json=maxBundleIdCost,proto3" json:"max_bundle_id_cost,omitempty"`
+	MaxRejectWalkCost        uint64                 `protobuf:"varint,9,opt,name=max_reject_walk_cost,json=maxRejectWalkCost,proto3" json:"max_reject_walk_cost,omitempty"`
+	MaxMessageBytes          uint64                 `protobuf:"varint,10,opt,name=max_message_bytes,json=maxMessageBytes,proto3" json:"max_message_bytes,omitempty"`
+	MaxWireElements          uint64                 `protobuf:"varint,11,opt,name=max_wire_elements,json=maxWireElements,proto3" json:"max_wire_elements,omitempty"`
+	MaxConsignmentBytes      uint64                 `protobuf:"varint,12,opt,name=max_consignment_bytes,json=maxConsignmentBytes,proto3" json:"max_consignment_bytes,omitempty"`
+	MaxMerkleProofs          uint64                 `protobuf:"varint,13,opt,name=max_merkle_proofs,json=maxMerkleProofs,proto3" json:"max_merkle_proofs,omitempty"`
+	MaxTotalProofBytes       uint64                 `protobuf:"varint,14,opt,name=max_total_proof_bytes,json=maxTotalProofBytes,proto3" json:"max_total_proof_bytes,omitempty"`
+	MaxPsbtBytes             uint64                 `protobuf:"varint,15,opt,name=max_psbt_bytes,json=maxPsbtBytes,proto3" json:"max_psbt_bytes,omitempty"`
+	MaxGasTxBytes            uint64                 `protobuf:"varint,16,opt,name=max_gas_tx_bytes,json=maxGasTxBytes,proto3" json:"max_gas_tx_bytes,omitempty"`
+	MaxRlpItems              uint64                 `protobuf:"varint,17,opt,name=max_rlp_items,json=maxRlpItems,proto3" json:"max_rlp_items,omitempty"`
+	MaxFundsOutCallDataBytes uint64                 `protobuf:"varint,18,opt,name=max_funds_out_call_data_bytes,json=maxFundsOutCallDataBytes,proto3" json:"max_funds_out_call_data_bytes,omitempty"`
+	MaxHeadersPerSubmit      uint64                 `protobuf:"varint,19,opt,name=max_headers_per_submit,json=maxHeadersPerSubmit,proto3" json:"max_headers_per_submit,omitempty"`
+	MaxHeadersPerMinute      uint64                 `protobuf:"varint,20,opt,name=max_headers_per_minute,json=maxHeadersPerMinute,proto3" json:"max_headers_per_minute,omitempty"`
+	EvmRpcTimeoutSecs        uint64                 `protobuf:"varint,21,opt,name=evm_rpc_timeout_secs,json=evmRpcTimeoutSecs,proto3" json:"evm_rpc_timeout_secs,omitempty"`
+	MaxRejectListEntries     uint64                 `protobuf:"varint,22,opt,name=max_reject_list_entries,json=maxRejectListEntries,proto3" json:"max_reject_list_entries,omitempty"`
+	RejectListPageEntries    uint64                 `protobuf:"varint,23,opt,name=reject_list_page_entries,json=rejectListPageEntries,proto3" json:"reject_list_page_entries,omitempty"`
+	MintReplayTtlSecs        uint64                 `protobuf:"varint,24,opt,name=mint_replay_ttl_secs,json=mintReplayTtlSecs,proto3" json:"mint_replay_ttl_secs,omitempty"`
+	MintReplayMaxEntries     uint64                 `protobuf:"varint,25,opt,name=mint_replay_max_entries,json=mintReplayMaxEntries,proto3" json:"mint_replay_max_entries,omitempty"`
+	MintMaxInputs            uint64                 `protobuf:"varint,28,opt,name=mint_max_inputs,json=mintMaxInputs,proto3" json:"mint_max_inputs,omitempty"`
+	MintMaxOutputs           uint64                 `protobuf:"varint,29,opt,name=mint_max_outputs,json=mintMaxOutputs,proto3" json:"mint_max_outputs,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *Limits) Reset() {
+	*x = Limits{}
+	mi := &file_enclave_enclave_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Limits) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Limits) ProtoMessage() {}
+
+func (x *Limits) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_enclave_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Limits.ProtoReflect.Descriptor instead.
+func (*Limits) Descriptor() ([]byte, []int) {
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *Limits) GetTotalRequestTimeoutSecs() uint64 {
+	if x != nil {
+		return x.TotalRequestTimeoutSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetIoIdleTimeoutSecs() uint64 {
+	if x != nil {
+		return x.IoIdleTimeoutSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetFirstBytesTimeoutSecs() uint64 {
+	if x != nil {
+		return x.FirstBytesTimeoutSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetElectrumTimeoutSecs() uint64 {
+	if x != nil {
+		return x.ElectrumTimeoutSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetEsploraTimeoutSecs() uint64 {
+	if x != nil {
+		return x.EsploraTimeoutSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxRgbLibMs() uint64 {
+	if x != nil {
+		return x.MaxRgbLibMs
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxWitnessCheckCost() uint64 {
+	if x != nil {
+		return x.MaxWitnessCheckCost
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxBundleIdCost() uint64 {
+	if x != nil {
+		return x.MaxBundleIdCost
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxRejectWalkCost() uint64 {
+	if x != nil {
+		return x.MaxRejectWalkCost
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxMessageBytes() uint64 {
+	if x != nil {
+		return x.MaxMessageBytes
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxWireElements() uint64 {
+	if x != nil {
+		return x.MaxWireElements
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxConsignmentBytes() uint64 {
+	if x != nil {
+		return x.MaxConsignmentBytes
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxMerkleProofs() uint64 {
+	if x != nil {
+		return x.MaxMerkleProofs
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxTotalProofBytes() uint64 {
+	if x != nil {
+		return x.MaxTotalProofBytes
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxPsbtBytes() uint64 {
+	if x != nil {
+		return x.MaxPsbtBytes
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxGasTxBytes() uint64 {
+	if x != nil {
+		return x.MaxGasTxBytes
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxRlpItems() uint64 {
+	if x != nil {
+		return x.MaxRlpItems
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxFundsOutCallDataBytes() uint64 {
+	if x != nil {
+		return x.MaxFundsOutCallDataBytes
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxHeadersPerSubmit() uint64 {
+	if x != nil {
+		return x.MaxHeadersPerSubmit
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxHeadersPerMinute() uint64 {
+	if x != nil {
+		return x.MaxHeadersPerMinute
+	}
+	return 0
+}
+
+func (x *Limits) GetEvmRpcTimeoutSecs() uint64 {
+	if x != nil {
+		return x.EvmRpcTimeoutSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetMaxRejectListEntries() uint64 {
+	if x != nil {
+		return x.MaxRejectListEntries
+	}
+	return 0
+}
+
+func (x *Limits) GetRejectListPageEntries() uint64 {
+	if x != nil {
+		return x.RejectListPageEntries
+	}
+	return 0
+}
+
+func (x *Limits) GetMintReplayTtlSecs() uint64 {
+	if x != nil {
+		return x.MintReplayTtlSecs
+	}
+	return 0
+}
+
+func (x *Limits) GetMintReplayMaxEntries() uint64 {
+	if x != nil {
+		return x.MintReplayMaxEntries
+	}
+	return 0
+}
+
+func (x *Limits) GetMintMaxInputs() uint64 {
+	if x != nil {
+		return x.MintMaxInputs
+	}
+	return 0
+}
+
+func (x *Limits) GetMintMaxOutputs() uint64 {
+	if x != nil {
+		return x.MintMaxOutputs
+	}
+	return 0
+}
+
+// Changes limits. The enclave checks all the values first, so a refused request
+// changes nothing. The values stay until the enclave restarts.
+type SetLimitsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The new values. 0 keeps the value of that limit.
+	Values *Limits `protobuf:"bytes,1,opt,name=values,proto3" json:"values,omitempty"`
+	// Go back to the image values first, then apply `values`.
+	Reset_        bool `protobuf:"varint,2,opt,name=reset,proto3" json:"reset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetLimitsRequest) Reset() {
+	*x = SetLimitsRequest{}
+	mi := &file_enclave_enclave_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetLimitsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetLimitsRequest) ProtoMessage() {}
+
+func (x *SetLimitsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_enclave_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetLimitsRequest.ProtoReflect.Descriptor instead.
+func (*SetLimitsRequest) Descriptor() ([]byte, []int) {
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *SetLimitsRequest) GetValues() *Limits {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
+func (x *SetLimitsRequest) GetReset_() bool {
+	if x != nil {
+		return x.Reset_
+	}
+	return false
+}
+
+type GetLimitsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLimitsRequest) Reset() {
+	*x = GetLimitsRequest{}
+	mi := &file_enclave_enclave_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLimitsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLimitsRequest) ProtoMessage() {}
+
+func (x *GetLimitsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_enclave_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLimitsRequest.ProtoReflect.Descriptor instead.
+func (*GetLimitsRequest) Descriptor() ([]byte, []int) {
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{41}
+}
+
+type LimitsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Current       *Limits                `protobuf:"bytes,1,opt,name=current,proto3" json:"current,omitempty"` // The values in force.
+	Image         *Limits                `protobuf:"bytes,2,opt,name=image,proto3" json:"image,omitempty"`     // The values of the image, which a reset restores.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LimitsResponse) Reset() {
+	*x = LimitsResponse{}
+	mi := &file_enclave_enclave_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LimitsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LimitsResponse) ProtoMessage() {}
+
+func (x *LimitsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_enclave_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LimitsResponse.ProtoReflect.Descriptor instead.
+func (*LimitsResponse) Descriptor() ([]byte, []int) {
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *LimitsResponse) GetCurrent() *Limits {
+	if x != nil {
+		return x.Current
+	}
+	return nil
+}
+
+func (x *LimitsResponse) GetImage() *Limits {
+	if x != nil {
+		return x.Image
+	}
+	return nil
+}
+
 // The chain endpoints the enclave reads from. The operator sets them once,
 // after launch. The enclave refuses a second set. Until the set, the enclave
 // signs nothing and opens no chain connection. A build that does not use a
@@ -3183,7 +3631,7 @@ type SetEndpointsRequest struct {
 
 func (x *SetEndpointsRequest) Reset() {
 	*x = SetEndpointsRequest{}
-	mi := &file_enclave_enclave_proto_msgTypes[39]
+	mi := &file_enclave_enclave_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3195,7 +3643,7 @@ func (x *SetEndpointsRequest) String() string {
 func (*SetEndpointsRequest) ProtoMessage() {}
 
 func (x *SetEndpointsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[39]
+	mi := &file_enclave_enclave_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3208,7 +3656,7 @@ func (x *SetEndpointsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEndpointsRequest.ProtoReflect.Descriptor instead.
 func (*SetEndpointsRequest) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{39}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *SetEndpointsRequest) GetElectrumUrl() string {
@@ -3282,7 +3730,7 @@ type SetEndpointsResponse struct {
 
 func (x *SetEndpointsResponse) Reset() {
 	*x = SetEndpointsResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[40]
+	mi := &file_enclave_enclave_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3294,7 +3742,7 @@ func (x *SetEndpointsResponse) String() string {
 func (*SetEndpointsResponse) ProtoMessage() {}
 
 func (x *SetEndpointsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[40]
+	mi := &file_enclave_enclave_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3307,7 +3755,7 @@ func (x *SetEndpointsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEndpointsResponse.ProtoReflect.Descriptor instead.
 func (*SetEndpointsResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{40}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{44}
 }
 
 type ErrorResponse struct {
@@ -3320,7 +3768,7 @@ type ErrorResponse struct {
 
 func (x *ErrorResponse) Reset() {
 	*x = ErrorResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[41]
+	mi := &file_enclave_enclave_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3332,7 +3780,7 @@ func (x *ErrorResponse) String() string {
 func (*ErrorResponse) ProtoMessage() {}
 
 func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[41]
+	mi := &file_enclave_enclave_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3345,7 +3793,7 @@ func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ErrorResponse.ProtoReflect.Descriptor instead.
 func (*ErrorResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{41}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ErrorResponse) GetCode() uint32 {
@@ -3366,7 +3814,7 @@ var File_enclave_enclave_proto protoreflect.FileDescriptor
 
 const file_enclave_enclave_proto_rawDesc = "" +
 	"\n" +
-	"\x15enclave/enclave.proto\x12\aenclave\"\xfa\b\n" +
+	"\x15enclave/enclave.proto\x12\aenclave\"\xf2\t\n" +
 	"\x0eEnclaveRequest\x12F\n" +
 	"\x0einitialize_key\x18\x01 \x01(\v2\x1d.enclave.InitializeKeyRequestH\x00R\rinitializeKey\x12D\n" +
 	"\x0eget_public_key\x18\x02 \x01(\v2\x1c.enclave.GetPublicKeyRequestH\x00R\fgetPublicKey\x12*\n" +
@@ -3384,8 +3832,12 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\bsign_ccd\x18\x0f \x01(\v2\x17.enclave.SignCcdRequestH\x00R\asignCcd\x120\n" +
 	"\x06health\x18\x10 \x01(\v2\x16.enclave.HealthRequestH\x00R\x06health\x12C\n" +
 	"\rset_endpoints\x18\x11 \x01(\v2\x1c.enclave.SetEndpointsRequestH\x00R\fsetEndpoints\x12P\n" +
-	"\x12sign_rights_refill\x18\x12 \x01(\v2 .enclave.SignRightsRefillRequestH\x00R\x10signRightsRefillB\t\n" +
-	"\arequestJ\x04\b\x04\x10\x05J\x04\b\x06\x10\aR\x10proxy_federation\"\x87\t\n" +
+	"\x12sign_rights_refill\x18\x12 \x01(\v2 .enclave.SignRightsRefillRequestH\x00R\x10signRightsRefill\x12:\n" +
+	"\n" +
+	"set_limits\x18\x13 \x01(\v2\x19.enclave.SetLimitsRequestH\x00R\tsetLimits\x12:\n" +
+	"\n" +
+	"get_limits\x18\x14 \x01(\v2\x19.enclave.GetLimitsRequestH\x00R\tgetLimitsB\t\n" +
+	"\arequestJ\x04\b\x04\x10\x05J\x04\b\x06\x10\aR\x10proxy_federation\"\xba\t\n" +
 	"\x0fEnclaveResponse\x12G\n" +
 	"\x0einitialize_key\x18\x01 \x01(\v2\x1e.enclave.InitializeKeyResponseH\x00R\rinitializeKey\x12>\n" +
 	"\vpublic_keys\x18\x02 \x01(\v2\x1b.enclave.PublicKeysResponseH\x00R\n" +
@@ -3405,7 +3857,8 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\rccd_signature\x18\x0e \x01(\v2\x1d.enclave.CcdSignatureResponseH\x00R\fccdSignature\x12.\n" +
 	"\x05error\x18\x0f \x01(\v2\x16.enclave.ErrorResponseH\x00R\x05error\x121\n" +
 	"\x06health\x18\x10 \x01(\v2\x17.enclave.HealthResponseH\x00R\x06health\x12D\n" +
-	"\rset_endpoints\x18\x11 \x01(\v2\x1d.enclave.SetEndpointsResponseH\x00R\fsetEndpointsB\n" +
+	"\rset_endpoints\x18\x11 \x01(\v2\x1d.enclave.SetEndpointsResponseH\x00R\fsetEndpoints\x121\n" +
+	"\x06limits\x18\x12 \x01(\v2\x17.enclave.LimitsResponseH\x00R\x06limitsB\n" +
 	"\n" +
 	"\bresponseJ\x04\b\x06\x10\aR\x0efederation_sig\"m\n" +
 	"\x14InitializeKeyRequest\x12\x12\n" +
@@ -3609,7 +4062,44 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xe2\x02\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xb1\n" +
+	"\n" +
+	"\x06Limits\x12;\n" +
+	"\x1atotal_request_timeout_secs\x18\x01 \x01(\x04R\x17totalRequestTimeoutSecs\x12/\n" +
+	"\x14io_idle_timeout_secs\x18\x02 \x01(\x04R\x11ioIdleTimeoutSecs\x127\n" +
+	"\x18first_bytes_timeout_secs\x18\x03 \x01(\x04R\x15firstBytesTimeoutSecs\x122\n" +
+	"\x15electrum_timeout_secs\x18\x04 \x01(\x04R\x13electrumTimeoutSecs\x120\n" +
+	"\x14esplora_timeout_secs\x18\x05 \x01(\x04R\x12esploraTimeoutSecs\x12#\n" +
+	"\x0emax_rgb_lib_ms\x18\x06 \x01(\x04R\vmaxRgbLibMs\x123\n" +
+	"\x16max_witness_check_cost\x18\a \x01(\x04R\x13maxWitnessCheckCost\x12+\n" +
+	"\x12max_bundle_id_cost\x18\b \x01(\x04R\x0fmaxBundleIdCost\x12/\n" +
+	"\x14max_reject_walk_cost\x18\t \x01(\x04R\x11maxRejectWalkCost\x12*\n" +
+	"\x11max_message_bytes\x18\n" +
+	" \x01(\x04R\x0fmaxMessageBytes\x12*\n" +
+	"\x11max_wire_elements\x18\v \x01(\x04R\x0fmaxWireElements\x122\n" +
+	"\x15max_consignment_bytes\x18\f \x01(\x04R\x13maxConsignmentBytes\x12*\n" +
+	"\x11max_merkle_proofs\x18\r \x01(\x04R\x0fmaxMerkleProofs\x121\n" +
+	"\x15max_total_proof_bytes\x18\x0e \x01(\x04R\x12maxTotalProofBytes\x12$\n" +
+	"\x0emax_psbt_bytes\x18\x0f \x01(\x04R\fmaxPsbtBytes\x12'\n" +
+	"\x10max_gas_tx_bytes\x18\x10 \x01(\x04R\rmaxGasTxBytes\x12\"\n" +
+	"\rmax_rlp_items\x18\x11 \x01(\x04R\vmaxRlpItems\x12?\n" +
+	"\x1dmax_funds_out_call_data_bytes\x18\x12 \x01(\x04R\x18maxFundsOutCallDataBytes\x123\n" +
+	"\x16max_headers_per_submit\x18\x13 \x01(\x04R\x13maxHeadersPerSubmit\x123\n" +
+	"\x16max_headers_per_minute\x18\x14 \x01(\x04R\x13maxHeadersPerMinute\x12/\n" +
+	"\x14evm_rpc_timeout_secs\x18\x15 \x01(\x04R\x11evmRpcTimeoutSecs\x125\n" +
+	"\x17max_reject_list_entries\x18\x16 \x01(\x04R\x14maxRejectListEntries\x127\n" +
+	"\x18reject_list_page_entries\x18\x17 \x01(\x04R\x15rejectListPageEntries\x12/\n" +
+	"\x14mint_replay_ttl_secs\x18\x18 \x01(\x04R\x11mintReplayTtlSecs\x125\n" +
+	"\x17mint_replay_max_entries\x18\x19 \x01(\x04R\x14mintReplayMaxEntries\x12&\n" +
+	"\x0fmint_max_inputs\x18\x1c \x01(\x04R\rmintMaxInputs\x12(\n" +
+	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputs\"Q\n" +
+	"\x10SetLimitsRequest\x12'\n" +
+	"\x06values\x18\x01 \x01(\v2\x0f.enclave.LimitsR\x06values\x12\x14\n" +
+	"\x05reset\x18\x02 \x01(\bR\x05reset\"\x12\n" +
+	"\x10GetLimitsRequest\"b\n" +
+	"\x0eLimitsResponse\x12)\n" +
+	"\acurrent\x18\x01 \x01(\v2\x0f.enclave.LimitsR\acurrent\x12%\n" +
+	"\x05image\x18\x02 \x01(\v2\x0f.enclave.LimitsR\x05image\"\xe2\x02\n" +
 	"\x13SetEndpointsRequest\x12!\n" +
 	"\felectrum_url\x18\x01 \x01(\tR\velectrumUrl\x12 \n" +
 	"\fevm_rpc_host\x18\x02 \x01(\tR\n" +
@@ -3640,7 +4130,7 @@ func file_enclave_enclave_proto_rawDescGZIP() []byte {
 	return file_enclave_enclave_proto_rawDescData
 }
 
-var file_enclave_enclave_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_enclave_enclave_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_enclave_enclave_proto_goTypes = []any{
 	(*EnclaveRequest)(nil),               // 0: enclave.EnclaveRequest
 	(*EnclaveResponse)(nil),              // 1: enclave.EnclaveResponse
@@ -3681,9 +4171,13 @@ var file_enclave_enclave_proto_goTypes = []any{
 	(*GetLastSavedBlockResponse)(nil),    // 36: enclave.GetLastSavedBlockResponse
 	(*HealthRequest)(nil),                // 37: enclave.HealthRequest
 	(*HealthResponse)(nil),               // 38: enclave.HealthResponse
-	(*SetEndpointsRequest)(nil),          // 39: enclave.SetEndpointsRequest
-	(*SetEndpointsResponse)(nil),         // 40: enclave.SetEndpointsResponse
-	(*ErrorResponse)(nil),                // 41: enclave.ErrorResponse
+	(*Limits)(nil),                       // 39: enclave.Limits
+	(*SetLimitsRequest)(nil),             // 40: enclave.SetLimitsRequest
+	(*GetLimitsRequest)(nil),             // 41: enclave.GetLimitsRequest
+	(*LimitsResponse)(nil),               // 42: enclave.LimitsResponse
+	(*SetEndpointsRequest)(nil),          // 43: enclave.SetEndpointsRequest
+	(*SetEndpointsResponse)(nil),         // 44: enclave.SetEndpointsResponse
+	(*ErrorResponse)(nil),                // 45: enclave.ErrorResponse
 }
 var file_enclave_enclave_proto_depIdxs = []int32{
 	2,  // 0: enclave.EnclaveRequest.initialize_key:type_name -> enclave.InitializeKeyRequest
@@ -3700,38 +4194,44 @@ var file_enclave_enclave_proto_depIdxs = []int32{
 	19, // 11: enclave.EnclaveRequest.sign_btc:type_name -> enclave.SignBtcRequest
 	25, // 12: enclave.EnclaveRequest.sign_ccd:type_name -> enclave.SignCcdRequest
 	37, // 13: enclave.EnclaveRequest.health:type_name -> enclave.HealthRequest
-	39, // 14: enclave.EnclaveRequest.set_endpoints:type_name -> enclave.SetEndpointsRequest
+	43, // 14: enclave.EnclaveRequest.set_endpoints:type_name -> enclave.SetEndpointsRequest
 	20, // 15: enclave.EnclaveRequest.sign_rights_refill:type_name -> enclave.SignRightsRefillRequest
-	3,  // 16: enclave.EnclaveResponse.initialize_key:type_name -> enclave.InitializeKeyResponse
-	5,  // 17: enclave.EnclaveResponse.public_keys:type_name -> enclave.PublicKeysResponse
-	17, // 18: enclave.EnclaveResponse.evm_signature:type_name -> enclave.EvmSignatureResponse
-	18, // 19: enclave.EnclaveResponse.signed_psbt:type_name -> enclave.SignedPsbtResponse
-	22, // 20: enclave.EnclaveResponse.raw_signature:type_name -> enclave.RawSignatureResponse
-	28, // 21: enclave.EnclaveResponse.initiate_cloning:type_name -> enclave.InitiateCloningResponse
-	30, // 22: enclave.EnclaveResponse.get_clone:type_name -> enclave.GetCloneResponse
-	32, // 23: enclave.EnclaveResponse.set_clone:type_name -> enclave.SetCloneResponse
-	24, // 24: enclave.EnclaveResponse.raw_digest_sig:type_name -> enclave.RawDigestSignatureResponse
-	34, // 25: enclave.EnclaveResponse.submit_headers:type_name -> enclave.SubmitHeadersResponse
-	36, // 26: enclave.EnclaveResponse.get_last_saved_block:type_name -> enclave.GetLastSavedBlockResponse
-	7,  // 27: enclave.EnclaveResponse.get_attested_public_key:type_name -> enclave.GetAttestedPublicKeyResponse
-	26, // 28: enclave.EnclaveResponse.ccd_signature:type_name -> enclave.CcdSignatureResponse
-	41, // 29: enclave.EnclaveResponse.error:type_name -> enclave.ErrorResponse
-	38, // 30: enclave.EnclaveResponse.health:type_name -> enclave.HealthResponse
-	40, // 31: enclave.EnclaveResponse.set_endpoints:type_name -> enclave.SetEndpointsResponse
-	5,  // 32: enclave.GetAttestedPublicKeyResponse.public_keys:type_name -> enclave.PublicKeysResponse
-	9,  // 33: enclave.SignRequest.evm_source:type_name -> enclave.EvmSource
-	10, // 34: enclave.SignRequest.rgb_source:type_name -> enclave.RgbSource
-	11, // 35: enclave.SignRequest.ccd_source:type_name -> enclave.CcdSource
-	12, // 36: enclave.SignRequest.evm_destination:type_name -> enclave.EvmDestination
-	15, // 37: enclave.SignRequest.rgb_destination:type_name -> enclave.RgbDestination
-	16, // 38: enclave.RgbSource.merkle_proofs:type_name -> enclave.MerkleProofEntry
-	14, // 39: enclave.EvmDestination.lz_release:type_name -> enclave.LzReleaseParams
-	13, // 40: enclave.EvmDestination.burn_destination:type_name -> enclave.BurnDestination
-	41, // [41:41] is the sub-list for method output_type
-	41, // [41:41] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	40, // 16: enclave.EnclaveRequest.set_limits:type_name -> enclave.SetLimitsRequest
+	41, // 17: enclave.EnclaveRequest.get_limits:type_name -> enclave.GetLimitsRequest
+	3,  // 18: enclave.EnclaveResponse.initialize_key:type_name -> enclave.InitializeKeyResponse
+	5,  // 19: enclave.EnclaveResponse.public_keys:type_name -> enclave.PublicKeysResponse
+	17, // 20: enclave.EnclaveResponse.evm_signature:type_name -> enclave.EvmSignatureResponse
+	18, // 21: enclave.EnclaveResponse.signed_psbt:type_name -> enclave.SignedPsbtResponse
+	22, // 22: enclave.EnclaveResponse.raw_signature:type_name -> enclave.RawSignatureResponse
+	28, // 23: enclave.EnclaveResponse.initiate_cloning:type_name -> enclave.InitiateCloningResponse
+	30, // 24: enclave.EnclaveResponse.get_clone:type_name -> enclave.GetCloneResponse
+	32, // 25: enclave.EnclaveResponse.set_clone:type_name -> enclave.SetCloneResponse
+	24, // 26: enclave.EnclaveResponse.raw_digest_sig:type_name -> enclave.RawDigestSignatureResponse
+	34, // 27: enclave.EnclaveResponse.submit_headers:type_name -> enclave.SubmitHeadersResponse
+	36, // 28: enclave.EnclaveResponse.get_last_saved_block:type_name -> enclave.GetLastSavedBlockResponse
+	7,  // 29: enclave.EnclaveResponse.get_attested_public_key:type_name -> enclave.GetAttestedPublicKeyResponse
+	26, // 30: enclave.EnclaveResponse.ccd_signature:type_name -> enclave.CcdSignatureResponse
+	45, // 31: enclave.EnclaveResponse.error:type_name -> enclave.ErrorResponse
+	38, // 32: enclave.EnclaveResponse.health:type_name -> enclave.HealthResponse
+	44, // 33: enclave.EnclaveResponse.set_endpoints:type_name -> enclave.SetEndpointsResponse
+	42, // 34: enclave.EnclaveResponse.limits:type_name -> enclave.LimitsResponse
+	5,  // 35: enclave.GetAttestedPublicKeyResponse.public_keys:type_name -> enclave.PublicKeysResponse
+	9,  // 36: enclave.SignRequest.evm_source:type_name -> enclave.EvmSource
+	10, // 37: enclave.SignRequest.rgb_source:type_name -> enclave.RgbSource
+	11, // 38: enclave.SignRequest.ccd_source:type_name -> enclave.CcdSource
+	12, // 39: enclave.SignRequest.evm_destination:type_name -> enclave.EvmDestination
+	15, // 40: enclave.SignRequest.rgb_destination:type_name -> enclave.RgbDestination
+	16, // 41: enclave.RgbSource.merkle_proofs:type_name -> enclave.MerkleProofEntry
+	14, // 42: enclave.EvmDestination.lz_release:type_name -> enclave.LzReleaseParams
+	13, // 43: enclave.EvmDestination.burn_destination:type_name -> enclave.BurnDestination
+	39, // 44: enclave.SetLimitsRequest.values:type_name -> enclave.Limits
+	39, // 45: enclave.LimitsResponse.current:type_name -> enclave.Limits
+	39, // 46: enclave.LimitsResponse.image:type_name -> enclave.Limits
+	47, // [47:47] is the sub-list for method output_type
+	47, // [47:47] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_enclave_enclave_proto_init() }
@@ -3756,6 +4256,8 @@ func file_enclave_enclave_proto_init() {
 		(*EnclaveRequest_Health)(nil),
 		(*EnclaveRequest_SetEndpoints)(nil),
 		(*EnclaveRequest_SignRightsRefill)(nil),
+		(*EnclaveRequest_SetLimits)(nil),
+		(*EnclaveRequest_GetLimits)(nil),
 	}
 	file_enclave_enclave_proto_msgTypes[1].OneofWrappers = []any{
 		(*EnclaveResponse_InitializeKey)(nil),
@@ -3774,6 +4276,7 @@ func file_enclave_enclave_proto_init() {
 		(*EnclaveResponse_Error)(nil),
 		(*EnclaveResponse_Health)(nil),
 		(*EnclaveResponse_SetEndpoints)(nil),
+		(*EnclaveResponse_Limits)(nil),
 	}
 	file_enclave_enclave_proto_msgTypes[8].OneofWrappers = []any{
 		(*SignRequest_EvmSource)(nil),
@@ -3789,7 +4292,7 @@ func file_enclave_enclave_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enclave_enclave_proto_rawDesc), len(file_enclave_enclave_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   42,
+			NumMessages:   46,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
