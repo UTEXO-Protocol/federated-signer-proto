@@ -78,9 +78,10 @@ pub struct EvmSignData {
     pub deadline: u64,
     #[prost(uint64, tag="3")]
     pub nonce: u64,
-    /// burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
-    /// The listener copies it to parent EnrichedEvmPayload.burn_destination.
-    /// It cannot be rebuilt from call_data. Absent for a legacy (V0) burn.
+    /// burn_destination is the preimage of the hash in the burn's burnReason
+    /// global (GS_BURN_REASON). The listener copies it to parent
+    /// EnrichedEvmPayload.burn_destination. It cannot be rebuilt from call_data.
+    /// Absent for a V0 burn, whose burnReason holds the EVM address itself.
     #[prost(message, optional, tag="4")]
     pub burn_destination: ::core::option::Option<BurnDestination>,
 }
@@ -97,7 +98,7 @@ pub struct BurnDestination {
     /// dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
     #[prost(uint32, tag="3")]
     pub dst_eid: u32,
-    /// recipient is the chain-native payee address, 1 to 32 bytes.
+    /// recipient is the chain-native payee address: 20 bytes for a direct fundsOut, 1 to 32 bytes for LayerZero.
     #[prost(bytes="vec", tag="4")]
     pub recipient: ::prost::alloc::vec::Vec<u8>,
 }
@@ -106,7 +107,7 @@ pub struct RgbSignData {
     /// Unsigned mint or refill PSBT. rgb-lib strips its RGB data, so the signer reads that from fascia.
     #[prost(bytes="vec", tag="3")]
     pub psbt: ::prost::alloc::vec::Vec<u8>,
-    /// Mint consignment. Unused since rgb-lib f3975623: the mint signer reads fascia instead.
+    /// Mint consignment. The mint signer does not read it: it reads the fascia.
     #[prost(bytes="vec", tag="4")]
     pub consignment: ::prost::alloc::vec::Vec<u8>,
     /// Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.

@@ -34,7 +34,7 @@ type SignRequest struct {
 	// EVM_GAS_TX only: the 20-byte gas-key address the caller derived the tx nonce
 	// for. The federated signer returns the signature from the node whose gas key
 	// recovers to this address, so the nonce account and the actual signer stay
-	// consistent (#155). Empty on other paths.
+	// consistent. Empty on other paths.
 	ExpectedSigner []byte `protobuf:"bytes,4,opt,name=expected_signer,json=expectedSigner,proto3" json:"expected_signer,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

@@ -37,7 +37,7 @@ type SignRequest struct {
 	// for. The signer must return the signature from the node whose gas key recovers
 	// to this address, so the nonce account and the actual signer stay consistent
 	// (federated nodes hold different gas keys) — otherwise the tx is dropped and
-	// shows up as "transaction not found" (#155). Empty on other paths.
+	// shows up as "transaction not found". Empty on other paths.
 	ExpectedSigner []byte `protobuf:"bytes,5,opt,name=expected_signer,json=expectedSigner,proto3" json:"expected_signer,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
