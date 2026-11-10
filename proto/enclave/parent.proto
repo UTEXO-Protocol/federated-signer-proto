@@ -1,6 +1,6 @@
-// Listener → Parent Adapter → Enclave (vsock:5000). Proto: listener-enclave.proto (Go → Rust).
-// Parent Adapter proxies TCP gRPC ↔ vsock gRPC. Enclave is passive (inbound only).
-// Sign/PublicKey reuse signer/signer.proto; Initialize/Clone are enclave lifecycle only.
+// The parent's gRPC service. The listener and the operators call it over TCP,
+// with mTLS in production. The parent turns each call into one enclave request
+// (enclave/enclave.proto) and sends it to the enclave over vsock.
 syntax = "proto3";
 
 package parent;
@@ -9,62 +9,74 @@ import "signer/signer.proto";
 
 option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/parent;parentpb";
 
-// ParentService — runs inside Nitro Enclave on vsock:5000.
-// Parent Adapter proxies these calls transparently (TCP gRPC <-> vsock gRPC).
-// Enclave Parent is PASSIVE: receives all data needed, does not initiate outbound queries.
+// ParentService runs in the parent, on the host of the enclave. With mTLS, the
+// pin of the client certificate gives a role. Every role may call PublicKey,
+// AttestedPublicKey and GetLastSavedBlock; the listener may also call Sign, and
+// the clone operator Clone. No role may call Initialize or SubmitHeaders.
 service ParentService {
-  // Signs data inside TEE after cross-checking amounts.
-  // data field contains enriched payload from Listener (validation results).
+  // Maps the request by common.data_type to one enclave request: TRANSACTION to
+  // Sign, EVM_GAS_TX to SignRawDigest, BTC_UTXO to SignBtc, RGB_RIGHTS_REFILL to
+  // SignRightsRefill. The parent refuses other data types and Concordium data.
+  // The enclave validates each request itself.
   rpc Sign(SignRequest) returns (signer.SignatureResponse);
 
-  // Returns HD-derived public key for specific network.
+  // Returns the 64-byte gas-tx public key for data_type EVM_GAS_TX. The parent
+  // refuses other data types.
   rpc PublicKey(signer.PublicKeyRequest) returns (signer.PublicKeyResponse);
 
-  // Generates new HD seed (BIP-39) and derives all keys. First start only.
+  // Sends InitializeKey with no seed: a KMS build (the mint signer) loads or
+  // creates its seed through KMS, and other builds generate a new mnemonic.
+  // With mTLS, the operator initializes the enclave with the CLI instead.
   rpc Initialize(InitializeRequest) returns (InitializeResponse);
 
-  // Requests HD seed from peer enclave (cluster cloning with attestation).
+  // Donor side of cluster cloning. The parent sends the requester's evidence to
+  // its enclave as GetClone. The enclave checks it and returns its seed sealed
+  // to the requester. A KMS build refuses cloning.
   rpc Clone(CloneRequest) returns (CloneResponse);
 
-  // Returns the last block header stored in enclave's in-memory cache.
+  // Returns the tip of the enclave's SPV header chain. A build without SPV
+  // refuses it.
   rpc GetLastSavedBlock(GetLastSavedBlockRequest) returns (GetLastSavedBlockResponse);
 
-  // Pushes a batch of Bitcoin block headers into the enclave's cache.
+  // Always refused: the parent's header sync is the only header writer.
   rpc SubmitHeaders(SubmitHeadersRequest) returns (SubmitHeadersResponse);
 
-  // Returns the bridge's public-key bundle along with an NSM attestation
-  // document binding the EVM signing pubkey (in `public_key` field) and a
-  // sha256 commitment over the full bundle (in `user_data` field) to the
-  // running enclave's PCRs. The caller-supplied 32-byte `nonce` is echoed
-  // in the doc and MUST be checked for equality on verify (replay defence).
+  // Relays a 32-byte caller nonce to the enclave and returns its public-key
+  // bundle, attested policy and NSM attestation document. The document carries
+  // the nonce and commits to the EVM signing key (public_key) and to
+  // sha256(bundle || policy) (user_data). The parent does not verify it: check
+  // it with a trusted verifier, approved PCRs and the expected policy. Refused
+  // until the enclave has keys.
   rpc AttestedPublicKey(AttestedPublicKeyRequest) returns (AttestedPublicKeyResponse);
 }
 
 message SignRequest {
   signer.SignRequest common = 1;
+  // Required for TRANSACTION. Refused for RGB_RIGHTS_REFILL. EVM_GAS_TX and
+  // BTC_UTXO do not read it.
   SourceProof source = 2;
   oneof data {
     EnrichedEvmPayload evm_data = 3;
     EnrichedRgbPayload rgb_data = 4;
     EnrichedBtcPayload btc_data = 5;
-    EnrichedCcdPayload ccd_data = 6;
+    EnrichedCcdPayload ccd_data = 6; // Refused: the enclave signs no Concordium operation.
   }
 }
 
+// The source event of a TRANSACTION, as the listener reports it.
 message SourceProof {
-  uint32 source_network_id = 1;
+  uint32 source_network_id = 1; // The parent does not read it.
 
-  // normalized, chain-agnostic
-  string token = 2;
-  uint64 amount = 3;
-  uint64 commission = 4;
-  string recipient = 5;
-  bool finalized = 6;
+  string token = 2; // Hex ERC-20 address of an EVM source. The enclave does not read it.
+  uint64 amount = 3; // Amount of the enclave SignRequest. Must equal an EVM deposit's amount. Not used for an RGB source.
+  uint64 commission = 4; // Must equal an EVM deposit's tokenCommission. Not used for an RGB source.
+  string recipient = 5; // Hex address, or the RGB invoice of an EVM deposit. The enclave does not read it.
+  bool finalized = 6; // Listener result. The enclave ignores it and applies its own finality rule.
 
   oneof chain {
     EvmSource evm = 10;
     RgbSource rgb = 11;
-    CcdSource ccd = 12;
+    CcdSource ccd = 12; // Refused: the enclave signs no Concordium operation.
   }
 }
 
@@ -76,44 +88,44 @@ message EvmSource {
 }
 
 message RgbSource {
-  bytes consignment = 1;
-  bytes consignment_hash = 2; // keccak256(consignment)
-  uint64 rgb_amount = 3;
-  string rgb_asset_id = 4;
-  repeated MerkleProofEntry merkle_proofs = 5;
-  // 6 was mint_ancestors, dropped: deposit ids are derived from the mint.
+  bytes consignment = 1; // Raw RGB consignment bytes.
+  bytes consignment_hash = 2; // keccak256(consignment). The enclave checks it.
+  uint64 rgb_amount = 3; // The parent does not read it: SourceProof.amount is the amount.
+  string rgb_asset_id = 4; // RGB asset identifier. It must match the consignment's contract.
+  repeated MerkleProofEntry merkle_proofs = 5; // SPV proofs for the witness transactions.
+  // 6 is reserved. Do not use it.
   reserved 6;
   reserved "mint_ancestors";
 }
 
-// CcdSource is the validated Concordium source: the finalized user->governance
-// transfer (fundsIn burn) or governance burn (destination-chain release) tx hash.
+// A Concordium source. The parent refuses it.
 message CcdSource {
   bytes tx_hash = 1; // Concordium transaction hash (32 bytes)
 }
 
-// Proof that a Bitcoin transaction is included in a specific block.
-// Listener fetches these from Esplora and passes to Enclave Parent inside EnrichedEvmPayload.
+// Proof that a Bitcoin transaction is in a block. The parent passes it to the
+// enclave unchanged.
 message MerkleProofEntry {
-  bytes txid = 1; // 32 bytes — transaction being proven
-  uint32 block_height = 2; // block number where the tx was included
-  uint32 tx_position = 3; // position of tx in the block's tx list
-  repeated bytes merkle_path = 4; // sibling hashes from leaf to root (each 32 bytes)
+  bytes txid = 1; // 32-byte transaction ID in display byte order.
+  uint32 block_height = 2; // Height of the block that contains the transaction.
+  uint32 tx_position = 3; // Position of the transaction in the block.
+  repeated bytes merkle_path = 4; // 32-byte sibling hashes from leaf to Merkle root, in display byte order.
 }
 
-// Also carries a rights refill (data_type RGB_RIGHTS_REFILL), sent with no SourceProof
-// and psbt_output_amount 0.
+// The RGB destination of a TRANSACTION (enclave RgbDestination). A rights
+// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses only psbt_bytes,
+// rgb_asset_id, fascia and parent_fascia.
 message EnrichedRgbPayload {
-  uint64 operation_idx = 1;
-  bytes psbt_bytes = 2;
-  uint64 psbt_output_amount = 3;
-  string rgb_asset_id = 4;
-  bytes consignment = 5;
-  bytes consignment_hash = 6;
-  // 7 was mint_ancestors, dropped: deposit ids are derived from the mint.
+  uint64 operation_idx = 1; // Destination operation index. The enclave does not read it.
+  bytes psbt_bytes = 2; // Serialized PSBT to sign.
+  uint64 psbt_output_amount = 3; // The enclave does not read it: the fascia gives the amount.
+  string rgb_asset_id = 4; // RGB asset identifier of the transfer.
+  bytes consignment = 5; // Destination consignment. The enclave does not read it.
+  bytes consignment_hash = 6; // keccak256(consignment). The enclave does not read it.
+  // 7 is reserved. Do not use it.
   reserved 7;
   reserved "mint_ancestors";
-  // 8 was parent_psbt, dropped: parent_fascia carries the parent tx.
+  // 8 is reserved. Do not use it.
   reserved 8;
   reserved "parent_psbt";
   // Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
@@ -122,37 +134,40 @@ message EnrichedRgbPayload {
   bytes parent_fascia = 10;
 }
 
-// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
-// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
-// enclave authorises it solely against an operator-pinned output allowlist +
-// amount cap (see enclave SignBtcRequest), so the listener supplies nothing the
-// enclave must trust beyond the raw PSBT. Audit M-01 / #69.
+// A plain-BTC PSBT (create_utxo / plain withdrawals) for data_type BTC_UTXO.
+// The parent sends it as the enclave SignBtcRequest, which only the mint signer
+// signs. The enclave authorises it from the PSBT alone: outputs that pay back to
+// its own scripts, the BTC_MAX_UNOWNED_SATS budget, the BTC_MAX_TOTAL_SATS cap
+// and the fee policy.
 message EnrichedBtcPayload {
-  bytes psbt_bytes = 1;
+  bytes psbt_bytes = 1; // Raw PSBT to sign.
 }
 
+// The EVM destination of a TRANSACTION (enclave EvmDestination). A gas
+// transaction (data_type EVM_GAS_TX) uses only call_data and unsigned_tx.
 message EnrichedEvmPayload {
+  // ABI-encoded fundsOut or lzFundsOut call. For EVM_GAS_TX, an optional
+  // digest that must equal keccak256(unsigned_tx).
   bytes call_data = 1;
-  uint64 deadline = 2;
-  uint64 chain_id = 3;
-  bytes proxy_contract = 4;
-  uint64 calldata_amount = 5;
-  uint64 calldata_commission = 6;
-  uint64 nonce = 7;
-  // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155), populated only for
-  // the EVM_GAS_TX flow. The enclave decodes it, enforces the gas-tx shape
-  // allowlist (chain id + GAS_TX_ALLOWED_TO destination, zero value), and
-  // computes the signing digest itself — see enclave `SignRawDigestRequest`
-  // and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
-  // this is empty; `call_data` still carries the fundsOut calldata there.
+  uint64 deadline = 2; // Unix timestamp after which the signature is invalid.
+  uint64 chain_id = 3; // EVM chain ID of the EIP-712 domain.
+  bytes proxy_contract = 4; // 20-byte EIP-712 verifying contract address.
+  uint64 calldata_amount = 5; // Amount in call_data. The enclave checks that they match.
+  uint64 calldata_commission = 6; // Commission in call_data. The enclave does not read it.
+  uint64 nonce = 7; // Sequential MultisigProxy nonce.
+  // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155) for EVM_GAS_TX; empty
+  // otherwise. The enclave decodes it, checks it against the gas-tx allowlist
+  // that its image pins, and computes the digest it signs (see enclave
+  // SignRawDigestRequest).
   bytes unsigned_tx = 8;
   // lz_release, if set, signals that this is an lzFundsOutCall release and
   // carries the LZ-specific fields the enclave uses for crosscheck and
   // TeeLzFundsOut digest derivation. Absent for direct fundsOutCall releases.
   optional LzReleaseParams lz_release = 9;
-  // burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
-  // The parent forwards it as enclave EvmDestination.burn_destination.
-  // Absent for a legacy (V0) burn.
+  // burn_destination is the preimage of the hash in the burn's burnReason
+  // global (GS_BURN_REASON). The parent forwards it as enclave
+  // EvmDestination.burn_destination. Absent for a V0 burn, whose burnReason
+  // holds the EVM address itself.
   optional BurnDestination burn_destination = 10;
 }
 
@@ -165,7 +180,7 @@ message BurnDestination {
   uint64 destination_chain_id = 2;
   // dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
   uint32 dst_eid = 3;
-  // recipient is the chain-native payee address, 1 to 32 bytes.
+  // recipient is the chain-native payee address: 20 bytes for a direct fundsOut, 1 to 32 bytes for LayerZero.
   bytes recipient = 4;
 }
 
@@ -181,83 +196,85 @@ message LzReleaseParams {
   bytes recipient = 3;
 }
 
-// EnrichedCcdPayload carries the account-transaction hash the enclave signs
-// with the governance Ed25519 key. The listener has already deserialized the
-// unsigned transaction, re-derived and matched this hash, and verified the
-// operation structure; the enclave routes to the Ed25519 key by dst_network_id.
+// Concordium data. The parent refuses it: the enclave holds no Concordium key.
 message EnrichedCcdPayload {
-  bytes hash = 1; // 32-byte Concordium account-transaction hash to sign
+  bytes hash = 1; // 32-byte Concordium account-transaction hash.
 }
 
 message InitializeRequest {
+  // Donor cloning secret for the enclave InitializeKey. Empty keeps any secret
+  // loaded at boot. A KMS build refuses a non-empty value.
   string cloning_secret = 1;
 }
 
+// Initialize returns no attestation and no public key. AttestedPublicKey
+// returns the keys with their attestation.
 message InitializeResponse {
-  bytes attestation = 1;
-  bytes public_key = 2;
+  bytes attestation = 1; // Always empty.
+  bytes public_key = 2; // Always empty.
 }
 
 message CloneRequest {
-  bytes attestation = 1;
-  bytes encryption_pubkey = 2;
+  bytes attestation = 1; // The requester's NSM document from InitiateCloning.
+  bytes encryption_pubkey = 2; // 32-byte requester X25519 public key.
   bytes cluster_public_key = 3; // 20-byte EVM address that must match the donor.
   bytes cloning_digest = 4; // 32-byte digest bound to the pre-shared cloning secret.
 }
 
 message CloneResponse {
-  bytes encrypted_seed = 1;
+  bytes encrypted_seed = 1; // Seed sealed to the requester with X25519, HKDF and ChaCha20Poly1305.
   bytes donor_pubkey = 2; // 32-byte donor ephemeral X25519 public key.
   bytes donor_attestation = 3; // NSM document binding the donor public key.
 }
 
-// --- SPV: Bitcoin header sync ---
+// --- SPV: Bitcoin header chain of the enclave ---
 
 message GetLastSavedBlockRequest {}
 
 message GetLastSavedBlockResponse {
-  uint32 block_height = 1;
-  bytes block_hash = 2; // 32 bytes
+  uint32 block_height = 1; // Height of the latest accepted header, or the checkpoint before any.
+  bytes block_hash = 2; // 32-byte hash of that header or checkpoint, in internal byte order.
 }
 
+// The parent refuses SubmitHeaders, so it reads no SubmitHeadersRequest.
 message SubmitHeadersRequest {
-  repeated bytes headers = 1; // raw 80-byte Bitcoin headers (batch of up to ~500)
-  uint32 start_height = 2; // block number of the first header in this batch
+  repeated bytes headers = 1; // Raw 80-byte Bitcoin headers.
+  uint32 start_height = 2; // Height of headers[0].
 }
 
+// The parent refuses SubmitHeaders, so it sends no SubmitHeadersResponse.
 message SubmitHeadersResponse {
-  uint32 last_block_height = 1; // enclave's latest block after processing
-  bytes last_block_hash = 2; // 32 bytes
-  uint32 headers_accepted = 3; // how many from the batch were valid
+  uint32 last_block_height = 1; // Height of the enclave's tip.
+  bytes last_block_hash = 2; // 32-byte hash of that tip.
+  uint32 headers_accepted = 3; // Headers accepted from the batch.
 }
 
 message AttestedPublicKeyRequest {
-  bytes nonce = 1; // MUST be 32 bytes; embedded in NSM doc
+  bytes nonce = 1; // Exactly 32 bytes. The attestation document carries it.
 }
 
 message AttestedPublicKeyResponse {
-  // 3 and 4 were the retired BTC key (m/84'/0'/0'/0/0) and its xpub, and 14 was
-  // the retired Concordium key. They signed nothing and left the key bundle.
+  // 3, 4 and 14 are reserved. Do not use them.
   reserved 3, 4, 14;
   reserved "btc_compressed_pub", "btc_xpub", "ccd_ed25519_pub";
 
   bytes evm_address = 1; // 20 bytes
-  bytes evm_uncompressed_pub = 2; // 64 bytes (X||Y) — ALSO present in attestation_doc.public_key
+  bytes evm_uncompressed_pub = 2; // 64 bytes (X||Y). The attestation document's public_key holds it too.
   bytes master_fingerprint = 5; // 4 bytes
-  string account_xpub_vanilla = 6;
-  string account_xpub_colored = 7;
+  string account_xpub_vanilla = 6; // BIP-86 account xpub: m/86'/<coin>'/0'.
+  string account_xpub_colored = 7; // RGB BIP-86 account xpub: m/86'/827166'/0' on mainnet, m/86'/827167'/0' on other networks.
   bytes attestation_doc = 8; // COSE_Sign1 NSM doc (real) or raw CBOR (mock)
 
-  // Bridge config pinned at enclave boot (EVM_CHAIN_ID / BRIDGE_CONTRACT /
-  // RGB_ASSET_ID). Zero/empty means "not configured". These are included in
-  // the canonical bundle hashed into attestation.user_data so a verifier
-  // can prove the enclave is provisioned for a specific chain/contract/asset.
+  // Bridge config pinned at enclave boot (EVM_CHAIN_ID, EVM_PROXY_CONTRACT_ADDRESS,
+  // RGB_ASSET_ID). Zero or empty means not set. The canonical bundle that
+  // user_data commits includes them, so a verifier can check that the enclave
+  // serves a specific chain, contract and asset.
   uint64 chain_id = 9;
-  bytes bridge_contract = 10; // 20 bytes (zeros = unset)
+  bytes bridge_contract = 10; // 20-byte MultisigProxy address (zeros = unset)
   string rgb_asset_id = 11;
 
   bytes evm_gas_tx_uncompressed_pub = 12; // 64 bytes — separate gas TX key
   bytes evm_gas_tx_address = 13; // 20 bytes — Ethereum address of gas TX key
 
-  bytes attested_policy = 15; // Policy bytes that attestation user_data commits
+  bytes attested_policy = 15; // Policy bytes that attestation user_data commits with the key bundle
 }

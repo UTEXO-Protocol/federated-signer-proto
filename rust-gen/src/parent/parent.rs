@@ -4,6 +4,8 @@
 pub struct SignRequest {
     #[prost(message, optional, tag="1")]
     pub common: ::core::option::Option<super::signer::SignRequest>,
+    /// Required for TRANSACTION. Refused for RGB_RIGHTS_REFILL. EVM_GAS_TX and
+    /// BTC_UTXO do not read it.
     #[prost(message, optional, tag="2")]
     pub source: ::core::option::Option<SourceProof>,
     #[prost(oneof="sign_request::Data", tags="3, 4, 5, 6")]
@@ -19,23 +21,30 @@ pub mod sign_request {
         RgbData(super::EnrichedRgbPayload),
         #[prost(message, tag="5")]
         BtcData(super::EnrichedBtcPayload),
+        /// Refused: the enclave signs no Concordium operation.
         #[prost(message, tag="6")]
         CcdData(super::EnrichedCcdPayload),
     }
 }
+/// The source event of a TRANSACTION, as the listener reports it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SourceProof {
+    /// The parent does not read it.
     #[prost(uint32, tag="1")]
     pub source_network_id: u32,
-    /// normalized, chain-agnostic
+    /// Hex ERC-20 address of an EVM source. The enclave does not read it.
     #[prost(string, tag="2")]
     pub token: ::prost::alloc::string::String,
+    /// Amount of the enclave SignRequest. Must equal an EVM deposit's amount. Not used for an RGB source.
     #[prost(uint64, tag="3")]
     pub amount: u64,
+    /// Must equal an EVM deposit's tokenCommission. Not used for an RGB source.
     #[prost(uint64, tag="4")]
     pub commission: u64,
+    /// Hex address, or the RGB invoice of an EVM deposit. The enclave does not read it.
     #[prost(string, tag="5")]
     pub recipient: ::prost::alloc::string::String,
+    /// Listener result. The enclave ignores it and applies its own finality rule.
     #[prost(bool, tag="6")]
     pub finalized: bool,
     #[prost(oneof="source_proof::Chain", tags="10, 11, 12")]
@@ -49,6 +58,7 @@ pub mod source_proof {
         Evm(super::EvmSource),
         #[prost(message, tag="11")]
         Rgb(super::RgbSource),
+        /// Refused: the enclave signs no Concordium operation.
         #[prost(message, tag="12")]
         Ccd(super::CcdSource),
     }
@@ -65,57 +75,67 @@ pub struct EvmSource {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RgbSource {
+    /// Raw RGB consignment bytes.
     #[prost(bytes="vec", tag="1")]
     pub consignment: ::prost::alloc::vec::Vec<u8>,
-    /// keccak256(consignment)
+    /// keccak256(consignment). The enclave checks it.
     #[prost(bytes="vec", tag="2")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
+    /// The parent does not read it: SourceProof.amount is the amount.
     #[prost(uint64, tag="3")]
     pub rgb_amount: u64,
+    /// RGB asset identifier. It must match the consignment's contract.
     #[prost(string, tag="4")]
     pub rgb_asset_id: ::prost::alloc::string::String,
+    /// SPV proofs for the witness transactions.
     #[prost(message, repeated, tag="5")]
     pub merkle_proofs: ::prost::alloc::vec::Vec<MerkleProofEntry>,
 }
-/// CcdSource is the validated Concordium source: the finalized user->governance
-/// transfer (fundsIn burn) or governance burn (destination-chain release) tx hash.
+/// A Concordium source. The parent refuses it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CcdSource {
     /// Concordium transaction hash (32 bytes)
     #[prost(bytes="vec", tag="1")]
     pub tx_hash: ::prost::alloc::vec::Vec<u8>,
 }
-/// Proof that a Bitcoin transaction is included in a specific block.
-/// Listener fetches these from Esplora and passes to Enclave Parent inside EnrichedEvmPayload.
+/// Proof that a Bitcoin transaction is in a block. The parent passes it to the
+/// enclave unchanged.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MerkleProofEntry {
-    /// 32 bytes — transaction being proven
+    /// 32-byte transaction ID in display byte order.
     #[prost(bytes="vec", tag="1")]
     pub txid: ::prost::alloc::vec::Vec<u8>,
-    /// block number where the tx was included
+    /// Height of the block that contains the transaction.
     #[prost(uint32, tag="2")]
     pub block_height: u32,
-    /// position of tx in the block's tx list
+    /// Position of the transaction in the block.
     #[prost(uint32, tag="3")]
     pub tx_position: u32,
-    /// sibling hashes from leaf to root (each 32 bytes)
+    /// 32-byte sibling hashes from leaf to Merkle root, in display byte order.
     #[prost(bytes="vec", repeated, tag="4")]
     pub merkle_path: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
 }
-/// Also carries a rights refill (data_type RGB_RIGHTS_REFILL), sent with no SourceProof
-/// and psbt_output_amount 0.
+/// The RGB destination of a TRANSACTION (enclave RgbDestination). A rights
+/// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses only psbt_bytes,
+/// rgb_asset_id, fascia and parent_fascia.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedRgbPayload {
+    /// Destination operation index. The enclave does not read it.
     #[prost(uint64, tag="1")]
     pub operation_idx: u64,
+    /// Serialized PSBT to sign.
     #[prost(bytes="vec", tag="2")]
     pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
+    /// The enclave does not read it: the fascia gives the amount.
     #[prost(uint64, tag="3")]
     pub psbt_output_amount: u64,
+    /// RGB asset identifier of the transfer.
     #[prost(string, tag="4")]
     pub rgb_asset_id: ::prost::alloc::string::String,
+    /// Destination consignment. The enclave does not read it.
     #[prost(bytes="vec", tag="5")]
     pub consignment: ::prost::alloc::vec::Vec<u8>,
+    /// keccak256(consignment). The enclave does not read it.
     #[prost(bytes="vec", tag="6")]
     pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
     /// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
@@ -125,38 +145,47 @@ pub struct EnrichedRgbPayload {
     #[prost(bytes="vec", tag="10")]
     pub parent_fascia: ::prost::alloc::vec::Vec<u8>,
 }
-/// Listener -> Enclave (plain BTC: create_utxo / plain withdrawals). Dispatched
-/// by data_type BTC_UTXO. Carries no RGB consignment and no EVM correlation; the
-/// enclave authorises it solely against an operator-pinned output allowlist +
-/// amount cap (see enclave SignBtcRequest), so the listener supplies nothing the
-/// enclave must trust beyond the raw PSBT. Audit M-01 / #69.
+/// A plain-BTC PSBT (create_utxo / plain withdrawals) for data_type BTC_UTXO.
+/// The parent sends it as the enclave SignBtcRequest, which only the mint signer
+/// signs. The enclave authorises it from the PSBT alone: outputs that pay back to
+/// its own scripts, the BTC_MAX_UNOWNED_SATS budget, the BTC_MAX_TOTAL_SATS cap
+/// and the fee policy.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedBtcPayload {
+    /// Raw PSBT to sign.
     #[prost(bytes="vec", tag="1")]
     pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
 }
+/// The EVM destination of a TRANSACTION (enclave EvmDestination). A gas
+/// transaction (data_type EVM_GAS_TX) uses only call_data and unsigned_tx.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedEvmPayload {
+    /// ABI-encoded fundsOut or lzFundsOut call. For EVM_GAS_TX, an optional
+    /// digest that must equal keccak256(unsigned_tx).
     #[prost(bytes="vec", tag="1")]
     pub call_data: ::prost::alloc::vec::Vec<u8>,
+    /// Unix timestamp after which the signature is invalid.
     #[prost(uint64, tag="2")]
     pub deadline: u64,
+    /// EVM chain ID of the EIP-712 domain.
     #[prost(uint64, tag="3")]
     pub chain_id: u64,
+    /// 20-byte EIP-712 verifying contract address.
     #[prost(bytes="vec", tag="4")]
     pub proxy_contract: ::prost::alloc::vec::Vec<u8>,
+    /// Amount in call_data. The enclave checks that they match.
     #[prost(uint64, tag="5")]
     pub calldata_amount: u64,
+    /// Commission in call_data. The enclave does not read it.
     #[prost(uint64, tag="6")]
     pub calldata_commission: u64,
+    /// Sequential MultisigProxy nonce.
     #[prost(uint64, tag="7")]
     pub nonce: u64,
-    /// Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155), populated only for
-    /// the EVM_GAS_TX flow. The enclave decodes it, enforces the gas-tx shape
-    /// allowlist (chain id + GAS_TX_ALLOWED_TO destination, zero value), and
-    /// computes the signing digest itself — see enclave `SignRawDigestRequest`
-    /// and `networks::evm::gas_tx` (audit TEE-XC-09 / #68). For non-gas-tx flows
-    /// this is empty; `call_data` still carries the fundsOut calldata there.
+    /// Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155) for EVM_GAS_TX; empty
+    /// otherwise. The enclave decodes it, checks it against the gas-tx allowlist
+    /// that its image pins, and computes the digest it signs (see enclave
+    /// SignRawDigestRequest).
     #[prost(bytes="vec", tag="8")]
     pub unsigned_tx: ::prost::alloc::vec::Vec<u8>,
     /// lz_release, if set, signals that this is an lzFundsOutCall release and
@@ -164,9 +193,10 @@ pub struct EnrichedEvmPayload {
     /// TeeLzFundsOut digest derivation. Absent for direct fundsOutCall releases.
     #[prost(message, optional, tag="9")]
     pub lz_release: ::core::option::Option<LzReleaseParams>,
-    /// burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
-    /// The parent forwards it as enclave EvmDestination.burn_destination.
-    /// Absent for a legacy (V0) burn.
+    /// burn_destination is the preimage of the hash in the burn's burnReason
+    /// global (GS_BURN_REASON). The parent forwards it as enclave
+    /// EvmDestination.burn_destination. Absent for a V0 burn, whose burnReason
+    /// holds the EVM address itself.
     #[prost(message, optional, tag="10")]
     pub burn_destination: ::core::option::Option<BurnDestination>,
 }
@@ -183,7 +213,7 @@ pub struct BurnDestination {
     /// dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
     #[prost(uint32, tag="3")]
     pub dst_eid: u32,
-    /// recipient is the chain-native payee address, 1 to 32 bytes.
+    /// recipient is the chain-native payee address: 20 bytes for a direct fundsOut, 1 to 32 bytes for LayerZero.
     #[prost(bytes="vec", tag="4")]
     pub recipient: ::prost::alloc::vec::Vec<u8>,
 }
@@ -202,32 +232,37 @@ pub struct LzReleaseParams {
     #[prost(bytes="vec", tag="3")]
     pub recipient: ::prost::alloc::vec::Vec<u8>,
 }
-/// EnrichedCcdPayload carries the account-transaction hash the enclave signs
-/// with the governance Ed25519 key. The listener has already deserialized the
-/// unsigned transaction, re-derived and matched this hash, and verified the
-/// operation structure; the enclave routes to the Ed25519 key by dst_network_id.
+/// Concordium data. The parent refuses it: the enclave holds no Concordium key.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedCcdPayload {
-    /// 32-byte Concordium account-transaction hash to sign
+    /// 32-byte Concordium account-transaction hash.
     #[prost(bytes="vec", tag="1")]
     pub hash: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InitializeRequest {
+    /// Donor cloning secret for the enclave InitializeKey. Empty keeps any secret
+    /// loaded at boot. A KMS build refuses a non-empty value.
     #[prost(string, tag="1")]
     pub cloning_secret: ::prost::alloc::string::String,
 }
+/// Initialize returns no attestation and no public key. AttestedPublicKey
+/// returns the keys with their attestation.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InitializeResponse {
+    /// Always empty.
     #[prost(bytes="vec", tag="1")]
     pub attestation: ::prost::alloc::vec::Vec<u8>,
+    /// Always empty.
     #[prost(bytes="vec", tag="2")]
     pub public_key: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloneRequest {
+    /// The requester's NSM document from InitiateCloning.
     #[prost(bytes="vec", tag="1")]
     pub attestation: ::prost::alloc::vec::Vec<u8>,
+    /// 32-byte requester X25519 public key.
     #[prost(bytes="vec", tag="2")]
     pub encryption_pubkey: ::prost::alloc::vec::Vec<u8>,
     /// 20-byte EVM address that must match the donor.
@@ -239,6 +274,7 @@ pub struct CloneRequest {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloneResponse {
+    /// Seed sealed to the requester with X25519, HKDF and ChaCha20Poly1305.
     #[prost(bytes="vec", tag="1")]
     pub encrypted_seed: ::prost::alloc::vec::Vec<u8>,
     /// 32-byte donor ephemeral X25519 public key.
@@ -248,43 +284,46 @@ pub struct CloneResponse {
     #[prost(bytes="vec", tag="3")]
     pub donor_attestation: ::prost::alloc::vec::Vec<u8>,
 }
-// --- SPV: Bitcoin header sync ---
+// --- SPV: Bitcoin header chain of the enclave ---
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetLastSavedBlockRequest {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetLastSavedBlockResponse {
+    /// Height of the latest accepted header, or the checkpoint before any.
     #[prost(uint32, tag="1")]
     pub block_height: u32,
-    /// 32 bytes
+    /// 32-byte hash of that header or checkpoint, in internal byte order.
     #[prost(bytes="vec", tag="2")]
     pub block_hash: ::prost::alloc::vec::Vec<u8>,
 }
+/// The parent refuses SubmitHeaders, so it reads no SubmitHeadersRequest.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubmitHeadersRequest {
-    /// raw 80-byte Bitcoin headers (batch of up to ~500)
+    /// Raw 80-byte Bitcoin headers.
     #[prost(bytes="vec", repeated, tag="1")]
     pub headers: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
-    /// block number of the first header in this batch
+    /// Height of headers\[0\].
     #[prost(uint32, tag="2")]
     pub start_height: u32,
 }
+/// The parent refuses SubmitHeaders, so it sends no SubmitHeadersResponse.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubmitHeadersResponse {
-    /// enclave's latest block after processing
+    /// Height of the enclave's tip.
     #[prost(uint32, tag="1")]
     pub last_block_height: u32,
-    /// 32 bytes
+    /// 32-byte hash of that tip.
     #[prost(bytes="vec", tag="2")]
     pub last_block_hash: ::prost::alloc::vec::Vec<u8>,
-    /// how many from the batch were valid
+    /// Headers accepted from the batch.
     #[prost(uint32, tag="3")]
     pub headers_accepted: u32,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AttestedPublicKeyRequest {
-    /// MUST be 32 bytes; embedded in NSM doc
+    /// Exactly 32 bytes. The attestation document carries it.
     #[prost(bytes="vec", tag="1")]
     pub nonce: ::prost::alloc::vec::Vec<u8>,
 }
@@ -293,26 +332,28 @@ pub struct AttestedPublicKeyResponse {
     /// 20 bytes
     #[prost(bytes="vec", tag="1")]
     pub evm_address: ::prost::alloc::vec::Vec<u8>,
-    /// 64 bytes (X||Y) — ALSO present in attestation_doc.public_key
+    /// 64 bytes (X||Y). The attestation document's public_key holds it too.
     #[prost(bytes="vec", tag="2")]
     pub evm_uncompressed_pub: ::prost::alloc::vec::Vec<u8>,
     /// 4 bytes
     #[prost(bytes="vec", tag="5")]
     pub master_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    /// BIP-86 account xpub: m/86'/<coin>'/0'.
     #[prost(string, tag="6")]
     pub account_xpub_vanilla: ::prost::alloc::string::String,
+    /// RGB BIP-86 account xpub: m/86'/827166'/0' on mainnet, m/86'/827167'/0' on other networks.
     #[prost(string, tag="7")]
     pub account_xpub_colored: ::prost::alloc::string::String,
     /// COSE_Sign1 NSM doc (real) or raw CBOR (mock)
     #[prost(bytes="vec", tag="8")]
     pub attestation_doc: ::prost::alloc::vec::Vec<u8>,
-    /// Bridge config pinned at enclave boot (EVM_CHAIN_ID / BRIDGE_CONTRACT /
-    /// RGB_ASSET_ID). Zero/empty means "not configured". These are included in
-    /// the canonical bundle hashed into attestation.user_data so a verifier
-    /// can prove the enclave is provisioned for a specific chain/contract/asset.
+    /// Bridge config pinned at enclave boot (EVM_CHAIN_ID, EVM_PROXY_CONTRACT_ADDRESS,
+    /// RGB_ASSET_ID). Zero or empty means not set. The canonical bundle that
+    /// user_data commits includes them, so a verifier can check that the enclave
+    /// serves a specific chain, contract and asset.
     #[prost(uint64, tag="9")]
     pub chain_id: u64,
-    /// 20 bytes (zeros = unset)
+    /// 20-byte MultisigProxy address (zeros = unset)
     #[prost(bytes="vec", tag="10")]
     pub bridge_contract: ::prost::alloc::vec::Vec<u8>,
     #[prost(string, tag="11")]
@@ -323,7 +364,7 @@ pub struct AttestedPublicKeyResponse {
     /// 20 bytes — Ethereum address of gas TX key
     #[prost(bytes="vec", tag="13")]
     pub evm_gas_tx_address: ::prost::alloc::vec::Vec<u8>,
-    /// Policy bytes that attestation user_data commits
+    /// Policy bytes that attestation user_data commits with the key bundle
     #[prost(bytes="vec", tag="15")]
     pub attested_policy: ::prost::alloc::vec::Vec<u8>,
 }
