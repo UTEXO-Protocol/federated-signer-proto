@@ -449,9 +449,10 @@ type EvmSignData struct {
 	CallData []byte                 `protobuf:"bytes,1,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
 	Deadline uint64                 `protobuf:"varint,2,opt,name=deadline,proto3" json:"deadline,omitempty"`
 	Nonce    uint64                 `protobuf:"varint,3,opt,name=nonce,proto3" json:"nonce,omitempty"`
-	// burn_destination is the preimage of the burn's MS_BURN_RECIPIENT hash.
-	// The listener copies it to parent EnrichedEvmPayload.burn_destination.
-	// It cannot be rebuilt from call_data. Absent for a legacy (V0) burn.
+	// burn_destination is the preimage of the hash in the burn's burnReason
+	// global (GS_BURN_REASON). The listener copies it to parent
+	// EnrichedEvmPayload.burn_destination. It cannot be rebuilt from call_data.
+	// Absent for a V0 burn, whose burnReason holds the EVM address itself.
 	BurnDestination *BurnDestination `protobuf:"bytes,4,opt,name=burn_destination,json=burnDestination,proto3,oneof" json:"burn_destination,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -525,7 +526,7 @@ type BurnDestination struct {
 	DestinationChainId uint64 `protobuf:"varint,2,opt,name=destination_chain_id,json=destinationChainId,proto3" json:"destination_chain_id,omitempty"`
 	// dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
 	DstEid uint32 `protobuf:"varint,3,opt,name=dst_eid,json=dstEid,proto3" json:"dst_eid,omitempty"`
-	// recipient is the chain-native payee address, 1 to 32 bytes.
+	// recipient is the chain-native payee address: 20 bytes for a direct fundsOut, 1 to 32 bytes for LayerZero.
 	Recipient     []byte `protobuf:"bytes,4,opt,name=recipient,proto3" json:"recipient,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -593,7 +594,7 @@ type RgbSignData struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Unsigned mint or refill PSBT. rgb-lib strips its RGB data, so the signer reads that from fascia.
 	Psbt []byte `protobuf:"bytes,3,opt,name=psbt,proto3" json:"psbt,omitempty"`
-	// Mint consignment. Unused since rgb-lib f3975623: the mint signer reads fascia instead.
+	// Mint consignment. The mint signer does not read it: it reads the fascia.
 	Consignment []byte `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`
 	// Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
 	Fascia []byte `protobuf:"bytes,6,opt,name=fascia,proto3" json:"fascia,omitempty"`

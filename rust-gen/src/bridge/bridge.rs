@@ -14,7 +14,7 @@ pub struct SignRequest {
     /// for. The signer must return the signature from the node whose gas key recovers
     /// to this address, so the nonce account and the actual signer stay consistent
     /// (federated nodes hold different gas keys) — otherwise the tx is dropped and
-    /// shows up as "transaction not found" (#155). Empty on other paths.
+    /// shows up as "transaction not found". Empty on other paths.
     #[prost(bytes="vec", tag="5")]
     pub expected_signer: ::prost::alloc::vec::Vec<u8>,
 }

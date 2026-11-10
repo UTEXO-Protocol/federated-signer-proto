@@ -11,7 +11,7 @@ pub struct SignRequest {
     /// EVM_GAS_TX only: the 20-byte gas-key address the caller derived the tx nonce
     /// for. The federated signer returns the signature from the node whose gas key
     /// recovers to this address, so the nonce account and the actual signer stay
-    /// consistent (#155). Empty on other paths.
+    /// consistent. Empty on other paths.
     #[prost(bytes="vec", tag="4")]
     pub expected_signer: ::prost::alloc::vec::Vec<u8>,
 }
