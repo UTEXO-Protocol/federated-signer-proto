@@ -656,15 +656,15 @@ func (*EnclaveResponse_Limits) isEnclaveResponse_Response() {}
 
 type InitializeKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Empty seed and mnemonic generate a new mnemonic from enclave entropy.
-	// Non-empty = import raw 64-byte seed (requires `allow-seed-import` feature, testing only).
+	// Both empty: a KMS build (the mint signer) loads or creates its seed through KMS; other builds
+	// generate a new mnemonic from enclave entropy. Non-empty = import a raw 64-byte seed (`allow-seed-import`, testing only).
 	Seed []byte `protobuf:"bytes,1,opt,name=seed,proto3" json:"seed,omitempty"`
 	// BIP-39 mnemonic phrase (requires `allow-seed-import` feature, testing only).
 	// If non-empty, takes precedence over seed.
 	Mnemonic string `protobuf:"bytes,2,opt,name=mnemonic,proto3" json:"mnemonic,omitempty"`
-	// Donor-side cloning secret, delivered at runtime (NOT baked into the EIF, so
-	// it stays out of the PCRs). Optional: only set for enclaves that will serve
-	// GetClone. Empty = donor cloning disabled.
+	// Donor-side cloning secret, delivered at runtime (not in the EIF, so it stays
+	// out of the PCRs). Set it only on an enclave that serves GetClone. Empty keeps
+	// any secret loaded at boot. A KMS build refuses a non-empty value.
 	CloningSecret string `protobuf:"bytes,3,opt,name=cloning_secret,json=cloningSecret,proto3" json:"cloning_secret,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -726,10 +726,10 @@ type InitializeKeyResponse struct {
 	EvmAddress              []byte                 `protobuf:"bytes,1,opt,name=evm_address,json=evmAddress,proto3" json:"evm_address,omitempty"`                                               // 20 bytes: keccak256(uncompressed_pubkey[1..])[12..].
 	MasterFingerprint       []byte                 `protobuf:"bytes,4,opt,name=master_fingerprint,json=masterFingerprint,proto3" json:"master_fingerprint,omitempty"`                          // 4-byte BIP-32 master key fingerprint.
 	AccountXpubVanilla      string                 `protobuf:"bytes,5,opt,name=account_xpub_vanilla,json=accountXpubVanilla,proto3" json:"account_xpub_vanilla,omitempty"`                     // BIP-86 account xpub: m/86'/<coin>'/0'.
-	AccountXpubColored      string                 `protobuf:"bytes,6,opt,name=account_xpub_colored,json=accountXpubColored,proto3" json:"account_xpub_colored,omitempty"`                     // RGB BIP-86 account xpub: m/86'/827167'/0'.
+	AccountXpubColored      string                 `protobuf:"bytes,6,opt,name=account_xpub_colored,json=accountXpubColored,proto3" json:"account_xpub_colored,omitempty"`                     // RGB BIP-86 account xpub: m/86'/827166'/0' on mainnet, m/86'/827167'/0' on other networks.
 	EvmUncompressedPub      []byte                 `protobuf:"bytes,7,opt,name=evm_uncompressed_pub,json=evmUncompressedPub,proto3" json:"evm_uncompressed_pub,omitempty"`                     // 64-byte secp256k1 X || Y, without 0x04 prefix.
 	ChainId                 uint64                 `protobuf:"varint,8,opt,name=chain_id,json=chainId,proto3" json:"chain_id,omitempty"`                                                       // EVM chain ID pinned at enclave boot.
-	BridgeContract          []byte                 `protobuf:"bytes,9,opt,name=bridge_contract,json=bridgeContract,proto3" json:"bridge_contract,omitempty"`                                   // 20-byte bridge contract address pinned at enclave boot.
+	BridgeContract          []byte                 `protobuf:"bytes,9,opt,name=bridge_contract,json=bridgeContract,proto3" json:"bridge_contract,omitempty"`                                   // 20-byte MultisigProxy address (the EIP-712 verifying contract) pinned at enclave boot.
 	RgbAssetId              string                 `protobuf:"bytes,10,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`                                            // RGB asset identifier pinned at enclave boot.
 	EvmGasTxUncompressedPub []byte                 `protobuf:"bytes,11,opt,name=evm_gas_tx_uncompressed_pub,json=evmGasTxUncompressedPub,proto3" json:"evm_gas_tx_uncompressed_pub,omitempty"` // 64-byte gas transaction public key.
 	EvmGasTxAddress         []byte                 `protobuf:"bytes,12,opt,name=evm_gas_tx_address,json=evmGasTxAddress,proto3" json:"evm_gas_tx_address,omitempty"`                           // 20-byte Ethereum address of the gas transaction key.
@@ -878,10 +878,10 @@ type PublicKeysResponse struct {
 	EvmAddress              []byte                 `protobuf:"bytes,1,opt,name=evm_address,json=evmAddress,proto3" json:"evm_address,omitempty"`                                               // 20-byte Ethereum address of the primary signing key.
 	MasterFingerprint       []byte                 `protobuf:"bytes,4,opt,name=master_fingerprint,json=masterFingerprint,proto3" json:"master_fingerprint,omitempty"`                          // 4-byte BIP-32 master key fingerprint.
 	AccountXpubVanilla      string                 `protobuf:"bytes,5,opt,name=account_xpub_vanilla,json=accountXpubVanilla,proto3" json:"account_xpub_vanilla,omitempty"`                     // BIP-86 account xpub: m/86'/<coin>'/0'.
-	AccountXpubColored      string                 `protobuf:"bytes,6,opt,name=account_xpub_colored,json=accountXpubColored,proto3" json:"account_xpub_colored,omitempty"`                     // RGB BIP-86 account xpub: m/86'/827167'/0'.
+	AccountXpubColored      string                 `protobuf:"bytes,6,opt,name=account_xpub_colored,json=accountXpubColored,proto3" json:"account_xpub_colored,omitempty"`                     // RGB BIP-86 account xpub: m/86'/827166'/0' on mainnet, m/86'/827167'/0' on other networks.
 	EvmUncompressedPub      []byte                 `protobuf:"bytes,7,opt,name=evm_uncompressed_pub,json=evmUncompressedPub,proto3" json:"evm_uncompressed_pub,omitempty"`                     // 64-byte secp256k1 X || Y, without 0x04 prefix.
 	ChainId                 uint64                 `protobuf:"varint,8,opt,name=chain_id,json=chainId,proto3" json:"chain_id,omitempty"`                                                       // EVM chain ID pinned at enclave boot.
-	BridgeContract          []byte                 `protobuf:"bytes,9,opt,name=bridge_contract,json=bridgeContract,proto3" json:"bridge_contract,omitempty"`                                   // 20-byte bridge contract address pinned at enclave boot.
+	BridgeContract          []byte                 `protobuf:"bytes,9,opt,name=bridge_contract,json=bridgeContract,proto3" json:"bridge_contract,omitempty"`                                   // 20-byte MultisigProxy address (the EIP-712 verifying contract) pinned at enclave boot.
 	RgbAssetId              string                 `protobuf:"bytes,10,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`                                            // RGB asset identifier pinned at enclave boot.
 	EvmGasTxUncompressedPub []byte                 `protobuf:"bytes,11,opt,name=evm_gas_tx_uncompressed_pub,json=evmGasTxUncompressedPub,proto3" json:"evm_gas_tx_uncompressed_pub,omitempty"` // 64-byte gas transaction public key.
 	EvmGasTxAddress         []byte                 `protobuf:"bytes,12,opt,name=evm_gas_tx_address,json=evmGasTxAddress,proto3" json:"evm_gas_tx_address,omitempty"`                           // 20-byte Ethereum address of the gas transaction key.
@@ -1035,9 +1035,9 @@ func (x *GetAttestedPublicKeyRequest) GetNonce() []byte {
 
 type GetAttestedPublicKeyResponse struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	PublicKeys     *PublicKeysResponse    `protobuf:"bytes,1,opt,name=public_keys,json=publicKeys,proto3" json:"public_keys,omitempty"`             // Public-key bundle bound by the attestation.
-	AttestationDoc []byte                 `protobuf:"bytes,2,opt,name=attestation_doc,json=attestationDoc,proto3" json:"attestation_doc,omitempty"` // COSE_Sign1 NSM document, or raw CBOR in mock mode.
-	AttestedPolicy []byte                 `protobuf:"bytes,3,opt,name=attested_policy,json=attestedPolicy,proto3" json:"attested_policy,omitempty"` // Policy bytes that attestation user_data commits.
+	PublicKeys     *PublicKeysResponse    `protobuf:"bytes,1,opt,name=public_keys,json=publicKeys,proto3" json:"public_keys,omitempty"`             // Public-key bundle bound by the attestation. Unset until the keys exist.
+	AttestationDoc []byte                 `protobuf:"bytes,2,opt,name=attestation_doc,json=attestationDoc,proto3" json:"attestation_doc,omitempty"` // COSE_Sign1 NSM document, or raw CBOR in mock mode. No public key until the keys exist.
+	AttestedPolicy []byte                 `protobuf:"bytes,3,opt,name=attested_policy,json=attestedPolicy,proto3" json:"attested_policy,omitempty"` // Policy bytes that attestation user_data commits, with the key bundle once the keys exist.
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1232,11 +1232,11 @@ func (*SignRequest_RgbDestination) isSignRequest_DestinationNetwork() {}
 type EvmSource struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	TxHash         []byte                 `protobuf:"bytes,1,opt,name=tx_hash,json=txHash,proto3" json:"tx_hash,omitempty"`                          // 32-byte source EVM transaction hash.
-	EventValid     bool                   `protobuf:"varint,2,opt,name=event_valid,json=eventValid,proto3" json:"event_valid,omitempty"`             // Whether the listener validated the source EVM event.
-	EventFinalized bool                   `protobuf:"varint,3,opt,name=event_finalized,json=eventFinalized,proto3" json:"event_finalized,omitempty"` // Whether the source EVM event is finalized.
-	Token          []byte                 `protobuf:"bytes,4,opt,name=token,proto3" json:"token,omitempty"`                                          // 20-byte ERC-20 address; empty for native currency.
-	Recipient      []byte                 `protobuf:"bytes,5,opt,name=recipient,proto3" json:"recipient,omitempty"`                                  // 20-byte recipient address.
-	Commission     uint64                 `protobuf:"varint,6,opt,name=commission,proto3" json:"commission,omitempty"`                               // Commission reported by the source event.
+	EventValid     bool                   `protobuf:"varint,2,opt,name=event_valid,json=eventValid,proto3" json:"event_valid,omitempty"`             // Listener result. The enclave ignores it and reads the deposit log itself.
+	EventFinalized bool                   `protobuf:"varint,3,opt,name=event_finalized,json=eventFinalized,proto3" json:"event_finalized,omitempty"` // Listener result. The enclave ignores it and applies its own finality rule.
+	Token          []byte                 `protobuf:"bytes,4,opt,name=token,proto3" json:"token,omitempty"`                                          // 20-byte ERC-20 address; empty for native currency. The enclave does not read it.
+	Recipient      []byte                 `protobuf:"bytes,5,opt,name=recipient,proto3" json:"recipient,omitempty"`                                  // 20-byte recipient address. The enclave does not read it.
+	Commission     uint64                 `protobuf:"varint,6,opt,name=commission,proto3" json:"commission,omitempty"`                               // Commission reported by the source event. It must equal the deposit's tokenCommission.
 	// On-chain BridgeFundsIn.operationId of the source deposit, exactly 32 bytes.
 	// Required: the enclave binds the FundsIn log to it and refuses to sign
 	// without it. Not RgbDestination.operation_idx, which is a different id-space.
@@ -1326,12 +1326,12 @@ func (x *EvmSource) GetFundsInOperationId() []byte {
 
 type RgbSource struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	ConsignmentValid bool                   `protobuf:"varint,1,opt,name=consignment_valid,json=consignmentValid,proto3" json:"consignment_valid,omitempty"` // Listener-provided RGB validation result.
+	ConsignmentValid bool                   `protobuf:"varint,1,opt,name=consignment_valid,json=consignmentValid,proto3" json:"consignment_valid,omitempty"` // Listener result. The enclave ignores it and validates the consignment itself.
 	AssetId          string                 `protobuf:"bytes,3,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`                             // RGB asset identifier derived from the consignment.
 	Consignment      []byte                 `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`                                    // Raw RGB consignment bytes.
 	ConsignmentHash  []byte                 `protobuf:"bytes,5,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`     // keccak256(consignment).
 	MerkleProofs     []*MerkleProofEntry    `protobuf:"bytes,6,rep,name=merkle_proofs,json=merkleProofs,proto3" json:"merkle_proofs,omitempty"`              // SPV proofs for witness transactions.
-	Commission       uint64                 `protobuf:"varint,7,opt,name=commission,proto3" json:"commission,omitempty"`                                     // Commission reported by the source event.
+	Commission       uint64                 `protobuf:"varint,7,opt,name=commission,proto3" json:"commission,omitempty"`                                     // Commission reported by the source event. The enclave does not use it.
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1416,7 +1416,7 @@ type EvmDestination struct {
 	ChainId            uint64                 `protobuf:"varint,4,opt,name=chain_id,json=chainId,proto3" json:"chain_id,omitempty"`                                  // EVM chain ID used by the EIP-712 domain.
 	ProxyContract      []byte                 `protobuf:"bytes,5,opt,name=proxy_contract,json=proxyContract,proto3" json:"proxy_contract,omitempty"`                 // 20-byte EIP-712 verifying contract address.
 	CalldataAmount     uint64                 `protobuf:"varint,6,opt,name=calldata_amount,json=calldataAmount,proto3" json:"calldata_amount,omitempty"`             // Amount pre-extracted from call_data.
-	CalldataCommission uint64                 `protobuf:"varint,7,opt,name=calldata_commission,json=calldataCommission,proto3" json:"calldata_commission,omitempty"` // Commission pre-extracted from call_data.
+	CalldataCommission uint64                 `protobuf:"varint,7,opt,name=calldata_commission,json=calldataCommission,proto3" json:"calldata_commission,omitempty"` // Commission pre-extracted from call_data. The enclave does not read it.
 	// lz_release, if set, signals that this is an lzFundsOutCall release and
 	// carries the LZ-specific fields for TeeLzFundsOut digest derivation and
 	// crosscheck. Absent for direct fundsOutCall releases.
@@ -1534,7 +1534,7 @@ type BurnDestination struct {
 	DestinationChainId uint64 `protobuf:"varint,2,opt,name=destination_chain_id,json=destinationChainId,proto3" json:"destination_chain_id,omitempty"`
 	// dst_eid is the LayerZero endpoint id. 0 means a direct fundsOut.
 	DstEid uint32 `protobuf:"varint,3,opt,name=dst_eid,json=dstEid,proto3" json:"dst_eid,omitempty"`
-	// recipient is the chain-native payee address, 1 to 32 bytes.
+	// recipient is the chain-native payee address: 20 bytes for a direct fundsOut, 1 to 32 bytes for LayerZero.
 	Recipient     []byte `protobuf:"bytes,4,opt,name=recipient,proto3" json:"recipient,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1666,12 +1666,12 @@ func (x *LzReleaseParams) GetRecipient() []byte {
 
 type RgbDestination struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	OperationIdx     uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`               // Destination operation index.
+	OperationIdx     uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`               // Destination operation index. The enclave does not read it.
 	PsbtBytes        []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`                         // Serialized PSBT to sign.
-	PsbtOutputAmount uint64                 `protobuf:"varint,3,opt,name=psbt_output_amount,json=psbtOutputAmount,proto3" json:"psbt_output_amount,omitempty"` // Total non-change output amount.
+	PsbtOutputAmount uint64                 `protobuf:"varint,3,opt,name=psbt_output_amount,json=psbtOutputAmount,proto3" json:"psbt_output_amount,omitempty"` // Total non-change output amount. The enclave does not read it: the fascia gives the amount.
 	AssetId          string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`                               // RGB asset identifier associated with the transfer.
-	Consignment      []byte                 `protobuf:"bytes,5,opt,name=consignment,proto3" json:"consignment,omitempty"`                                      // Raw destination RGB consignment bytes.
-	ConsignmentHash  []byte                 `protobuf:"bytes,6,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`       // keccak256(consignment).
+	Consignment      []byte                 `protobuf:"bytes,5,opt,name=consignment,proto3" json:"consignment,omitempty"`                                      // Raw destination RGB consignment bytes. The enclave does not read it.
+	ConsignmentHash  []byte                 `protobuf:"bytes,6,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`       // keccak256(consignment). The enclave does not read it.
 	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
 	Fascia []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
@@ -1771,7 +1771,7 @@ type MerkleProofEntry struct {
 	Txid          []byte                 `protobuf:"bytes,1,opt,name=txid,proto3" json:"txid,omitempty"`                                   // 32-byte transaction ID in display byte order.
 	BlockHeight   uint32                 `protobuf:"varint,2,opt,name=block_height,json=blockHeight,proto3" json:"block_height,omitempty"` // Height of the block containing the transaction.
 	TxPosition    uint32                 `protobuf:"varint,3,opt,name=tx_position,json=txPosition,proto3" json:"tx_position,omitempty"`    // Transaction position in the block.
-	MerklePath    [][]byte               `protobuf:"bytes,4,rep,name=merkle_path,json=merklePath,proto3" json:"merkle_path,omitempty"`     // 32-byte sibling hashes from leaf to Merkle root.
+	MerklePath    [][]byte               `protobuf:"bytes,4,rep,name=merkle_path,json=merklePath,proto3" json:"merkle_path,omitempty"`     // 32-byte sibling hashes from leaf to Merkle root, in display byte order.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1840,9 +1840,9 @@ type EvmSignatureResponse struct {
 	// 0 or 1, not 27 or 28.
 	Signature []byte `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"`
 	// The request's call_data, unchanged. The enclave validates it as canonical
-	// ABI and signs the EIP-712 TeeFundsOut digest built from the validated
-	// fields; it never rewrites the calldata and never signs its keccak256. The
-	// caller submits these bytes on-chain with the signature.
+	// ABI and signs the EIP-712 digest built from the validated fields: TeeFundsOut
+	// on the direct route, TeeLzFundsOut when lz_release is set. It never rewrites
+	// the calldata or signs its keccak256. The caller submits it with the signature.
 	CallData      []byte `protobuf:"bytes,2,opt,name=call_data,json=callData,proto3" json:"call_data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1944,8 +1944,8 @@ func (x *SignedPsbtResponse) GetInputsSigned() uint32 {
 	return 0
 }
 
-// Plain-BTC PSBT signing (create_utxo / plain withdrawals). Distinct from the
-// bridge/RGB-send path (SignRequest): carries NO RGB consignment and NO EVM
+// Plain-BTC PSBT signing (create_utxo / plain withdrawals). Only the mint signer
+// signs it. Unlike SignRequest, it carries no RGB consignment and no EVM
 // correlation. The enclave authorises it from the PSBT, never from a listener
 // flag. It derives which outputs pay back to scripts it co-controls; the rest
 // must fit the BTC_MAX_UNOWNED_SATS budget. Total input value must fit the
@@ -1997,9 +1997,9 @@ func (x *SignBtcRequest) GetPsbtBytes() []byte {
 }
 
 // BFA mint wallet rights refill (data_type RGB_RIGHTS_REFILL): one mintRight in,
-// 2..255 mintRights out to the enclave's own revealed outputs, no tokens. It has no
-// source and no EVM deposit, so only the mint signer handles it, by shape alone, from
-// its fascia. Response is a SignedPsbtResponse.
+// MIN_REFILL_RIGHTS to MAX_REFILL_RIGHTS mintRights out to the enclave's own revealed
+// outputs, no tokens. It has no source and no EVM deposit, so only the mint signer
+// handles it, by shape alone, from its fascia. Response is a SignedPsbtResponse.
 type SignRightsRefillRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	PsbtBytes []byte                 `protobuf:"bytes,1,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`
@@ -2072,7 +2072,7 @@ func (x *SignRightsRefillRequest) GetParentFascia() []byte {
 
 type SignRawMessageRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Message       []byte                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"` // Arbitrary message wrapped and hashed using EIP-191 before signing.
+	Message       []byte                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"` // The enclave refuses this request in every build. It signs no raw message.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2116,7 +2116,7 @@ func (x *SignRawMessageRequest) GetMessage() []byte {
 
 type RawSignatureResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Signature     []byte                 `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"` // 65-byte Ethereum signature: r || s || v.
+	Signature     []byte                 `protobuf:"bytes,1,opt,name=signature,proto3" json:"signature,omitempty"` // Never sent: the enclave refuses SignRawMessage.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2160,7 +2160,7 @@ func (x *RawSignatureResponse) GetSignature() []byte {
 
 type SignRawDigestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Digest        []byte                 `protobuf:"bytes,1,opt,name=digest,proto3" json:"digest,omitempty"`                           // Optional; if set must equal keccak256(unsigned_tx), the hash the enclave signs.
+	Digest        []byte                 `protobuf:"bytes,1,opt,name=digest,proto3" json:"digest,omitempty"`                           // Optional; if set must equal keccak256(unsigned_tx), the hash the enclave signs. Only the burn signer answers this request.
 	UnsignedTx    []byte                 `protobuf:"bytes,2,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"` // Unsigned gas-tx preimage (EIP-1559 / legacy EIP-155). Required: the enclave checks its shape against the gas-tx allowlist.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2256,7 +2256,7 @@ func (x *RawDigestSignatureResponse) GetSignature() []byte {
 
 type InitiateCloningRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	CloningSecret    string                 `protobuf:"bytes,1,opt,name=cloning_secret,json=cloningSecret,proto3" json:"cloning_secret,omitempty"`            // Pre-shared operator secret, never sent to the donor.
+	CloningSecret    string                 `protobuf:"bytes,1,opt,name=cloning_secret,json=cloningSecret,proto3" json:"cloning_secret,omitempty"`            // Pre-shared operator secret, never sent to the donor. A KMS build refuses cloning.
 	ClusterPublicKey []byte                 `protobuf:"bytes,2,opt,name=cluster_public_key,json=clusterPublicKey,proto3" json:"cluster_public_key,omitempty"` // 20-byte EVM address of the intended donor.
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -2592,12 +2592,12 @@ func (*SetCloneResponse) Descriptor() ([]byte, []int) {
 
 type SubmitHeadersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Raw 80-byte Bitcoin headers (batch, contiguous, in ascending height order).
-	// Listener typically batches up to ~500 to keep gRPC messages small.
+	// Raw 80-byte Bitcoin headers, contiguous, in ascending height order. All or nothing.
+	// The parent's header sync sends them. Limits: max_headers_per_submit, max_headers_per_minute.
 	Headers [][]byte `protobuf:"bytes,1,rep,name=headers,proto3" json:"headers,omitempty"`
-	// Block height of headers[0]. Headers must connect to the enclave's stored
-	// chain (i.e. start_height == last_saved_height + 1) — except for the very
-	// first batch which connects to the compiled-in checkpoint.
+	// Block height of headers[0]: above the checkpoint and at most the tip + 1. The
+	// tip + 1 extends the chain. A lower start replaces at most MAX_REORG_DEPTH
+	// headers, and only with more work. An empty batch changes nothing.
 	StartHeight   uint32 `protobuf:"varint,2,opt,name=start_height,json=startHeight,proto3" json:"start_height,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2649,9 +2649,9 @@ func (x *SubmitHeadersRequest) GetStartHeight() uint32 {
 
 type SubmitHeadersResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
-	LastBlockHeight uint32                 `protobuf:"varint,1,opt,name=last_block_height,json=lastBlockHeight,proto3" json:"last_block_height,omitempty"` // enclave's tip after applying this batch
-	LastBlockHash   []byte                 `protobuf:"bytes,2,opt,name=last_block_hash,json=lastBlockHash,proto3" json:"last_block_hash,omitempty"`        // 32 bytes
-	HeadersAccepted uint32                 `protobuf:"varint,3,opt,name=headers_accepted,json=headersAccepted,proto3" json:"headers_accepted,omitempty"`   // number of headers from the batch that validated
+	LastBlockHeight uint32                 `protobuf:"varint,1,opt,name=last_block_height,json=lastBlockHeight,proto3" json:"last_block_height,omitempty"` // Height of the enclave's tip after this batch.
+	LastBlockHash   []byte                 `protobuf:"bytes,2,opt,name=last_block_hash,json=lastBlockHash,proto3" json:"last_block_hash,omitempty"`        // 32-byte hash of that tip, in internal byte order.
+	HeadersAccepted uint32                 `protobuf:"varint,3,opt,name=headers_accepted,json=headersAccepted,proto3" json:"headers_accepted,omitempty"`   // The batch length: a batch is all or nothing.
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -2745,8 +2745,8 @@ func (*GetLastSavedBlockRequest) Descriptor() ([]byte, []int) {
 
 type GetLastSavedBlockResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	BlockHeight   uint32                 `protobuf:"varint,1,opt,name=block_height,json=blockHeight,proto3" json:"block_height,omitempty"` // Height of the latest accepted header.
-	BlockHash     []byte                 `protobuf:"bytes,2,opt,name=block_hash,json=blockHash,proto3" json:"block_hash,omitempty"`        // 32-byte hash of the latest accepted header.
+	BlockHeight   uint32                 `protobuf:"varint,1,opt,name=block_height,json=blockHeight,proto3" json:"block_height,omitempty"` // Height of the latest accepted header, or the checkpoint before any.
+	BlockHash     []byte                 `protobuf:"bytes,2,opt,name=block_hash,json=blockHash,proto3" json:"block_hash,omitempty"`        // 32-byte hash of that header or checkpoint, in internal byte order.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2833,18 +2833,18 @@ func (*HealthRequest) Descriptor() ([]byte, []int) {
 
 type HealthResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// endpoints_set && key_loaded && spv_synced. The only field a caller needs;
-	// the rest are diagnostics for logs.
+	// endpoints_set && key_loaded, and on the burn signer also spv_synced. The
+	// only field a caller needs; the rest are diagnostics for logs.
 	Ready bool `protobuf:"varint,1,opt,name=ready,proto3" json:"ready,omitempty"`
 	// Signing key present, i.e. the phase state machine reached "active".
 	KeyLoaded bool `protobuf:"varint,2,opt,name=key_loaded,json=keyLoaded,proto3" json:"key_loaded,omitempty"`
-	// Header chain tip is recent enough that a signature would pass the same
-	// staleness gate signing applies. False while the chain is still catching up.
+	// The header chain passes the checks signing applies: a fresh tip and enough
+	// blocks above the checkpoint. A build without SPV reports true.
 	SpvSynced bool `protobuf:"varint,3,opt,name=spv_synced,json=spvSynced,proto3" json:"spv_synced,omitempty"`
-	// Phase name: "initial", "cloning", or "active".
+	// Phase name: "initial", "cloning" or "active". A KMS build has "initializing" in place of "cloning".
 	Phase string `protobuf:"bytes,4,opt,name=phase,proto3" json:"phase,omitempty"`
-	// Height of the latest accepted header (the compiled-in checkpoint height
-	// when no headers have been accepted yet).
+	// Height of the latest accepted header, or the compiled-in checkpoint height
+	// before any. A build without SPV reports 0 in this and the other spv_ numbers.
 	SpvTipHeight uint32 `protobuf:"varint,5,opt,name=spv_tip_height,json=spvTipHeight,proto3" json:"spv_tip_height,omitempty"`
 	// Block timestamp of that header.
 	SpvTipTime uint32 `protobuf:"varint,6,opt,name=spv_tip_time,json=spvTipTime,proto3" json:"spv_tip_time,omitempty"`
@@ -2955,7 +2955,7 @@ func (x *HealthResponse) GetEndpointsSet() bool {
 // The time, memory and size limits. The operator can change them at run time,
 // and a change needs no new image. Each limit only sets when the enclave refuses
 // a request or how long it waits. The attestation does not cover these values.
-// docs/runtime-limits.md has the rules.
+// enclave-signer docs/runtime-limits.md has the rules.
 type Limits struct {
 	state                    protoimpl.MessageState `protogen:"open.v1"`
 	TotalRequestTimeoutSecs  uint64                 `protobuf:"varint,1,opt,name=total_request_timeout_secs,json=totalRequestTimeoutSecs,proto3" json:"total_request_timeout_secs,omitempty"`
@@ -3358,16 +3358,16 @@ func (x *LimitsResponse) GetImage() *Limits {
 // value requires it empty.
 type SetEndpointsRequest struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
-	ElectrumUrl           string                 `protobuf:"bytes,1,opt,name=electrum_url,json=electrumUrl,proto3" json:"electrum_url,omitempty"`                                   // ssl://host:port or tcp://host:port.
+	ElectrumUrl           string                 `protobuf:"bytes,1,opt,name=electrum_url,json=electrumUrl,proto3" json:"electrum_url,omitempty"`                                   // ssl://host:port (Electrum) or https://host[:port] (Esplora). A release image refuses tcp:// and http://.
 	EvmRpcHost            string                 `protobuf:"bytes,2,opt,name=evm_rpc_host,json=evmRpcHost,proto3" json:"evm_rpc_host,omitempty"`                                    // TLS name of the EVM RPC. No scheme, path or port.
 	EvmRpcCaDer           []byte                 `protobuf:"bytes,3,opt,name=evm_rpc_ca_der,json=evmRpcCaDer,proto3" json:"evm_rpc_ca_der,omitempty"`                               // DER of the only CA the EVM RPC TLS trusts.
 	EvmRpcTlsPort         uint32                 `protobuf:"varint,4,opt,name=evm_rpc_tls_port,json=evmRpcTlsPort,proto3" json:"evm_rpc_tls_port,omitempty"`                        // TLS port of the EVM RPC, 1-65535.
 	KmsKeyArn             string                 `protobuf:"bytes,5,opt,name=kms_key_arn,json=kmsKeyArn,proto3" json:"kms_key_arn,omitempty"`                                       // Full ARN of the KMS key that wraps the seed.
 	KmsRegion             string                 `protobuf:"bytes,6,opt,name=kms_region,json=kmsRegion,proto3" json:"kms_region,omitempty"`                                         // AWS region of the KMS key.
 	KmsSeedId             string                 `protobuf:"bytes,7,opt,name=kms_seed_id,json=kmsSeedId,proto3" json:"kms_seed_id,omitempty"`                                       // Name of the seed object the parent stores.
-	KmsExpectedEvmAddress string                 `protobuf:"bytes,8,opt,name=kms_expected_evm_address,json=kmsExpectedEvmAddress,proto3" json:"kms_expected_evm_address,omitempty"` // 20-byte hex EVM address the seed must give. Empty: none.
-	// Absolute HTTP path, e.g. /v3/<API_KEY>. Empty means /. No query or fragment.
-	// May contain credentials: do not log it or publish it in attestation data.
+	KmsExpectedEvmAddress string                 `protobuf:"bytes,8,opt,name=kms_expected_evm_address,json=kmsExpectedEvmAddress,proto3" json:"kms_expected_evm_address,omitempty"` // 20-byte hex EVM address the seed must give. Empty: create a seed; a saved one is refused.
+	// Absolute ASCII path, e.g. /v3/<API_KEY>. Empty means /. Only letters, digits and /-._~: no authority,
+	// query, fragment, escape or dot segment. May contain credentials: it is not logged or attested.
 	EvmRpcPath    string `protobuf:"bytes,9,opt,name=evm_rpc_path,json=evmRpcPath,proto3" json:"evm_rpc_path,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
