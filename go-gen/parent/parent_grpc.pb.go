@@ -44,7 +44,7 @@ const (
 type ParentServiceClient interface {
 	// Maps the request by common.data_type to one enclave request: TRANSACTION to
 	// Sign, EVM_GAS_TX to SignRawDigest, BTC_UTXO to SignBtc, RGB_RIGHTS_REFILL to
-	// SignRightsRefill. The parent refuses other data types and Concordium data.
+	// SignRightsRefill. The parent refuses other data types.
 	// The enclave validates each request itself.
 	Sign(ctx context.Context, in *SignRequest, opts ...grpc.CallOption) (*signer.SignatureResponse, error)
 	// Returns the 64-byte gas-tx public key for data_type EVM_GAS_TX. The parent
@@ -161,7 +161,7 @@ func (c *parentServiceClient) AttestedPublicKey(ctx context.Context, in *Atteste
 type ParentServiceServer interface {
 	// Maps the request by common.data_type to one enclave request: TRANSACTION to
 	// Sign, EVM_GAS_TX to SignRawDigest, BTC_UTXO to SignBtc, RGB_RIGHTS_REFILL to
-	// SignRightsRefill. The parent refuses other data types and Concordium data.
+	// SignRightsRefill. The parent refuses other data types.
 	// The enclave validates each request itself.
 	Sign(context.Context, *SignRequest) (*signer.SignatureResponse, error)
 	// Returns the 64-byte gas-tx public key for data_type EVM_GAS_TX. The parent

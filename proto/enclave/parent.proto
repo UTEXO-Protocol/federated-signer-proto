@@ -16,7 +16,7 @@ option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/par
 service ParentService {
   // Maps the request by common.data_type to one enclave request: TRANSACTION to
   // Sign, EVM_GAS_TX to SignRawDigest, BTC_UTXO to SignBtc, RGB_RIGHTS_REFILL to
-  // SignRightsRefill. The parent refuses other data types and Concordium data.
+  // SignRightsRefill. The parent refuses other data types.
   // The enclave validates each request itself.
   rpc Sign(SignRequest) returns (signer.SignatureResponse);
 
@@ -51,6 +51,10 @@ service ParentService {
 }
 
 message SignRequest {
+  // 6 is reserved. Do not use it.
+  reserved 6;
+  reserved "ccd_data";
+
   signer.SignRequest common = 1;
   // Required for TRANSACTION. Refused for RGB_RIGHTS_REFILL. EVM_GAS_TX and
   // BTC_UTXO do not read it.
@@ -59,7 +63,6 @@ message SignRequest {
     EnrichedEvmPayload evm_data = 3;
     EnrichedRgbPayload rgb_data = 4;
     EnrichedBtcPayload btc_data = 5;
-    EnrichedCcdPayload ccd_data = 6; // Refused: the enclave signs no Concordium operation.
   }
 }
 
@@ -76,8 +79,10 @@ message SourceProof {
   oneof chain {
     EvmSource evm = 10;
     RgbSource rgb = 11;
-    CcdSource ccd = 12; // Refused: the enclave signs no Concordium operation.
   }
+  // 12 is reserved. Do not use it.
+  reserved 12;
+  reserved "ccd";
 }
 
 message EvmSource {
@@ -98,11 +103,6 @@ message RgbSource {
   reserved "mint_ancestors";
 }
 
-// A Concordium source. The parent refuses it.
-message CcdSource {
-  bytes tx_hash = 1; // Concordium transaction hash (32 bytes)
-}
-
 // Proof that a Bitcoin transaction is in a block. The parent passes it to the
 // enclave unchanged.
 message MerkleProofEntry {
@@ -116,12 +116,11 @@ message MerkleProofEntry {
 // refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses only psbt_bytes,
 // rgb_asset_id, fascia and parent_fascia.
 message EnrichedRgbPayload {
-  uint64 operation_idx = 1; // Destination operation index. The enclave does not read it.
+  // 1, 3, 5 and 6 are reserved. Do not use them.
+  reserved 1, 3, 5, 6;
+  reserved "operation_idx", "psbt_output_amount", "consignment", "consignment_hash";
   bytes psbt_bytes = 2; // Serialized PSBT to sign.
-  uint64 psbt_output_amount = 3; // The enclave does not read it: the fascia gives the amount.
   string rgb_asset_id = 4; // RGB asset identifier of the transfer.
-  bytes consignment = 5; // Destination consignment. The enclave does not read it.
-  bytes consignment_hash = 6; // keccak256(consignment). The enclave does not read it.
   // 7 is reserved. Do not use it.
   reserved 7;
   reserved "mint_ancestors";
@@ -194,11 +193,6 @@ message LzReleaseParams {
   uint64 min_amount_ld = 2;
   // recipient is the 32-byte padded destination address on the target chain.
   bytes recipient = 3;
-}
-
-// Concordium data. The parent refuses it: the enclave holds no Concordium key.
-message EnrichedCcdPayload {
-  bytes hash = 1; // 32-byte Concordium account-transaction hash.
 }
 
 message InitializeRequest {

@@ -8,7 +8,7 @@ pub struct SignRequest {
     /// BTC_UTXO do not read it.
     #[prost(message, optional, tag="2")]
     pub source: ::core::option::Option<SourceProof>,
-    #[prost(oneof="sign_request::Data", tags="3, 4, 5, 6")]
+    #[prost(oneof="sign_request::Data", tags="3, 4, 5")]
     pub data: ::core::option::Option<sign_request::Data>,
 }
 /// Nested message and enum types in `SignRequest`.
@@ -21,9 +21,6 @@ pub mod sign_request {
         RgbData(super::EnrichedRgbPayload),
         #[prost(message, tag="5")]
         BtcData(super::EnrichedBtcPayload),
-        /// Refused: the enclave signs no Concordium operation.
-        #[prost(message, tag="6")]
-        CcdData(super::EnrichedCcdPayload),
     }
 }
 /// The source event of a TRANSACTION, as the listener reports it.
@@ -47,7 +44,7 @@ pub struct SourceProof {
     /// Listener result. The enclave ignores it and applies its own finality rule.
     #[prost(bool, tag="6")]
     pub finalized: bool,
-    #[prost(oneof="source_proof::Chain", tags="10, 11, 12")]
+    #[prost(oneof="source_proof::Chain", tags="10, 11")]
     pub chain: ::core::option::Option<source_proof::Chain>,
 }
 /// Nested message and enum types in `SourceProof`.
@@ -58,9 +55,6 @@ pub mod source_proof {
         Evm(super::EvmSource),
         #[prost(message, tag="11")]
         Rgb(super::RgbSource),
-        /// Refused: the enclave signs no Concordium operation.
-        #[prost(message, tag="12")]
-        Ccd(super::CcdSource),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -91,13 +85,6 @@ pub struct RgbSource {
     #[prost(message, repeated, tag="5")]
     pub merkle_proofs: ::prost::alloc::vec::Vec<MerkleProofEntry>,
 }
-/// A Concordium source. The parent refuses it.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CcdSource {
-    /// Concordium transaction hash (32 bytes)
-    #[prost(bytes="vec", tag="1")]
-    pub tx_hash: ::prost::alloc::vec::Vec<u8>,
-}
 /// Proof that a Bitcoin transaction is in a block. The parent passes it to the
 /// enclave unchanged.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -120,24 +107,12 @@ pub struct MerkleProofEntry {
 /// rgb_asset_id, fascia and parent_fascia.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedRgbPayload {
-    /// Destination operation index. The enclave does not read it.
-    #[prost(uint64, tag="1")]
-    pub operation_idx: u64,
     /// Serialized PSBT to sign.
     #[prost(bytes="vec", tag="2")]
     pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
-    /// The enclave does not read it: the fascia gives the amount.
-    #[prost(uint64, tag="3")]
-    pub psbt_output_amount: u64,
     /// RGB asset identifier of the transfer.
     #[prost(string, tag="4")]
     pub rgb_asset_id: ::prost::alloc::string::String,
-    /// Destination consignment. The enclave does not read it.
-    #[prost(bytes="vec", tag="5")]
-    pub consignment: ::prost::alloc::vec::Vec<u8>,
-    /// keccak256(consignment). The enclave does not read it.
-    #[prost(bytes="vec", tag="6")]
-    pub consignment_hash: ::prost::alloc::vec::Vec<u8>,
     /// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
     #[prost(bytes="vec", tag="9")]
     pub fascia: ::prost::alloc::vec::Vec<u8>,
@@ -231,13 +206,6 @@ pub struct LzReleaseParams {
     /// recipient is the 32-byte padded destination address on the target chain.
     #[prost(bytes="vec", tag="3")]
     pub recipient: ::prost::alloc::vec::Vec<u8>,
-}
-/// Concordium data. The parent refuses it: the enclave holds no Concordium key.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct EnrichedCcdPayload {
-    /// 32-byte Concordium account-transaction hash.
-    #[prost(bytes="vec", tag="1")]
-    pub hash: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InitializeRequest {
