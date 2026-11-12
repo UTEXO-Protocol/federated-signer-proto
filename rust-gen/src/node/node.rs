@@ -26,12 +26,14 @@ pub mod source_proof {
         Ccd(super::CcdSource),
     }
 }
-/// tx_hash only, by design: the node resolves BridgeFundsIn.operationId from its
-/// own indexed evm_events row, so a caller cannot choose what the enclave binds.
+/// Identifies a BridgeFundsIn deposit in the node's finalized event index.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EvmSource {
     #[prost(string, tag="1")]
     pub tx_hash: ::prost::alloc::string::String,
+    /// BridgeFundsIn.operationId, exactly 32 bytes. Required for transactions with multiple deposits.
+    #[prost(bytes="vec", tag="3")]
+    pub funds_in_operation_id: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RgbSource {
