@@ -1239,7 +1239,7 @@ type EvmSource struct {
 	Commission     uint64                 `protobuf:"varint,6,opt,name=commission,proto3" json:"commission,omitempty"`                               // Commission reported by the source event. It must equal the deposit's tokenCommission.
 	// On-chain BridgeFundsIn.operationId of the source deposit, exactly 32 bytes.
 	// Required: the enclave binds the FundsIn log to it and refuses to sign
-	// without it. Not RgbDestination.operation_idx, which is a different id-space.
+	// without it.
 	FundsInOperationId []byte `protobuf:"bytes,7,opt,name=funds_in_operation_id,json=fundsInOperationId,proto3" json:"funds_in_operation_id,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -1665,13 +1665,9 @@ func (x *LzReleaseParams) GetRecipient() []byte {
 }
 
 type RgbDestination struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	OperationIdx     uint64                 `protobuf:"varint,1,opt,name=operation_idx,json=operationIdx,proto3" json:"operation_idx,omitempty"`               // Destination operation index. The enclave does not read it.
-	PsbtBytes        []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`                         // Serialized PSBT to sign.
-	PsbtOutputAmount uint64                 `protobuf:"varint,3,opt,name=psbt_output_amount,json=psbtOutputAmount,proto3" json:"psbt_output_amount,omitempty"` // Total non-change output amount. The enclave does not read it: the fascia gives the amount.
-	AssetId          string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`                               // RGB asset identifier associated with the transfer.
-	Consignment      []byte                 `protobuf:"bytes,5,opt,name=consignment,proto3" json:"consignment,omitempty"`                                      // Raw destination RGB consignment bytes. The enclave does not read it.
-	ConsignmentHash  []byte                 `protobuf:"bytes,6,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`       // keccak256(consignment). The enclave does not read it.
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PsbtBytes []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"` // Serialized PSBT to sign.
+	AssetId   string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`       // RGB asset identifier associated with the transfer.
 	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
 	Fascia []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
@@ -1710,13 +1706,6 @@ func (*RgbDestination) Descriptor() ([]byte, []int) {
 	return file_enclave_enclave_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *RgbDestination) GetOperationIdx() uint64 {
-	if x != nil {
-		return x.OperationIdx
-	}
-	return 0
-}
-
 func (x *RgbDestination) GetPsbtBytes() []byte {
 	if x != nil {
 		return x.PsbtBytes
@@ -1724,32 +1713,11 @@ func (x *RgbDestination) GetPsbtBytes() []byte {
 	return nil
 }
 
-func (x *RgbDestination) GetPsbtOutputAmount() uint64 {
-	if x != nil {
-		return x.PsbtOutputAmount
-	}
-	return 0
-}
-
 func (x *RgbDestination) GetAssetId() string {
 	if x != nil {
 		return x.AssetId
 	}
 	return ""
-}
-
-func (x *RgbDestination) GetConsignment() []byte {
-	if x != nil {
-		return x.Consignment
-	}
-	return nil
-}
-
-func (x *RgbDestination) GetConsignmentHash() []byte {
-	if x != nil {
-		return x.ConsignmentHash
-	}
-	return nil
 }
 
 func (x *RgbDestination) GetFascia() []byte {
@@ -3695,18 +3663,14 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x0fLzReleaseParams\x12\x17\n" +
 	"\adst_eid\x18\x01 \x01(\rR\x06dstEid\x12\"\n" +
 	"\rmin_amount_ld\x18\x02 \x01(\x04R\vminAmountLd\x12\x1c\n" +
-	"\trecipient\x18\x03 \x01(\fR\trecipient\"\xd0\x02\n" +
-	"\x0eRgbDestination\x12#\n" +
-	"\roperation_idx\x18\x01 \x01(\x04R\foperationIdx\x12\x1d\n" +
+	"\trecipient\x18\x03 \x01(\fR\trecipient\"\x8a\x02\n" +
+	"\x0eRgbDestination\x12\x1d\n" +
 	"\n" +
-	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12,\n" +
-	"\x12psbt_output_amount\x18\x03 \x01(\x04R\x10psbtOutputAmount\x12\x19\n" +
-	"\basset_id\x18\x04 \x01(\tR\aassetId\x12 \n" +
-	"\vconsignment\x18\x05 \x01(\fR\vconsignment\x12)\n" +
-	"\x10consignment_hash\x18\x06 \x01(\fR\x0fconsignmentHash\x12\x16\n" +
+	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12\x19\n" +
+	"\basset_id\x18\x04 \x01(\tR\aassetId\x12\x16\n" +
 	"\x06fascia\x18\t \x01(\fR\x06fascia\x12#\n" +
 	"\rparent_fascia\x18\n" +
-	" \x01(\fR\fparentFasciaJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\x0emint_ancestorsR\vparent_psbt\"\x8b\x01\n" +
+	" \x01(\fR\fparentFasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\x0emint_ancestorsR\vparent_psbt\"\x8b\x01\n" +
 	"\x10MerkleProofEntry\x12\x12\n" +
 	"\x04txid\x18\x01 \x01(\fR\x04txid\x12!\n" +
 	"\fblock_height\x18\x02 \x01(\rR\vblockHeight\x12\x1f\n" +
