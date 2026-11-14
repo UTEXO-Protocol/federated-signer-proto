@@ -38,7 +38,7 @@ pub struct SourceProof {
     /// Must equal an EVM deposit's tokenCommission. Not used for an RGB source.
     #[prost(uint64, tag="4")]
     pub commission: u64,
-    /// Hex address, or the RGB invoice of an EVM deposit. The enclave does not read it.
+    /// An EVM deposit's destinationAddress, which is empty for an RGB deposit. Not used for an RGB source. The enclave does not read it.
     #[prost(string, tag="5")]
     pub recipient: ::prost::alloc::string::String,
     /// Listener result. The enclave ignores it and applies its own finality rule.
