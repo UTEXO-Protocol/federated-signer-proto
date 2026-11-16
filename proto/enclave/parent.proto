@@ -73,7 +73,7 @@ message SourceProof {
   string token = 2; // Hex ERC-20 address of an EVM source. The enclave does not read it.
   uint64 amount = 3; // Amount of the enclave SignRequest. Must equal an EVM deposit's amount. Not used for an RGB source.
   uint64 commission = 4; // Must equal an EVM deposit's tokenCommission. Not used for an RGB source.
-  string recipient = 5; // Hex address, or the RGB invoice of an EVM deposit. The enclave does not read it.
+  string recipient = 5; // An EVM deposit's destinationAddress, which is empty for an RGB deposit. Not used for an RGB source. The enclave does not read it.
   bool finalized = 6; // Listener result. The enclave ignores it and applies its own finality rule.
 
   oneof chain {

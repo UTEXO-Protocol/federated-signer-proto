@@ -149,7 +149,7 @@ type SourceProof struct {
 	Token           string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`                                               // Hex ERC-20 address of an EVM source. The enclave does not read it.
 	Amount          uint64                 `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`                                            // Amount of the enclave SignRequest. Must equal an EVM deposit's amount. Not used for an RGB source.
 	Commission      uint64                 `protobuf:"varint,4,opt,name=commission,proto3" json:"commission,omitempty"`                                    // Must equal an EVM deposit's tokenCommission. Not used for an RGB source.
-	Recipient       string                 `protobuf:"bytes,5,opt,name=recipient,proto3" json:"recipient,omitempty"`                                       // Hex address, or the RGB invoice of an EVM deposit. The enclave does not read it.
+	Recipient       string                 `protobuf:"bytes,5,opt,name=recipient,proto3" json:"recipient,omitempty"`                                       // An EVM deposit's destinationAddress, which is empty for an RGB deposit. Not used for an RGB source. The enclave does not read it.
 	Finalized       bool                   `protobuf:"varint,6,opt,name=finalized,proto3" json:"finalized,omitempty"`                                      // Listener result. The enclave ignores it and applies its own finality rule.
 	// Types that are valid to be assigned to Chain:
 	//
