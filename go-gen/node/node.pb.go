@@ -605,9 +605,7 @@ type RgbSignData struct {
 	// Mint consignment. The mint signer does not read it: it reads the fascia.
 	Consignment []byte `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`
 	// Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
-	Fascia []byte `protobuf:"bytes,6,opt,name=fascia,proto3" json:"fascia,omitempty"`
-	// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
-	ParentFascia  []byte `protobuf:"bytes,7,opt,name=parent_fascia,json=parentFascia,proto3" json:"parent_fascia,omitempty"`
+	Fascia        []byte `protobuf:"bytes,6,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -659,13 +657,6 @@ func (x *RgbSignData) GetConsignment() []byte {
 func (x *RgbSignData) GetFascia() []byte {
 	if x != nil {
 		return x.Fascia
-	}
-	return nil
-}
-
-func (x *RgbSignData) GetParentFascia() []byte {
-	if x != nil {
-		return x.ParentFascia
 	}
 	return nil
 }
@@ -769,12 +760,11 @@ const file_node_node_proto_rawDesc = "" +
 	"\aversion\x18\x01 \x01(\rR\aversion\x120\n" +
 	"\x14destination_chain_id\x18\x02 \x01(\x04R\x12destinationChainId\x12\x17\n" +
 	"\adst_eid\x18\x03 \x01(\rR\x06dstEid\x12\x1c\n" +
-	"\trecipient\x18\x04 \x01(\fR\trecipient\"\xbe\x01\n" +
+	"\trecipient\x18\x04 \x01(\fR\trecipient\"\xae\x01\n" +
 	"\vRgbSignData\x12\x12\n" +
 	"\x04psbt\x18\x03 \x01(\fR\x04psbt\x12 \n" +
 	"\vconsignment\x18\x04 \x01(\fR\vconsignment\x12\x16\n" +
-	"\x06fascia\x18\x06 \x01(\fR\x06fascia\x12#\n" +
-	"\rparent_fascia\x18\a \x01(\fR\fparentFasciaJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x05\x10\x06R\roperation_idxR\x0emint_ancestorsR\vparent_psbt\"B\n" +
+	"\x06fascia\x18\x06 \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x05\x10\x06J\x04\b\a\x10\bR\roperation_idxR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia\"B\n" +
 	"\vCcdSignData\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\fR\x04hash\x12\x1f\n" +
 	"\vunsigned_tx\x18\x02 \x01(\fR\n" +

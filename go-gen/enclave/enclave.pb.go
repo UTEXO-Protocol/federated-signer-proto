@@ -1669,9 +1669,7 @@ type RgbDestination struct {
 	PsbtBytes []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"` // Serialized PSBT to sign.
 	AssetId   string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`       // RGB asset identifier associated with the transfer.
 	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
-	Fascia []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
-	// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
-	ParentFascia  []byte `protobuf:"bytes,10,opt,name=parent_fascia,json=parentFascia,proto3" json:"parent_fascia,omitempty"`
+	Fascia        []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1723,13 +1721,6 @@ func (x *RgbDestination) GetAssetId() string {
 func (x *RgbDestination) GetFascia() []byte {
 	if x != nil {
 		return x.Fascia
-	}
-	return nil
-}
-
-func (x *RgbDestination) GetParentFascia() []byte {
-	if x != nil {
-		return x.ParentFascia
 	}
 	return nil
 }
@@ -1973,9 +1964,7 @@ type SignRightsRefillRequest struct {
 	PsbtBytes []byte                 `protobuf:"bytes,1,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`
 	AssetId   string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`
 	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
-	Fascia []byte `protobuf:"bytes,6,opt,name=fascia,proto3" json:"fascia,omitempty"`
-	// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
-	ParentFascia  []byte `protobuf:"bytes,7,opt,name=parent_fascia,json=parentFascia,proto3" json:"parent_fascia,omitempty"`
+	Fascia        []byte `protobuf:"bytes,6,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2027,13 +2016,6 @@ func (x *SignRightsRefillRequest) GetAssetId() string {
 func (x *SignRightsRefillRequest) GetFascia() []byte {
 	if x != nil {
 		return x.Fascia
-	}
-	return nil
-}
-
-func (x *SignRightsRefillRequest) GetParentFascia() []byte {
-	if x != nil {
-		return x.ParentFascia
 	}
 	return nil
 }
@@ -3663,14 +3645,13 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x0fLzReleaseParams\x12\x17\n" +
 	"\adst_eid\x18\x01 \x01(\rR\x06dstEid\x12\"\n" +
 	"\rmin_amount_ld\x18\x02 \x01(\x04R\vminAmountLd\x12\x1c\n" +
-	"\trecipient\x18\x03 \x01(\fR\trecipient\"\x8a\x02\n" +
+	"\trecipient\x18\x03 \x01(\fR\trecipient\"\xfa\x01\n" +
 	"\x0eRgbDestination\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12\x19\n" +
 	"\basset_id\x18\x04 \x01(\tR\aassetId\x12\x16\n" +
-	"\x06fascia\x18\t \x01(\fR\x06fascia\x12#\n" +
-	"\rparent_fascia\x18\n" +
-	" \x01(\fR\fparentFasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\x0emint_ancestorsR\vparent_psbt\"\x8b\x01\n" +
+	"\x06fascia\x18\t \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
+	"\x10\vR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia\"\x8b\x01\n" +
 	"\x10MerkleProofEntry\x12\x12\n" +
 	"\x04txid\x18\x01 \x01(\fR\x04txid\x12!\n" +
 	"\fblock_height\x18\x02 \x01(\rR\vblockHeight\x12\x1f\n" +
@@ -3687,13 +3668,12 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\rinputs_signed\x18\x02 \x01(\rR\finputsSigned\"/\n" +
 	"\x0eSignBtcRequest\x12\x1d\n" +
 	"\n" +
-	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xce\x01\n" +
+	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xbe\x01\n" +
 	"\x17SignRightsRefillRequest\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\x12\x19\n" +
 	"\basset_id\x18\x04 \x01(\tR\aassetId\x12\x16\n" +
-	"\x06fascia\x18\x06 \x01(\fR\x06fascia\x12#\n" +
-	"\rparent_fascia\x18\a \x01(\fR\fparentFasciaJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06R\vconsignmentR\x10consignment_hashR\vparent_psbt\"1\n" +
+	"\x06fascia\x18\x06 \x01(\fR\x06fasciaJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\a\x10\bR\vconsignmentR\x10consignment_hashR\vparent_psbtR\rparent_fascia\"1\n" +
 	"\x15SignRawMessageRequest\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\fR\amessage\"4\n" +
 	"\x14RawSignatureResponse\x12\x1c\n" +

@@ -115,9 +115,6 @@ pub struct RgbSignData {
     /// Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
     #[prost(bytes="vec", tag="6")]
     pub fascia: ::prost::alloc::vec::Vec<u8>,
-    /// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
-    #[prost(bytes="vec", tag="7")]
-    pub parent_fascia: ::prost::alloc::vec::Vec<u8>,
 }
 /// CcdSignData carries the Concordium account-transaction to be signed by
 /// the governance account (M-of-N Ed25519).

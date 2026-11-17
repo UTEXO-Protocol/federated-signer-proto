@@ -73,7 +73,7 @@ message SourceProof {
   string token = 2; // Hex ERC-20 address of an EVM source. The enclave does not read it.
   uint64 amount = 3; // Amount of the enclave SignRequest. Must equal an EVM deposit's amount. Not used for an RGB source.
   uint64 commission = 4; // Must equal an EVM deposit's tokenCommission. Not used for an RGB source.
-  string recipient = 5; // Hex address, or the RGB invoice of an EVM deposit. The enclave does not read it.
+  string recipient = 5; // An EVM deposit's destinationAddress, which is empty for an RGB deposit. Not used for an RGB source. The enclave does not read it.
   bool finalized = 6; // Listener result. The enclave ignores it and applies its own finality rule.
 
   oneof chain {
@@ -113,8 +113,7 @@ message MerkleProofEntry {
 }
 
 // The RGB destination of a TRANSACTION (enclave RgbDestination). A rights
-// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses only psbt_bytes,
-// rgb_asset_id, fascia and parent_fascia.
+// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses the same fields.
 message EnrichedRgbPayload {
   // 1, 3, 5 and 6 are reserved. Do not use them.
   reserved 1, 3, 5, 6;
@@ -129,8 +128,9 @@ message EnrichedRgbPayload {
   reserved "parent_psbt";
   // Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
   bytes fascia = 9;
-  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
-  bytes parent_fascia = 10;
+  // 10 is reserved. Do not use it.
+  reserved 10;
+  reserved "parent_fascia";
 }
 
 // A plain-BTC PSBT (create_utxo / plain withdrawals) for data_type BTC_UTXO.

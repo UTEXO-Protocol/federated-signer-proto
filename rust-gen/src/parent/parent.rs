@@ -38,7 +38,7 @@ pub struct SourceProof {
     /// Must equal an EVM deposit's tokenCommission. Not used for an RGB source.
     #[prost(uint64, tag="4")]
     pub commission: u64,
-    /// Hex address, or the RGB invoice of an EVM deposit. The enclave does not read it.
+    /// An EVM deposit's destinationAddress, which is empty for an RGB deposit. Not used for an RGB source. The enclave does not read it.
     #[prost(string, tag="5")]
     pub recipient: ::prost::alloc::string::String,
     /// Listener result. The enclave ignores it and applies its own finality rule.
@@ -103,8 +103,7 @@ pub struct MerkleProofEntry {
     pub merkle_path: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
 }
 /// The RGB destination of a TRANSACTION (enclave RgbDestination). A rights
-/// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses only psbt_bytes,
-/// rgb_asset_id, fascia and parent_fascia.
+/// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses the same fields.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnrichedRgbPayload {
     /// Serialized PSBT to sign.
@@ -116,9 +115,6 @@ pub struct EnrichedRgbPayload {
     /// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
     #[prost(bytes="vec", tag="9")]
     pub fascia: ::prost::alloc::vec::Vec<u8>,
-    /// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
-    #[prost(bytes="vec", tag="10")]
-    pub parent_fascia: ::prost::alloc::vec::Vec<u8>,
 }
 /// A plain-BTC PSBT (create_utxo / plain withdrawals) for data_type BTC_UTXO.
 /// The parent sends it as the enclave SignBtcRequest, which only the mint signer
