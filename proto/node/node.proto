@@ -106,8 +106,9 @@ message RgbSignData {
   reserved "parent_psbt";
   // Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
   bytes fascia = 6;
-  // Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
-  bytes parent_fascia = 7;
+  // 7 is reserved. Do not use it.
+  reserved 7;
+  reserved "parent_fascia";
 }
 
 // CcdSignData carries the Concordium account-transaction to be signed by

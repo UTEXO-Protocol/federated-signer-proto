@@ -474,16 +474,13 @@ func (x *MerkleProofEntry) GetMerklePath() [][]byte {
 }
 
 // The RGB destination of a TRANSACTION (enclave RgbDestination). A rights
-// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses only psbt_bytes,
-// rgb_asset_id, fascia and parent_fascia.
+// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses the same fields.
 type EnrichedRgbPayload struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	PsbtBytes  []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`      // Serialized PSBT to sign.
 	RgbAssetId string                 `protobuf:"bytes,4,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"` // RGB asset identifier of the transfer.
 	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
-	Fascia []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
-	// Strict-encoded rgb-lib fascia of the tx that created the spent right; it pins that UTXO.
-	ParentFascia  []byte `protobuf:"bytes,10,opt,name=parent_fascia,json=parentFascia,proto3" json:"parent_fascia,omitempty"`
+	Fascia        []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -535,13 +532,6 @@ func (x *EnrichedRgbPayload) GetRgbAssetId() string {
 func (x *EnrichedRgbPayload) GetFascia() []byte {
 	if x != nil {
 		return x.Fascia
-	}
-	return nil
-}
-
-func (x *EnrichedRgbPayload) GetParentFascia() []byte {
-	if x != nil {
-		return x.ParentFascia
 	}
 	return nil
 }
@@ -1518,15 +1508,14 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\vtx_position\x18\x03 \x01(\rR\n" +
 	"txPosition\x12\x1f\n" +
 	"\vmerkle_path\x18\x04 \x03(\fR\n" +
-	"merklePath\"\x95\x02\n" +
+	"merklePath\"\x85\x02\n" +
 	"\x12EnrichedRgbPayload\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12 \n" +
 	"\frgb_asset_id\x18\x04 \x01(\tR\n" +
 	"rgbAssetId\x12\x16\n" +
-	"\x06fascia\x18\t \x01(\fR\x06fascia\x12#\n" +
-	"\rparent_fascia\x18\n" +
-	" \x01(\fR\fparentFasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\x0emint_ancestorsR\vparent_psbt\"3\n" +
+	"\x06fascia\x18\t \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
+	"\x10\vR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia\"3\n" +
 	"\x12EnrichedBtcPayload\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xca\x03\n" +
