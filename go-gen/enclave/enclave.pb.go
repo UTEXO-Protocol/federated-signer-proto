@@ -3706,7 +3706,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xbd\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\x84\n" +
 	"\n" +
 	"\x06Limits\x12;\n" +
 	"\x1atotal_request_timeout_secs\x18\x01 \x01(\x04R\x17totalRequestTimeoutSecs\x12/\n" +
@@ -3734,14 +3734,14 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x14mint_replay_ttl_secs\x18\x18 \x01(\x04R\x11mintReplayTtlSecs\x125\n" +
 	"\x17mint_replay_max_entries\x18\x19 \x01(\x04R\x14mintReplayMaxEntries\x12&\n" +
 	"\x0fmint_max_inputs\x18\x1c \x01(\x04R\rmintMaxInputs\x12(\n" +
-	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputsJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x13mint_reply_ttl_secsR\x16mint_reply_max_entriesR\x15electrum_timeout_secsR\x14esplora_timeout_secs\"Q\n" +
+	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputsJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cR\x13mint_reply_ttl_secsR\x16mint_reply_max_entries\"Q\n" +
 	"\x10SetLimitsRequest\x12'\n" +
 	"\x06values\x18\x01 \x01(\v2\x0f.enclave.LimitsR\x06values\x12\x14\n" +
 	"\x05reset\x18\x02 \x01(\bR\x05reset\"\x12\n" +
 	"\x10GetLimitsRequest\"b\n" +
 	"\x0eLimitsResponse\x12)\n" +
 	"\acurrent\x18\x01 \x01(\v2\x0f.enclave.LimitsR\acurrent\x12%\n" +
-	"\x05image\x18\x02 \x01(\v2\x0f.enclave.LimitsR\x05image\"\xd3\x02\n" +
+	"\x05image\x18\x02 \x01(\v2\x0f.enclave.LimitsR\x05image\"\xbf\x02\n" +
 	"\x13SetEndpointsRequest\x12 \n" +
 	"\fevm_rpc_host\x18\x02 \x01(\tR\n" +
 	"evmRpcHost\x12#\n" +
@@ -3753,7 +3753,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\vkms_seed_id\x18\a \x01(\tR\tkmsSeedId\x127\n" +
 	"\x18kms_expected_evm_address\x18\b \x01(\tR\x15kmsExpectedEvmAddress\x12 \n" +
 	"\fevm_rpc_path\x18\t \x01(\tR\n" +
-	"evmRpcPathJ\x04\b\x01\x10\x02R\felectrum_url\"\x16\n" +
+	"evmRpcPath\"\x16\n" +
 	"\x14SetEndpointsResponse\"=\n" +
 	"\rErrorResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\rR\x04code\x12\x18\n" +
