@@ -34,10 +34,11 @@ message SourceProof {
   }
 }
 
-// tx_hash only, by design: the node resolves BridgeFundsIn.operationId from its
-// own indexed evm_events row, so a caller cannot choose what the enclave binds.
+// Identifies a BridgeFundsIn deposit in the node's finalized event index.
 message EvmSource {
   string tx_hash = 1;
+  // BridgeFundsIn.operationId, exactly 32 bytes. Required for transactions with multiple deposits.
+  bytes funds_in_operation_id = 3;
 }
 
 message RgbSource {
