@@ -2911,8 +2911,6 @@ type Limits struct {
 	TotalRequestTimeoutSecs  uint64                 `protobuf:"varint,1,opt,name=total_request_timeout_secs,json=totalRequestTimeoutSecs,proto3" json:"total_request_timeout_secs,omitempty"`
 	IoIdleTimeoutSecs        uint64                 `protobuf:"varint,2,opt,name=io_idle_timeout_secs,json=ioIdleTimeoutSecs,proto3" json:"io_idle_timeout_secs,omitempty"`
 	FirstBytesTimeoutSecs    uint64                 `protobuf:"varint,3,opt,name=first_bytes_timeout_secs,json=firstBytesTimeoutSecs,proto3" json:"first_bytes_timeout_secs,omitempty"`
-	ElectrumTimeoutSecs      uint64                 `protobuf:"varint,4,opt,name=electrum_timeout_secs,json=electrumTimeoutSecs,proto3" json:"electrum_timeout_secs,omitempty"`
-	EsploraTimeoutSecs       uint64                 `protobuf:"varint,5,opt,name=esplora_timeout_secs,json=esploraTimeoutSecs,proto3" json:"esplora_timeout_secs,omitempty"`
 	MaxRgbLibMs              uint64                 `protobuf:"varint,6,opt,name=max_rgb_lib_ms,json=maxRgbLibMs,proto3" json:"max_rgb_lib_ms,omitempty"`
 	MaxWitnessCheckCost      uint64                 `protobuf:"varint,7,opt,name=max_witness_check_cost,json=maxWitnessCheckCost,proto3" json:"max_witness_check_cost,omitempty"`
 	MaxBundleIdCost          uint64                 `protobuf:"varint,8,opt,name=max_bundle_id_cost,json=maxBundleIdCost,proto3" json:"max_bundle_id_cost,omitempty"`
@@ -2986,20 +2984,6 @@ func (x *Limits) GetIoIdleTimeoutSecs() uint64 {
 func (x *Limits) GetFirstBytesTimeoutSecs() uint64 {
 	if x != nil {
 		return x.FirstBytesTimeoutSecs
-	}
-	return 0
-}
-
-func (x *Limits) GetElectrumTimeoutSecs() uint64 {
-	if x != nil {
-		return x.ElectrumTimeoutSecs
-	}
-	return 0
-}
-
-func (x *Limits) GetEsploraTimeoutSecs() uint64 {
-	if x != nil {
-		return x.EsploraTimeoutSecs
 	}
 	return 0
 }
@@ -3308,7 +3292,6 @@ func (x *LimitsResponse) GetImage() *Limits {
 // value requires it empty.
 type SetEndpointsRequest struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
-	ElectrumUrl           string                 `protobuf:"bytes,1,opt,name=electrum_url,json=electrumUrl,proto3" json:"electrum_url,omitempty"`                                   // ssl://host:port (Electrum) or https://host[:port] (Esplora). A release image refuses tcp:// and http://.
 	EvmRpcHost            string                 `protobuf:"bytes,2,opt,name=evm_rpc_host,json=evmRpcHost,proto3" json:"evm_rpc_host,omitempty"`                                    // TLS name of the EVM RPC. No scheme, path or port.
 	EvmRpcCaDer           []byte                 `protobuf:"bytes,3,opt,name=evm_rpc_ca_der,json=evmRpcCaDer,proto3" json:"evm_rpc_ca_der,omitempty"`                               // DER of the only CA the EVM RPC TLS trusts.
 	EvmRpcTlsPort         uint32                 `protobuf:"varint,4,opt,name=evm_rpc_tls_port,json=evmRpcTlsPort,proto3" json:"evm_rpc_tls_port,omitempty"`                        // TLS port of the EVM RPC, 1-65535.
@@ -3351,13 +3334,6 @@ func (x *SetEndpointsRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use SetEndpointsRequest.ProtoReflect.Descriptor instead.
 func (*SetEndpointsRequest) Descriptor() ([]byte, []int) {
 	return file_enclave_enclave_proto_rawDescGZIP(), []int{40}
-}
-
-func (x *SetEndpointsRequest) GetElectrumUrl() string {
-	if x != nil {
-		return x.ElectrumUrl
-	}
-	return ""
 }
 
 func (x *SetEndpointsRequest) GetEvmRpcHost() string {
@@ -3730,14 +3706,12 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xea\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xbd\n" +
 	"\n" +
 	"\x06Limits\x12;\n" +
 	"\x1atotal_request_timeout_secs\x18\x01 \x01(\x04R\x17totalRequestTimeoutSecs\x12/\n" +
 	"\x14io_idle_timeout_secs\x18\x02 \x01(\x04R\x11ioIdleTimeoutSecs\x127\n" +
-	"\x18first_bytes_timeout_secs\x18\x03 \x01(\x04R\x15firstBytesTimeoutSecs\x122\n" +
-	"\x15electrum_timeout_secs\x18\x04 \x01(\x04R\x13electrumTimeoutSecs\x120\n" +
-	"\x14esplora_timeout_secs\x18\x05 \x01(\x04R\x12esploraTimeoutSecs\x12#\n" +
+	"\x18first_bytes_timeout_secs\x18\x03 \x01(\x04R\x15firstBytesTimeoutSecs\x12#\n" +
 	"\x0emax_rgb_lib_ms\x18\x06 \x01(\x04R\vmaxRgbLibMs\x123\n" +
 	"\x16max_witness_check_cost\x18\a \x01(\x04R\x13maxWitnessCheckCost\x12+\n" +
 	"\x12max_bundle_id_cost\x18\b \x01(\x04R\x0fmaxBundleIdCost\x12/\n" +
@@ -3760,16 +3734,15 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x14mint_replay_ttl_secs\x18\x18 \x01(\x04R\x11mintReplayTtlSecs\x125\n" +
 	"\x17mint_replay_max_entries\x18\x19 \x01(\x04R\x14mintReplayMaxEntries\x12&\n" +
 	"\x0fmint_max_inputs\x18\x1c \x01(\x04R\rmintMaxInputs\x12(\n" +
-	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputsJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cR\x13mint_reply_ttl_secsR\x16mint_reply_max_entries\"Q\n" +
+	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputsJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x13mint_reply_ttl_secsR\x16mint_reply_max_entriesR\x15electrum_timeout_secsR\x14esplora_timeout_secs\"Q\n" +
 	"\x10SetLimitsRequest\x12'\n" +
 	"\x06values\x18\x01 \x01(\v2\x0f.enclave.LimitsR\x06values\x12\x14\n" +
 	"\x05reset\x18\x02 \x01(\bR\x05reset\"\x12\n" +
 	"\x10GetLimitsRequest\"b\n" +
 	"\x0eLimitsResponse\x12)\n" +
 	"\acurrent\x18\x01 \x01(\v2\x0f.enclave.LimitsR\acurrent\x12%\n" +
-	"\x05image\x18\x02 \x01(\v2\x0f.enclave.LimitsR\x05image\"\xe2\x02\n" +
-	"\x13SetEndpointsRequest\x12!\n" +
-	"\felectrum_url\x18\x01 \x01(\tR\velectrumUrl\x12 \n" +
+	"\x05image\x18\x02 \x01(\v2\x0f.enclave.LimitsR\x05image\"\xd3\x02\n" +
+	"\x13SetEndpointsRequest\x12 \n" +
 	"\fevm_rpc_host\x18\x02 \x01(\tR\n" +
 	"evmRpcHost\x12#\n" +
 	"\x0eevm_rpc_ca_der\x18\x03 \x01(\fR\vevmRpcCaDer\x12'\n" +
@@ -3780,7 +3753,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\vkms_seed_id\x18\a \x01(\tR\tkmsSeedId\x127\n" +
 	"\x18kms_expected_evm_address\x18\b \x01(\tR\x15kmsExpectedEvmAddress\x12 \n" +
 	"\fevm_rpc_path\x18\t \x01(\tR\n" +
-	"evmRpcPath\"\x16\n" +
+	"evmRpcPathJ\x04\b\x01\x10\x02R\felectrum_url\"\x16\n" +
 	"\x14SetEndpointsResponse\"=\n" +
 	"\rErrorResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\rR\x04code\x12\x18\n" +
