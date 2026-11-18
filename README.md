@@ -54,8 +54,7 @@ Serialized into `SignRequest.data` by the Listener and deserialized by the Encla
 | `SignPsbtBootstrap` | Orchestrator → Listener | Minimal routing data before enrichment |
 | `SignEvmBootstrap` | Orchestrator → Listener | EVM routing data before enrichment |
 | `EnrichedPsbtPayload` | Listener → Enclave | Full PSBT signing context (EVM event + PSBT + RGB consignment) |
-| `EnrichedEvmPayload` | Listener → Enclave | Full EVM signing context (call data + RGB proof + Merkle proofs) |
-| `MerkleProofEntry` | inside `EnrichedEvmPayload` | SPV proof for a Bitcoin tx (txid + block height + Merkle path) |
+| `EnrichedEvmPayload` | Listener → Enclave | Full EVM signing context (call data + RGB proof) |
 
 ## Versioning
 
