@@ -3301,7 +3301,11 @@ type SetEndpointsRequest struct {
 	KmsExpectedEvmAddress string                 `protobuf:"bytes,8,opt,name=kms_expected_evm_address,json=kmsExpectedEvmAddress,proto3" json:"kms_expected_evm_address,omitempty"` // 20-byte hex EVM address the seed must give. Empty: create a seed; a saved one is refused.
 	// Absolute ASCII path, e.g. /v3/<API_KEY>. Empty means /. Only letters, digits and /-._~: no authority,
 	// query, fragment, escape or dot segment. May contain credentials: it is not logged or attested.
-	EvmRpcPath    string `protobuf:"bytes,9,opt,name=evm_rpc_path,json=evmRpcPath,proto3" json:"evm_rpc_path,omitempty"`
+	EvmRpcPath string `protobuf:"bytes,9,opt,name=evm_rpc_path,json=evmRpcPath,proto3" json:"evm_rpc_path,omitempty"`
+	// The only (destination chain ID, LayerZero endpoint ID) pairs that a release may name. A
+	// LayerZero release whose pair is not listed is refused. Empty refuses every LayerZero release.
+	// At most 64 pairs, without a repeat of a chain ID or an EID.
+	LzRoutes      []*LzRoute `protobuf:"bytes,10,rep,name=lz_routes,json=lzRoutes,proto3" json:"lz_routes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3392,6 +3396,66 @@ func (x *SetEndpointsRequest) GetEvmRpcPath() string {
 	return ""
 }
 
+func (x *SetEndpointsRequest) GetLzRoutes() []*LzRoute {
+	if x != nil {
+		return x.LzRoutes
+	}
+	return nil
+}
+
+// One destination network of a LayerZero release.
+type LzRoute struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChainId       uint64                 `protobuf:"varint,1,opt,name=chain_id,json=chainId,proto3" json:"chain_id,omitempty"` // The destinationChainId of the burn record. Above 0.
+	Eid           uint32                 `protobuf:"varint,2,opt,name=eid,proto3" json:"eid,omitempty"`                        // The LayerZero endpoint ID (dstEid) of that chain. Above 0.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LzRoute) Reset() {
+	*x = LzRoute{}
+	mi := &file_enclave_enclave_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LzRoute) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LzRoute) ProtoMessage() {}
+
+func (x *LzRoute) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_enclave_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LzRoute.ProtoReflect.Descriptor instead.
+func (*LzRoute) Descriptor() ([]byte, []int) {
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *LzRoute) GetChainId() uint64 {
+	if x != nil {
+		return x.ChainId
+	}
+	return 0
+}
+
+func (x *LzRoute) GetEid() uint32 {
+	if x != nil {
+		return x.Eid
+	}
+	return 0
+}
+
 type SetEndpointsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -3400,7 +3464,7 @@ type SetEndpointsResponse struct {
 
 func (x *SetEndpointsResponse) Reset() {
 	*x = SetEndpointsResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[41]
+	mi := &file_enclave_enclave_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3412,7 +3476,7 @@ func (x *SetEndpointsResponse) String() string {
 func (*SetEndpointsResponse) ProtoMessage() {}
 
 func (x *SetEndpointsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[41]
+	mi := &file_enclave_enclave_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3425,7 +3489,7 @@ func (x *SetEndpointsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEndpointsResponse.ProtoReflect.Descriptor instead.
 func (*SetEndpointsResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{41}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{42}
 }
 
 type ErrorResponse struct {
@@ -3438,7 +3502,7 @@ type ErrorResponse struct {
 
 func (x *ErrorResponse) Reset() {
 	*x = ErrorResponse{}
-	mi := &file_enclave_enclave_proto_msgTypes[42]
+	mi := &file_enclave_enclave_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3450,7 +3514,7 @@ func (x *ErrorResponse) String() string {
 func (*ErrorResponse) ProtoMessage() {}
 
 func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_enclave_enclave_proto_msgTypes[42]
+	mi := &file_enclave_enclave_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3463,7 +3527,7 @@ func (x *ErrorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ErrorResponse.ProtoReflect.Descriptor instead.
 func (*ErrorResponse) Descriptor() ([]byte, []int) {
-	return file_enclave_enclave_proto_rawDescGZIP(), []int{42}
+	return file_enclave_enclave_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ErrorResponse) GetCode() uint32 {
@@ -3741,7 +3805,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x10GetLimitsRequest\"b\n" +
 	"\x0eLimitsResponse\x12)\n" +
 	"\acurrent\x18\x01 \x01(\v2\x0f.enclave.LimitsR\acurrent\x12%\n" +
-	"\x05image\x18\x02 \x01(\v2\x0f.enclave.LimitsR\x05image\"\xd3\x02\n" +
+	"\x05image\x18\x02 \x01(\v2\x0f.enclave.LimitsR\x05image\"\x82\x03\n" +
 	"\x13SetEndpointsRequest\x12 \n" +
 	"\fevm_rpc_host\x18\x02 \x01(\tR\n" +
 	"evmRpcHost\x12#\n" +
@@ -3753,7 +3817,12 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\vkms_seed_id\x18\a \x01(\tR\tkmsSeedId\x127\n" +
 	"\x18kms_expected_evm_address\x18\b \x01(\tR\x15kmsExpectedEvmAddress\x12 \n" +
 	"\fevm_rpc_path\x18\t \x01(\tR\n" +
-	"evmRpcPathJ\x04\b\x01\x10\x02R\felectrum_url\"\x16\n" +
+	"evmRpcPath\x12-\n" +
+	"\tlz_routes\x18\n" +
+	" \x03(\v2\x10.enclave.LzRouteR\blzRoutesJ\x04\b\x01\x10\x02R\felectrum_url\"6\n" +
+	"\aLzRoute\x12\x19\n" +
+	"\bchain_id\x18\x01 \x01(\x04R\achainId\x12\x10\n" +
+	"\x03eid\x18\x02 \x01(\rR\x03eid\"\x16\n" +
 	"\x14SetEndpointsResponse\"=\n" +
 	"\rErrorResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\rR\x04code\x12\x18\n" +
@@ -3771,7 +3840,7 @@ func file_enclave_enclave_proto_rawDescGZIP() []byte {
 	return file_enclave_enclave_proto_rawDescData
 }
 
-var file_enclave_enclave_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
+var file_enclave_enclave_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
 var file_enclave_enclave_proto_goTypes = []any{
 	(*EnclaveRequest)(nil),               // 0: enclave.EnclaveRequest
 	(*EnclaveResponse)(nil),              // 1: enclave.EnclaveResponse
@@ -3814,8 +3883,9 @@ var file_enclave_enclave_proto_goTypes = []any{
 	(*GetLimitsRequest)(nil),             // 38: enclave.GetLimitsRequest
 	(*LimitsResponse)(nil),               // 39: enclave.LimitsResponse
 	(*SetEndpointsRequest)(nil),          // 40: enclave.SetEndpointsRequest
-	(*SetEndpointsResponse)(nil),         // 41: enclave.SetEndpointsResponse
-	(*ErrorResponse)(nil),                // 42: enclave.ErrorResponse
+	(*LzRoute)(nil),                      // 41: enclave.LzRoute
+	(*SetEndpointsResponse)(nil),         // 42: enclave.SetEndpointsResponse
+	(*ErrorResponse)(nil),                // 43: enclave.ErrorResponse
 }
 var file_enclave_enclave_proto_depIdxs = []int32{
 	2,  // 0: enclave.EnclaveRequest.initialize_key:type_name -> enclave.InitializeKeyRequest
@@ -3847,9 +3917,9 @@ var file_enclave_enclave_proto_depIdxs = []int32{
 	31, // 26: enclave.EnclaveResponse.submit_headers:type_name -> enclave.SubmitHeadersResponse
 	33, // 27: enclave.EnclaveResponse.get_last_saved_block:type_name -> enclave.GetLastSavedBlockResponse
 	7,  // 28: enclave.EnclaveResponse.get_attested_public_key:type_name -> enclave.GetAttestedPublicKeyResponse
-	42, // 29: enclave.EnclaveResponse.error:type_name -> enclave.ErrorResponse
+	43, // 29: enclave.EnclaveResponse.error:type_name -> enclave.ErrorResponse
 	35, // 30: enclave.EnclaveResponse.health:type_name -> enclave.HealthResponse
-	41, // 31: enclave.EnclaveResponse.set_endpoints:type_name -> enclave.SetEndpointsResponse
+	42, // 31: enclave.EnclaveResponse.set_endpoints:type_name -> enclave.SetEndpointsResponse
 	39, // 32: enclave.EnclaveResponse.limits:type_name -> enclave.LimitsResponse
 	5,  // 33: enclave.GetAttestedPublicKeyResponse.public_keys:type_name -> enclave.PublicKeysResponse
 	9,  // 34: enclave.SignRequest.evm_source:type_name -> enclave.EvmSource
@@ -3862,11 +3932,12 @@ var file_enclave_enclave_proto_depIdxs = []int32{
 	36, // 41: enclave.SetLimitsRequest.values:type_name -> enclave.Limits
 	36, // 42: enclave.LimitsResponse.current:type_name -> enclave.Limits
 	36, // 43: enclave.LimitsResponse.image:type_name -> enclave.Limits
-	44, // [44:44] is the sub-list for method output_type
-	44, // [44:44] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	41, // 44: enclave.SetEndpointsRequest.lz_routes:type_name -> enclave.LzRoute
+	45, // [45:45] is the sub-list for method output_type
+	45, // [45:45] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_enclave_enclave_proto_init() }
@@ -3924,7 +3995,7 @@ func file_enclave_enclave_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enclave_enclave_proto_rawDesc), len(file_enclave_enclave_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   43,
+			NumMessages:   44,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
