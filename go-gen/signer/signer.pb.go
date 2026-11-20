@@ -35,11 +35,11 @@ const (
 	DataType_UNSPENDABLE              DataType = 4
 	DataType_OWNER_MULTIPLE_SIGNATURE DataType = 5
 	DataType_EVM_GAS_TX               DataType = 6
-	// Plain-BTC PSBT signing (create_utxo / plain withdrawals), with no RGB
-	// consignment and no EVM correlation. The enclave parent sends it as the
-	// enclave SignBtcRequest, which only the mint signer signs. The enclave
-	// authorises it from the PSBT: outputs that pay back to its own scripts, the
-	// BTC_MAX_UNOWNED_SATS budget, the BTC_MAX_TOTAL_SATS cap and the fee policy.
+	// Plain-BTC PSBT signing (create_utxo), with no RGB consignment and no EVM
+	// correlation. The enclave parent sends it as the enclave SignBtcRequest,
+	// which only the mint signer signs. The enclave authorises it from the PSBT:
+	// every output that carries sats is a key-path output it derives, the inputs
+	// fit the BTC_MAX_TOTAL_SATS cap and the fee passes the fee policy.
 	// The parent refuses BtcData under TRANSACTION, so a plain-BTC PSBT is signed
 	// only through this type.
 	DataType_BTC_UTXO DataType = 7
