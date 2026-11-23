@@ -2835,10 +2835,6 @@ type Limits struct {
 	TotalRequestTimeoutSecs  uint64                 `protobuf:"varint,1,opt,name=total_request_timeout_secs,json=totalRequestTimeoutSecs,proto3" json:"total_request_timeout_secs,omitempty"`
 	IoIdleTimeoutSecs        uint64                 `protobuf:"varint,2,opt,name=io_idle_timeout_secs,json=ioIdleTimeoutSecs,proto3" json:"io_idle_timeout_secs,omitempty"`
 	FirstBytesTimeoutSecs    uint64                 `protobuf:"varint,3,opt,name=first_bytes_timeout_secs,json=firstBytesTimeoutSecs,proto3" json:"first_bytes_timeout_secs,omitempty"`
-	MaxRgbLibMs              uint64                 `protobuf:"varint,6,opt,name=max_rgb_lib_ms,json=maxRgbLibMs,proto3" json:"max_rgb_lib_ms,omitempty"`
-	MaxWitnessCheckCost      uint64                 `protobuf:"varint,7,opt,name=max_witness_check_cost,json=maxWitnessCheckCost,proto3" json:"max_witness_check_cost,omitempty"`
-	MaxBundleIdCost          uint64                 `protobuf:"varint,8,opt,name=max_bundle_id_cost,json=maxBundleIdCost,proto3" json:"max_bundle_id_cost,omitempty"`
-	MaxRejectWalkCost        uint64                 `protobuf:"varint,9,opt,name=max_reject_walk_cost,json=maxRejectWalkCost,proto3" json:"max_reject_walk_cost,omitempty"`
 	MaxMessageBytes          uint64                 `protobuf:"varint,10,opt,name=max_message_bytes,json=maxMessageBytes,proto3" json:"max_message_bytes,omitempty"`
 	MaxWireElements          uint64                 `protobuf:"varint,11,opt,name=max_wire_elements,json=maxWireElements,proto3" json:"max_wire_elements,omitempty"`
 	MaxConsignmentBytes      uint64                 `protobuf:"varint,12,opt,name=max_consignment_bytes,json=maxConsignmentBytes,proto3" json:"max_consignment_bytes,omitempty"`
@@ -2906,34 +2902,6 @@ func (x *Limits) GetIoIdleTimeoutSecs() uint64 {
 func (x *Limits) GetFirstBytesTimeoutSecs() uint64 {
 	if x != nil {
 		return x.FirstBytesTimeoutSecs
-	}
-	return 0
-}
-
-func (x *Limits) GetMaxRgbLibMs() uint64 {
-	if x != nil {
-		return x.MaxRgbLibMs
-	}
-	return 0
-}
-
-func (x *Limits) GetMaxWitnessCheckCost() uint64 {
-	if x != nil {
-		return x.MaxWitnessCheckCost
-	}
-	return 0
-}
-
-func (x *Limits) GetMaxBundleIdCost() uint64 {
-	if x != nil {
-		return x.MaxBundleIdCost
-	}
-	return 0
-}
-
-func (x *Limits) GetMaxRejectWalkCost() uint64 {
-	if x != nil {
-		return x.MaxRejectWalkCost
 	}
 	return 0
 }
@@ -3670,16 +3638,11 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\x94\n" +
-	"\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xc6\t\n" +
 	"\x06Limits\x12;\n" +
 	"\x1atotal_request_timeout_secs\x18\x01 \x01(\x04R\x17totalRequestTimeoutSecs\x12/\n" +
 	"\x14io_idle_timeout_secs\x18\x02 \x01(\x04R\x11ioIdleTimeoutSecs\x127\n" +
-	"\x18first_bytes_timeout_secs\x18\x03 \x01(\x04R\x15firstBytesTimeoutSecs\x12#\n" +
-	"\x0emax_rgb_lib_ms\x18\x06 \x01(\x04R\vmaxRgbLibMs\x123\n" +
-	"\x16max_witness_check_cost\x18\a \x01(\x04R\x13maxWitnessCheckCost\x12+\n" +
-	"\x12max_bundle_id_cost\x18\b \x01(\x04R\x0fmaxBundleIdCost\x12/\n" +
-	"\x14max_reject_walk_cost\x18\t \x01(\x04R\x11maxRejectWalkCost\x12*\n" +
+	"\x18first_bytes_timeout_secs\x18\x03 \x01(\x04R\x15firstBytesTimeoutSecs\x12*\n" +
 	"\x11max_message_bytes\x18\n" +
 	" \x01(\x04R\x0fmaxMessageBytes\x12*\n" +
 	"\x11max_wire_elements\x18\v \x01(\x04R\x0fmaxWireElements\x122\n" +
@@ -3696,7 +3659,8 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x14mint_replay_ttl_secs\x18\x18 \x01(\x04R\x11mintReplayTtlSecs\x125\n" +
 	"\x17mint_replay_max_entries\x18\x19 \x01(\x04R\x14mintReplayMaxEntries\x12&\n" +
 	"\x0fmint_max_inputs\x18\x1c \x01(\x04R\rmintMaxInputs\x12(\n" +
-	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputsJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fR\x13mint_reply_ttl_secsR\x16mint_reply_max_entriesR\x15electrum_timeout_secsR\x14esplora_timeout_secsR\x11max_merkle_proofsR\x15max_total_proof_bytes\"Q\n" +
+	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputsJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"J\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fR\x13mint_reply_ttl_secsR\x16mint_reply_max_entriesR\x15electrum_timeout_secsR\x14esplora_timeout_secsR\x0emax_rgb_lib_msR\x16max_witness_check_costR\x12max_bundle_id_costR\x14max_reject_walk_costR\x11max_merkle_proofsR\x15max_total_proof_bytes\"Q\n" +
 	"\x10SetLimitsRequest\x12'\n" +
 	"\x06values\x18\x01 \x01(\v2\x0f.enclave.LimitsR\x06values\x12\x14\n" +
 	"\x05reset\x18\x02 \x01(\bR\x05reset\"\x12\n" +
