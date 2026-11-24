@@ -14,6 +14,17 @@ pub struct SignRequest {
     /// consistent. Empty on other paths.
     #[prost(bytes="vec", tag="4")]
     pub expected_signer: ::prost::alloc::vec::Vec<u8>,
+    /// Threshold EVM signing only: the 32-byte digest the nodes sign, as the caller
+    /// computed it for this request. With allowed_signers it lets the federated
+    /// signer check each node signature when it arrives, before it counts toward
+    /// the threshold. Empty: no check.
+    #[prost(bytes="vec", tag="5")]
+    pub expected_digest: ::prost::alloc::vec::Vec<u8>,
+    /// Threshold EVM signing only: the 20-byte addresses that may sign this
+    /// request, as the destination contract lists them. A signature counts when
+    /// it recovers to one of them over expected_digest, once per address.
+    #[prost(bytes="vec", repeated, tag="6")]
+    pub allowed_signers: ::prost::alloc::vec::Vec<::prost::alloc::vec::Vec<u8>>,
 }
 include!("orchestrator.tonic.rs");
 // @@protoc_insertion_point(module)

@@ -28,4 +28,13 @@ message SignRequest {
   // recovers to this address, so the nonce account and the actual signer stay
   // consistent. Empty on other paths.
   bytes expected_signer = 4;
+  // Threshold EVM signing only: the 32-byte digest the nodes sign, as the caller
+  // computed it for this request. With allowed_signers it lets the federated
+  // signer check each node signature when it arrives, before it counts toward
+  // the threshold. Empty: no check.
+  bytes expected_digest = 5;
+  // Threshold EVM signing only: the 20-byte addresses that may sign this
+  // request, as the destination contract lists them. A signature counts when
+  // it recovers to one of them over expected_digest, once per address.
+  repeated bytes allowed_signers = 6;
 }

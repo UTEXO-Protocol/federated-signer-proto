@@ -36,6 +36,15 @@ type SignRequest struct {
 	// recovers to this address, so the nonce account and the actual signer stay
 	// consistent. Empty on other paths.
 	ExpectedSigner []byte `protobuf:"bytes,4,opt,name=expected_signer,json=expectedSigner,proto3" json:"expected_signer,omitempty"`
+	// Threshold EVM signing only: the 32-byte digest the nodes sign, as the caller
+	// computed it for this request. With allowed_signers it lets the federated
+	// signer check each node signature when it arrives, before it counts toward
+	// the threshold. Empty: no check.
+	ExpectedDigest []byte `protobuf:"bytes,5,opt,name=expected_digest,json=expectedDigest,proto3" json:"expected_digest,omitempty"`
+	// Threshold EVM signing only: the 20-byte addresses that may sign this
+	// request, as the destination contract lists them. A signature counts when
+	// it recovers to one of them over expected_digest, once per address.
+	AllowedSigners [][]byte `protobuf:"bytes,6,rep,name=allowed_signers,json=allowedSigners,proto3" json:"allowed_signers,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -98,16 +107,32 @@ func (x *SignRequest) GetExpectedSigner() []byte {
 	return nil
 }
 
+func (x *SignRequest) GetExpectedDigest() []byte {
+	if x != nil {
+		return x.ExpectedDigest
+	}
+	return nil
+}
+
+func (x *SignRequest) GetAllowedSigners() [][]byte {
+	if x != nil {
+		return x.AllowedSigners
+	}
+	return nil
+}
+
 var File_orchestrator_orchestrator_proto protoreflect.FileDescriptor
 
 const file_orchestrator_orchestrator_proto_rawDesc = "" +
 	"\n" +
-	"\x1forchestrator/orchestrator.proto\x12\forchestrator\x1a\x0fnode/node.proto\x1a\x13signer/signer.proto\"\xbd\x01\n" +
+	"\x1forchestrator/orchestrator.proto\x12\forchestrator\x1a\x0fnode/node.proto\x1a\x13signer/signer.proto\"\x8f\x02\n" +
 	"\vSignRequest\x12+\n" +
 	"\x06common\x18\x01 \x01(\v2\x13.signer.SignRequestR\x06common\x124\n" +
 	"\fsource_proof\x18\x02 \x01(\v2\x11.node.SourceProofR\vsourceProof\x12\"\n" +
 	"\x04data\x18\x03 \x01(\v2\x0e.node.SignDataR\x04data\x12'\n" +
-	"\x0fexpected_signer\x18\x04 \x01(\fR\x0eexpectedSigner2\xa4\x01\n" +
+	"\x0fexpected_signer\x18\x04 \x01(\fR\x0eexpectedSigner\x12'\n" +
+	"\x0fexpected_digest\x18\x05 \x01(\fR\x0eexpectedDigest\x12'\n" +
+	"\x0fallowed_signers\x18\x06 \x03(\fR\x0eallowedSigners2\xa4\x01\n" +
 	"\x1bFederatedSignerOrchestrator\x12<\n" +
 	"\x04Sign\x12\x19.orchestrator.SignRequest\x1a\x19.signer.SignatureResponse\x12G\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a .signer.SignerPublicKeysResponseBUZSgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/orchestrator;orchestratorpbb\x06proto3"
