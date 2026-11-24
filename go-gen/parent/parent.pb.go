@@ -458,11 +458,11 @@ func (x *EnrichedRgbPayload) GetFascia() []byte {
 	return nil
 }
 
-// A plain-BTC PSBT (create_utxo / plain withdrawals) for data_type BTC_UTXO.
+// A plain-BTC PSBT (create_utxo) for data_type BTC_UTXO.
 // The parent sends it as the enclave SignBtcRequest, which only the mint signer
-// signs. The enclave authorises it from the PSBT alone: outputs that pay back to
-// its own scripts, the BTC_MAX_UNOWNED_SATS budget, the BTC_MAX_TOTAL_SATS cap
-// and the fee policy.
+// signs. The enclave authorises it from the PSBT alone: every output that carries
+// sats is a key-path output it derives, the inputs fit the BTC_MAX_TOTAL_SATS cap
+// and the fee passes the fee policy.
 type EnrichedBtcPayload struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PsbtBytes     []byte                 `protobuf:"bytes,1,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"` // Raw PSBT to sign.
