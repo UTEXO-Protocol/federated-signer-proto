@@ -97,19 +97,12 @@ message RgbSource {
   bytes consignment_hash = 2; // keccak256(consignment). The enclave checks it.
   uint64 rgb_amount = 3; // The parent does not read it: SourceProof.amount is the amount.
   string rgb_asset_id = 4; // RGB asset identifier. It must match the consignment's contract.
-  repeated MerkleProofEntry merkle_proofs = 5; // SPV proofs for the witness transactions.
+  // 5 is reserved. Do not use it. The SPV proofs travel inside the consignment.
+  reserved 5;
+  reserved "merkle_proofs";
   // 6 is reserved. Do not use it.
   reserved 6;
   reserved "mint_ancestors";
-}
-
-// Proof that a Bitcoin transaction is in a block. The parent passes it to the
-// enclave unchanged.
-message MerkleProofEntry {
-  bytes txid = 1; // 32-byte transaction ID in display byte order.
-  uint32 block_height = 2; // Height of the block that contains the transaction.
-  uint32 tx_position = 3; // Position of the transaction in the block.
-  repeated bytes merkle_path = 4; // 32-byte sibling hashes from leaf to Merkle root, in display byte order.
 }
 
 // The RGB destination of a TRANSACTION (enclave RgbDestination). A rights
