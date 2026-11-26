@@ -92,7 +92,6 @@ type SourceProof struct {
 	//
 	//	*SourceProof_Evm
 	//	*SourceProof_Rgb
-	//	*SourceProof_Ccd
 	SourceProof   isSourceProof_SourceProof `protobuf_oneof:"source_proof"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -153,15 +152,6 @@ func (x *SourceProof) GetRgb() *RgbSource {
 	return nil
 }
 
-func (x *SourceProof) GetCcd() *CcdSource {
-	if x != nil {
-		if x, ok := x.SourceProof.(*SourceProof_Ccd); ok {
-			return x.Ccd
-		}
-	}
-	return nil
-}
-
 type isSourceProof_SourceProof interface {
 	isSourceProof_SourceProof()
 }
@@ -174,15 +164,9 @@ type SourceProof_Rgb struct {
 	Rgb *RgbSource `protobuf:"bytes,2,opt,name=rgb,proto3,oneof"`
 }
 
-type SourceProof_Ccd struct {
-	Ccd *CcdSource `protobuf:"bytes,3,opt,name=ccd,proto3,oneof"`
-}
-
 func (*SourceProof_Evm) isSourceProof_SourceProof() {}
 
 func (*SourceProof_Rgb) isSourceProof_SourceProof() {}
-
-func (*SourceProof_Ccd) isSourceProof_SourceProof() {}
 
 // Identifies a BridgeFundsIn deposit in the node's finalized event index.
 type EvmSource struct {
@@ -306,61 +290,12 @@ func (x *RgbSource) GetRecipient() string {
 	return ""
 }
 
-// CcdSource proves a finalized Concordium transaction: the user->governance
-// transfer (validated when signing the fundsIn burn) or the governance burn
-// (validated when signing the destination-chain release). The listener node
-// resolves tx_hash on-chain to validate the operation before signing.
-type CcdSource struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TxHash        []byte                 `protobuf:"bytes,1,opt,name=tx_hash,json=txHash,proto3" json:"tx_hash,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CcdSource) Reset() {
-	*x = CcdSource{}
-	mi := &file_node_node_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CcdSource) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CcdSource) ProtoMessage() {}
-
-func (x *CcdSource) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CcdSource.ProtoReflect.Descriptor instead.
-func (*CcdSource) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *CcdSource) GetTxHash() []byte {
-	if x != nil {
-		return x.TxHash
-	}
-	return nil
-}
-
 type SignData struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Data:
 	//
 	//	*SignData_Evm
 	//	*SignData_Rgb
-	//	*SignData_Ccd
 	Data          isSignData_Data `protobuf_oneof:"data"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -368,7 +303,7 @@ type SignData struct {
 
 func (x *SignData) Reset() {
 	*x = SignData{}
-	mi := &file_node_node_proto_msgTypes[5]
+	mi := &file_node_node_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -380,7 +315,7 @@ func (x *SignData) String() string {
 func (*SignData) ProtoMessage() {}
 
 func (x *SignData) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[5]
+	mi := &file_node_node_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -393,7 +328,7 @@ func (x *SignData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignData.ProtoReflect.Descriptor instead.
 func (*SignData) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{5}
+	return file_node_node_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SignData) GetData() isSignData_Data {
@@ -421,15 +356,6 @@ func (x *SignData) GetRgb() *RgbSignData {
 	return nil
 }
 
-func (x *SignData) GetCcd() *CcdSignData {
-	if x != nil {
-		if x, ok := x.Data.(*SignData_Ccd); ok {
-			return x.Ccd
-		}
-	}
-	return nil
-}
-
 type isSignData_Data interface {
 	isSignData_Data()
 }
@@ -442,15 +368,9 @@ type SignData_Rgb struct {
 	Rgb *RgbSignData `protobuf:"bytes,2,opt,name=rgb,proto3,oneof"`
 }
 
-type SignData_Ccd struct {
-	Ccd *CcdSignData `protobuf:"bytes,3,opt,name=ccd,proto3,oneof"`
-}
-
 func (*SignData_Evm) isSignData_Data() {}
 
 func (*SignData_Rgb) isSignData_Data() {}
-
-func (*SignData_Ccd) isSignData_Data() {}
 
 type EvmSignData struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
@@ -468,7 +388,7 @@ type EvmSignData struct {
 
 func (x *EvmSignData) Reset() {
 	*x = EvmSignData{}
-	mi := &file_node_node_proto_msgTypes[6]
+	mi := &file_node_node_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -480,7 +400,7 @@ func (x *EvmSignData) String() string {
 func (*EvmSignData) ProtoMessage() {}
 
 func (x *EvmSignData) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[6]
+	mi := &file_node_node_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -493,7 +413,7 @@ func (x *EvmSignData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvmSignData.ProtoReflect.Descriptor instead.
 func (*EvmSignData) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{6}
+	return file_node_node_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *EvmSignData) GetCallData() []byte {
@@ -542,7 +462,7 @@ type BurnDestination struct {
 
 func (x *BurnDestination) Reset() {
 	*x = BurnDestination{}
-	mi := &file_node_node_proto_msgTypes[7]
+	mi := &file_node_node_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -554,7 +474,7 @@ func (x *BurnDestination) String() string {
 func (*BurnDestination) ProtoMessage() {}
 
 func (x *BurnDestination) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[7]
+	mi := &file_node_node_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -567,7 +487,7 @@ func (x *BurnDestination) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BurnDestination.ProtoReflect.Descriptor instead.
 func (*BurnDestination) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{7}
+	return file_node_node_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *BurnDestination) GetVersion() uint32 {
@@ -612,7 +532,7 @@ type RgbSignData struct {
 
 func (x *RgbSignData) Reset() {
 	*x = RgbSignData{}
-	mi := &file_node_node_proto_msgTypes[8]
+	mi := &file_node_node_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -624,7 +544,7 @@ func (x *RgbSignData) String() string {
 func (*RgbSignData) ProtoMessage() {}
 
 func (x *RgbSignData) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[8]
+	mi := &file_node_node_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -637,7 +557,7 @@ func (x *RgbSignData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RgbSignData.ProtoReflect.Descriptor instead.
 func (*RgbSignData) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{8}
+	return file_node_node_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RgbSignData) GetPsbt() []byte {
@@ -661,64 +581,6 @@ func (x *RgbSignData) GetFascia() []byte {
 	return nil
 }
 
-// CcdSignData carries the Concordium account-transaction to be signed by
-// the governance account (M-of-N Ed25519).
-type CcdSignData struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// hash is the account-transaction hash to sign (32 bytes).
-	Hash []byte `protobuf:"bytes,1,opt,name=hash,proto3" json:"hash,omitempty"`
-	// unsigned_tx is the serialized Concordium PreAccountTransaction. The listener
-	// node deserializes it, re-derives the hash (compared against `hash`), and
-	// verifies the operation structure (burn, or mint+transfer) before signing.
-	UnsignedTx    []byte `protobuf:"bytes,2,opt,name=unsigned_tx,json=unsignedTx,proto3" json:"unsigned_tx,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CcdSignData) Reset() {
-	*x = CcdSignData{}
-	mi := &file_node_node_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CcdSignData) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CcdSignData) ProtoMessage() {}
-
-func (x *CcdSignData) ProtoReflect() protoreflect.Message {
-	mi := &file_node_node_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CcdSignData.ProtoReflect.Descriptor instead.
-func (*CcdSignData) Descriptor() ([]byte, []int) {
-	return file_node_node_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *CcdSignData) GetHash() []byte {
-	if x != nil {
-		return x.Hash
-	}
-	return nil
-}
-
-func (x *CcdSignData) GetUnsignedTx() []byte {
-	if x != nil {
-		return x.UnsignedTx
-	}
-	return nil
-}
-
 var File_node_node_proto protoreflect.FileDescriptor
 
 const file_node_node_proto_rawDesc = "" +
@@ -727,12 +589,11 @@ const file_node_node_proto_rawDesc = "" +
 	"\vSignRequest\x12+\n" +
 	"\x06common\x18\x01 \x01(\v2\x13.signer.SignRequestR\x06common\x124\n" +
 	"\fsource_proof\x18\x02 \x01(\v2\x11.node.SourceProofR\vsourceProof\x12\"\n" +
-	"\x04data\x18\x03 \x01(\v2\x0e.node.SignDataR\x04data\"\x8c\x01\n" +
+	"\x04data\x18\x03 \x01(\v2\x0e.node.SignDataR\x04data\"r\n" +
 	"\vSourceProof\x12#\n" +
 	"\x03evm\x18\x01 \x01(\v2\x0f.node.EvmSourceH\x00R\x03evm\x12#\n" +
-	"\x03rgb\x18\x02 \x01(\v2\x0f.node.RgbSourceH\x00R\x03rgb\x12#\n" +
-	"\x03ccd\x18\x03 \x01(\v2\x0f.node.CcdSourceH\x00R\x03ccdB\x0e\n" +
-	"\fsource_proof\"W\n" +
+	"\x03rgb\x18\x02 \x01(\v2\x0f.node.RgbSourceH\x00R\x03rgbB\x0e\n" +
+	"\fsource_proofJ\x04\b\x03\x10\x04R\x03ccd\"W\n" +
 	"\tEvmSource\x12\x17\n" +
 	"\atx_hash\x18\x01 \x01(\tR\x06txHash\x121\n" +
 	"\x15funds_in_operation_id\x18\x03 \x01(\fR\x12fundsInOperationId\"\xac\x01\n" +
@@ -742,14 +603,11 @@ const file_node_node_proto_rawDesc = "" +
 	"\n" +
 	"commission\x18\x03 \x01(\x04R\n" +
 	"commission\x12\x1c\n" +
-	"\trecipient\x18\x04 \x01(\tR\trecipientJ\x04\b\x05\x10\x06R\x0emint_ancestors\"$\n" +
-	"\tCcdSource\x12\x17\n" +
-	"\atx_hash\x18\x01 \x01(\fR\x06txHash\"\x87\x01\n" +
+	"\trecipient\x18\x04 \x01(\tR\trecipientJ\x04\b\x05\x10\x06R\x0emint_ancestors\"k\n" +
 	"\bSignData\x12%\n" +
 	"\x03evm\x18\x01 \x01(\v2\x11.node.EvmSignDataH\x00R\x03evm\x12%\n" +
-	"\x03rgb\x18\x02 \x01(\v2\x11.node.RgbSignDataH\x00R\x03rgb\x12%\n" +
-	"\x03ccd\x18\x03 \x01(\v2\x11.node.CcdSignDataH\x00R\x03ccdB\x06\n" +
-	"\x04data\"\xb8\x01\n" +
+	"\x03rgb\x18\x02 \x01(\v2\x11.node.RgbSignDataH\x00R\x03rgbB\x06\n" +
+	"\x04dataJ\x04\b\x03\x10\x04R\x03ccd\"\xb8\x01\n" +
 	"\vEvmSignData\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x1a\n" +
 	"\bdeadline\x18\x02 \x01(\x04R\bdeadline\x12\x14\n" +
@@ -764,11 +622,7 @@ const file_node_node_proto_rawDesc = "" +
 	"\vRgbSignData\x12\x12\n" +
 	"\x04psbt\x18\x03 \x01(\fR\x04psbt\x12 \n" +
 	"\vconsignment\x18\x04 \x01(\fR\vconsignment\x12\x16\n" +
-	"\x06fascia\x18\x06 \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x05\x10\x06J\x04\b\a\x10\bR\roperation_idxR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia\"B\n" +
-	"\vCcdSignData\x12\x12\n" +
-	"\x04hash\x18\x01 \x01(\fR\x04hash\x12\x1f\n" +
-	"\vunsigned_tx\x18\x02 \x01(\fR\n" +
-	"unsignedTx2\x8d\x01\n" +
+	"\x06fascia\x18\x06 \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03J\x04\b\x05\x10\x06J\x04\b\a\x10\bR\roperation_idxR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia2\x8d\x01\n" +
 	"\x13FederatedSignerNode\x124\n" +
 	"\x04Sign\x12\x11.node.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponseBEZCgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/node;nodepbb\x06proto3"
@@ -785,43 +639,39 @@ func file_node_node_proto_rawDescGZIP() []byte {
 	return file_node_node_proto_rawDescData
 }
 
-var file_node_node_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_node_node_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_node_node_proto_goTypes = []any{
 	(*SignRequest)(nil),              // 0: node.SignRequest
 	(*SourceProof)(nil),              // 1: node.SourceProof
 	(*EvmSource)(nil),                // 2: node.EvmSource
 	(*RgbSource)(nil),                // 3: node.RgbSource
-	(*CcdSource)(nil),                // 4: node.CcdSource
-	(*SignData)(nil),                 // 5: node.SignData
-	(*EvmSignData)(nil),              // 6: node.EvmSignData
-	(*BurnDestination)(nil),          // 7: node.BurnDestination
-	(*RgbSignData)(nil),              // 8: node.RgbSignData
-	(*CcdSignData)(nil),              // 9: node.CcdSignData
-	(*signer.SignRequest)(nil),       // 10: signer.SignRequest
-	(*signer.PublicKeyRequest)(nil),  // 11: signer.PublicKeyRequest
-	(*signer.SignatureResponse)(nil), // 12: signer.SignatureResponse
-	(*signer.PublicKeyResponse)(nil), // 13: signer.PublicKeyResponse
+	(*SignData)(nil),                 // 4: node.SignData
+	(*EvmSignData)(nil),              // 5: node.EvmSignData
+	(*BurnDestination)(nil),          // 6: node.BurnDestination
+	(*RgbSignData)(nil),              // 7: node.RgbSignData
+	(*signer.SignRequest)(nil),       // 8: signer.SignRequest
+	(*signer.PublicKeyRequest)(nil),  // 9: signer.PublicKeyRequest
+	(*signer.SignatureResponse)(nil), // 10: signer.SignatureResponse
+	(*signer.PublicKeyResponse)(nil), // 11: signer.PublicKeyResponse
 }
 var file_node_node_proto_depIdxs = []int32{
-	10, // 0: node.SignRequest.common:type_name -> signer.SignRequest
+	8,  // 0: node.SignRequest.common:type_name -> signer.SignRequest
 	1,  // 1: node.SignRequest.source_proof:type_name -> node.SourceProof
-	5,  // 2: node.SignRequest.data:type_name -> node.SignData
+	4,  // 2: node.SignRequest.data:type_name -> node.SignData
 	2,  // 3: node.SourceProof.evm:type_name -> node.EvmSource
 	3,  // 4: node.SourceProof.rgb:type_name -> node.RgbSource
-	4,  // 5: node.SourceProof.ccd:type_name -> node.CcdSource
-	6,  // 6: node.SignData.evm:type_name -> node.EvmSignData
-	8,  // 7: node.SignData.rgb:type_name -> node.RgbSignData
-	9,  // 8: node.SignData.ccd:type_name -> node.CcdSignData
-	7,  // 9: node.EvmSignData.burn_destination:type_name -> node.BurnDestination
-	0,  // 10: node.FederatedSignerNode.Sign:input_type -> node.SignRequest
-	11, // 11: node.FederatedSignerNode.PublicKey:input_type -> signer.PublicKeyRequest
-	12, // 12: node.FederatedSignerNode.Sign:output_type -> signer.SignatureResponse
-	13, // 13: node.FederatedSignerNode.PublicKey:output_type -> signer.PublicKeyResponse
-	12, // [12:14] is the sub-list for method output_type
-	10, // [10:12] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	5,  // 5: node.SignData.evm:type_name -> node.EvmSignData
+	7,  // 6: node.SignData.rgb:type_name -> node.RgbSignData
+	6,  // 7: node.EvmSignData.burn_destination:type_name -> node.BurnDestination
+	0,  // 8: node.FederatedSignerNode.Sign:input_type -> node.SignRequest
+	9,  // 9: node.FederatedSignerNode.PublicKey:input_type -> signer.PublicKeyRequest
+	10, // 10: node.FederatedSignerNode.Sign:output_type -> signer.SignatureResponse
+	11, // 11: node.FederatedSignerNode.PublicKey:output_type -> signer.PublicKeyResponse
+	10, // [10:12] is the sub-list for method output_type
+	8,  // [8:10] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_node_node_proto_init() }
@@ -832,21 +682,19 @@ func file_node_node_proto_init() {
 	file_node_node_proto_msgTypes[1].OneofWrappers = []any{
 		(*SourceProof_Evm)(nil),
 		(*SourceProof_Rgb)(nil),
-		(*SourceProof_Ccd)(nil),
 	}
-	file_node_node_proto_msgTypes[5].OneofWrappers = []any{
+	file_node_node_proto_msgTypes[4].OneofWrappers = []any{
 		(*SignData_Evm)(nil),
 		(*SignData_Rgb)(nil),
-		(*SignData_Ccd)(nil),
 	}
-	file_node_node_proto_msgTypes[6].OneofWrappers = []any{}
+	file_node_node_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_node_node_proto_rawDesc), len(file_node_node_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

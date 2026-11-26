@@ -115,10 +115,6 @@ pub enum DataType {
     /// The parent refuses BtcData under TRANSACTION, so a plain-BTC PSBT is signed
     /// only through this type.
     BtcUtxo = 7,
-    /// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
-    /// The enclave parent refuses it in PublicKey and Sign: the enclave holds no
-    /// Concordium key.
-    CcdGovernance = 8,
     /// A BFA mint wallet's rights refill: one mintRight sent to MIN_REFILL_RIGHTS to
     /// MAX_REFILL_RIGHTS of the wallet's own outputs, with no source. The mint signer
     /// authorises it by shape alone: no tokens move and every right stays on the
@@ -140,7 +136,6 @@ impl DataType {
             Self::OwnerMultipleSignature => "OWNER_MULTIPLE_SIGNATURE",
             Self::EvmGasTx => "EVM_GAS_TX",
             Self::BtcUtxo => "BTC_UTXO",
-            Self::CcdGovernance => "CCD_GOVERNANCE",
             Self::RgbRightsRefill => "RGB_RIGHTS_REFILL",
         }
     }
@@ -155,7 +150,6 @@ impl DataType {
             "OWNER_MULTIPLE_SIGNATURE" => Some(Self::OwnerMultipleSignature),
             "EVM_GAS_TX" => Some(Self::EvmGasTx),
             "BTC_UTXO" => Some(Self::BtcUtxo),
-            "CCD_GOVERNANCE" => Some(Self::CcdGovernance),
             "RGB_RIGHTS_REFILL" => Some(Self::RgbRightsRefill),
             _ => None,
         }

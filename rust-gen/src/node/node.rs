@@ -11,7 +11,7 @@ pub struct SignRequest {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SourceProof {
-    #[prost(oneof="source_proof::SourceProof", tags="1, 2, 3")]
+    #[prost(oneof="source_proof::SourceProof", tags="1, 2")]
     pub source_proof: ::core::option::Option<source_proof::SourceProof>,
 }
 /// Nested message and enum types in `SourceProof`.
@@ -22,8 +22,6 @@ pub mod source_proof {
         Evm(super::EvmSource),
         #[prost(message, tag="2")]
         Rgb(super::RgbSource),
-        #[prost(message, tag="3")]
-        Ccd(super::CcdSource),
     }
 }
 /// Identifies a BridgeFundsIn deposit in the node's finalized event index.
@@ -46,18 +44,9 @@ pub struct RgbSource {
     #[prost(string, tag="4")]
     pub recipient: ::prost::alloc::string::String,
 }
-/// CcdSource proves a finalized Concordium transaction: the user->governance
-/// transfer (validated when signing the fundsIn burn) or the governance burn
-/// (validated when signing the destination-chain release). The listener node
-/// resolves tx_hash on-chain to validate the operation before signing.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CcdSource {
-    #[prost(bytes="vec", tag="1")]
-    pub tx_hash: ::prost::alloc::vec::Vec<u8>,
-}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SignData {
-    #[prost(oneof="sign_data::Data", tags="1, 2, 3")]
+    #[prost(oneof="sign_data::Data", tags="1, 2")]
     pub data: ::core::option::Option<sign_data::Data>,
 }
 /// Nested message and enum types in `SignData`.
@@ -68,8 +57,6 @@ pub mod sign_data {
         Evm(super::EvmSignData),
         #[prost(message, tag="2")]
         Rgb(super::RgbSignData),
-        #[prost(message, tag="3")]
-        Ccd(super::CcdSignData),
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -115,19 +102,6 @@ pub struct RgbSignData {
     /// Strict-encoded rgb-lib fascia of psbt's tx: its bundles and MPC merkle block with the entropy.
     #[prost(bytes="vec", tag="6")]
     pub fascia: ::prost::alloc::vec::Vec<u8>,
-}
-/// CcdSignData carries the Concordium account-transaction to be signed by
-/// the governance account (M-of-N Ed25519).
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct CcdSignData {
-    /// hash is the account-transaction hash to sign (32 bytes).
-    #[prost(bytes="vec", tag="1")]
-    pub hash: ::prost::alloc::vec::Vec<u8>,
-    /// unsigned_tx is the serialized Concordium PreAccountTransaction. The listener
-    /// node deserializes it, re-derives the hash (compared against `hash`), and
-    /// verifies the operation structure (burn, or mint+transfer) before signing.
-    #[prost(bytes="vec", tag="2")]
-    pub unsigned_tx: ::prost::alloc::vec::Vec<u8>,
 }
 include!("node.tonic.rs");
 // @@protoc_insertion_point(module)
