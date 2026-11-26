@@ -30,8 +30,10 @@ message SourceProof {
   oneof source_proof {
     EvmSource evm = 1;
     RgbSource rgb = 2;
-    CcdSource ccd = 3;
   }
+  // 3 is reserved. Do not use it.
+  reserved 3;
+  reserved "ccd";
 }
 
 // Identifies a BridgeFundsIn deposit in the node's finalized event index.
@@ -51,20 +53,14 @@ message RgbSource {
   reserved "mint_ancestors";
 }
 
-// CcdSource proves a finalized Concordium transaction: the user->governance
-// transfer (validated when signing the fundsIn burn) or the governance burn
-// (validated when signing the destination-chain release). The listener node
-// resolves tx_hash on-chain to validate the operation before signing.
-message CcdSource {
-  bytes tx_hash = 1;
-}
-
 message SignData {
   oneof data {
     EvmSignData evm = 1;
     RgbSignData rgb = 2;
-    CcdSignData ccd = 3;
   }
+  // 3 is reserved. Do not use it.
+  reserved 3;
+  reserved "ccd";
 }
 
 message EvmSignData {
@@ -110,15 +106,4 @@ message RgbSignData {
   // 7 is reserved. Do not use it.
   reserved 7;
   reserved "parent_fascia";
-}
-
-// CcdSignData carries the Concordium account-transaction to be signed by
-// the governance account (M-of-N Ed25519).
-message CcdSignData {
-  // hash is the account-transaction hash to sign (32 bytes).
-  bytes hash = 1;
-  // unsigned_tx is the serialized Concordium PreAccountTransaction. The listener
-  // node deserializes it, re-derives the hash (compared against `hash`), and
-  // verifies the operation structure (burn, or mint+transfer) before signing.
-  bytes unsigned_tx = 2;
 }

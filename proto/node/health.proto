@@ -17,6 +17,7 @@ message HealthResponse {
   uint64 geth_highest_block = 3;
   bool enclave_reachable = 4;
   uint64 last_finalized_block = 5;
-  bool ccd_reachable = 6; // Concordium node reachable (block-info liveness probe succeeded)
-  uint64 ccd_last_final_block = 7; // Concordium last-finalized block height
+  // 6 and 7 are reserved. Do not use them.
+  reserved 6, 7;
+  reserved "ccd_reachable", "ccd_last_final_block";
 }
