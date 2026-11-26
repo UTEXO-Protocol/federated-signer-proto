@@ -2851,8 +2851,10 @@ type Limits struct {
 	MintReplayMaxEntries     uint64                 `protobuf:"varint,25,opt,name=mint_replay_max_entries,json=mintReplayMaxEntries,proto3" json:"mint_replay_max_entries,omitempty"`
 	MintMaxInputs            uint64                 `protobuf:"varint,28,opt,name=mint_max_inputs,json=mintMaxInputs,proto3" json:"mint_max_inputs,omitempty"`
 	MintMaxOutputs           uint64                 `protobuf:"varint,29,opt,name=mint_max_outputs,json=mintMaxOutputs,proto3" json:"mint_max_outputs,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// The highest gasLimit of a transaction that the gas key signs.
+	GasTxMaxGasLimit uint64 `protobuf:"varint,30,opt,name=gas_tx_max_gas_limit,json=gasTxMaxGasLimit,proto3" json:"gas_tx_max_gas_limit,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Limits) Reset() {
@@ -3014,6 +3016,13 @@ func (x *Limits) GetMintMaxInputs() uint64 {
 func (x *Limits) GetMintMaxOutputs() uint64 {
 	if x != nil {
 		return x.MintMaxOutputs
+	}
+	return 0
+}
+
+func (x *Limits) GetGasTxMaxGasLimit() uint64 {
+	if x != nil {
+		return x.GasTxMaxGasLimit
 	}
 	return 0
 }
@@ -3638,7 +3647,7 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"spvTipTime\x12'\n" +
 	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
 	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12#\n" +
-	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xc6\t\n" +
+	"\rendpoints_set\x18\t \x01(\bR\fendpointsSet\"\xf6\t\n" +
 	"\x06Limits\x12;\n" +
 	"\x1atotal_request_timeout_secs\x18\x01 \x01(\x04R\x17totalRequestTimeoutSecs\x12/\n" +
 	"\x14io_idle_timeout_secs\x18\x02 \x01(\x04R\x11ioIdleTimeoutSecs\x127\n" +
@@ -3659,7 +3668,8 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x14mint_replay_ttl_secs\x18\x18 \x01(\x04R\x11mintReplayTtlSecs\x125\n" +
 	"\x17mint_replay_max_entries\x18\x19 \x01(\x04R\x14mintReplayMaxEntries\x12&\n" +
 	"\x0fmint_max_inputs\x18\x1c \x01(\x04R\rmintMaxInputs\x12(\n" +
-	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputsJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"\x10mint_max_outputs\x18\x1d \x01(\x04R\x0emintMaxOutputs\x12.\n" +
+	"\x14gas_tx_max_gas_limit\x18\x1e \x01(\x04R\x10gasTxMaxGasLimitJ\x04\b\x1a\x10\x1bJ\x04\b\x1b\x10\x1cJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
 	"J\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fR\x13mint_reply_ttl_secsR\x16mint_reply_max_entriesR\x15electrum_timeout_secsR\x14esplora_timeout_secsR\x0emax_rgb_lib_msR\x16max_witness_check_costR\x12max_bundle_id_costR\x14max_reject_walk_costR\x11max_merkle_proofsR\x15max_total_proof_bytes\"Q\n" +
 	"\x10SetLimitsRequest\x12'\n" +
 	"\x06values\x18\x01 \x01(\v2\x0f.enclave.LimitsR\x06values\x12\x14\n" +
