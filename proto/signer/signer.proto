@@ -23,10 +23,9 @@ enum DataType {
   // The parent refuses BtcData under TRANSACTION, so a plain-BTC PSBT is signed
   // only through this type.
   BTC_UTXO = 7;
-  // Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
-  // The enclave parent refuses it in PublicKey and Sign: the enclave holds no
-  // Concordium key.
-  CCD_GOVERNANCE = 8;
+  // 8 is reserved. Do not use it.
+  reserved 8;
+  reserved "CCD_GOVERNANCE";
   // A BFA mint wallet's rights refill: one mintRight sent to MIN_REFILL_RIGHTS to
   // MAX_REFILL_RIGHTS of the wallet's own outputs, with no source. The mint signer
   // authorises it by shape alone: no tokens move and every right stays on the

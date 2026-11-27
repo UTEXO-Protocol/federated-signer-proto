@@ -43,10 +43,6 @@ const (
 	// The parent refuses BtcData under TRANSACTION, so a plain-BTC PSBT is signed
 	// only through this type.
 	DataType_BTC_UTXO DataType = 7
-	// Concordium governance Ed25519 public key (SLIP-0010, m/44'/919'/0'/0'/0').
-	// The enclave parent refuses it in PublicKey and Sign: the enclave holds no
-	// Concordium key.
-	DataType_CCD_GOVERNANCE DataType = 8
 	// A BFA mint wallet's rights refill: one mintRight sent to MIN_REFILL_RIGHTS to
 	// MAX_REFILL_RIGHTS of the wallet's own outputs, with no source. The mint signer
 	// authorises it by shape alone: no tokens move and every right stays on the
@@ -65,7 +61,6 @@ var (
 		5: "OWNER_MULTIPLE_SIGNATURE",
 		6: "EVM_GAS_TX",
 		7: "BTC_UTXO",
-		8: "CCD_GOVERNANCE",
 		9: "RGB_RIGHTS_REFILL",
 	}
 	DataType_value = map[string]int32{
@@ -77,7 +72,6 @@ var (
 		"OWNER_MULTIPLE_SIGNATURE": 5,
 		"EVM_GAS_TX":               6,
 		"BTC_UTXO":                 7,
-		"CCD_GOVERNANCE":           8,
 		"RGB_RIGHTS_REFILL":        9,
 	}
 )
@@ -586,7 +580,7 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\n" +
 	"identifier\x18\x02 \x01(\rH\x00R\n" +
 	"identifier\x88\x01\x01B\r\n" +
-	"\v_identifier*\xbc\x01\n" +
+	"\v_identifier*\xbe\x01\n" +
 	"\bDataType\x12\x0f\n" +
 	"\vTRANSACTION\x10\x00\x12\r\n" +
 	"\tSIGNATURE\x10\x01\x12\x0e\n" +
@@ -597,9 +591,8 @@ const file_signer_signer_proto_rawDesc = "" +
 	"\x18OWNER_MULTIPLE_SIGNATURE\x10\x05\x12\x0e\n" +
 	"\n" +
 	"EVM_GAS_TX\x10\x06\x12\f\n" +
-	"\bBTC_UTXO\x10\a\x12\x12\n" +
-	"\x0eCCD_GOVERNANCE\x10\b\x12\x15\n" +
-	"\x11RGB_RIGHTS_REFILL\x10\tBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
+	"\bBTC_UTXO\x10\a\x12\x15\n" +
+	"\x11RGB_RIGHTS_REFILL\x10\t\"\x04\b\b\x10\b*\x0eCCD_GOVERNANCEBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/signer;signerpbb\x06proto3"
 
 var (
 	file_signer_signer_proto_rawDescOnce sync.Once
