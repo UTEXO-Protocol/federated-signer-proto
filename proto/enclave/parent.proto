@@ -96,7 +96,9 @@ message RgbSource {
   bytes consignment = 1; // Raw RGB consignment bytes.
   bytes consignment_hash = 2; // keccak256(consignment). The enclave checks it.
   uint64 rgb_amount = 3; // The parent does not read it: SourceProof.amount is the amount.
-  string rgb_asset_id = 4; // RGB asset identifier. It must match the consignment's contract.
+  // 4 is reserved. Do not use it. The enclave takes the asset from its RGB_ASSET_ID pin.
+  reserved 4;
+  reserved "rgb_asset_id";
   // 5 is reserved. Do not use it. The SPV proofs travel inside the consignment.
   reserved 5;
   reserved "merkle_proofs";
@@ -112,7 +114,9 @@ message EnrichedRgbPayload {
   reserved 1, 3, 5, 6;
   reserved "operation_idx", "psbt_output_amount", "consignment", "consignment_hash";
   bytes psbt_bytes = 2; // Serialized PSBT to sign.
-  string rgb_asset_id = 4; // RGB asset identifier of the transfer.
+  // 4 is reserved. Do not use it. The enclave takes the asset from its RGB_ASSET_ID pin.
+  reserved 4;
+  reserved "rgb_asset_id";
   // 7 is reserved. Do not use it.
   reserved 7;
   reserved "mint_ancestors";

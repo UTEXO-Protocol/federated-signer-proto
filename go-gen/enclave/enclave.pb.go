@@ -1327,7 +1327,6 @@ func (x *EvmSource) GetFundsInOperationId() []byte {
 type RgbSource struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	ConsignmentValid bool                   `protobuf:"varint,1,opt,name=consignment_valid,json=consignmentValid,proto3" json:"consignment_valid,omitempty"` // Listener result. The enclave ignores it and validates the consignment itself.
-	AssetId          string                 `protobuf:"bytes,3,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`                             // RGB asset identifier derived from the consignment.
 	Consignment      []byte                 `protobuf:"bytes,4,opt,name=consignment,proto3" json:"consignment,omitempty"`                                    // Raw RGB consignment bytes.
 	ConsignmentHash  []byte                 `protobuf:"bytes,5,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"`     // keccak256(consignment).
 	Commission       uint64                 `protobuf:"varint,7,opt,name=commission,proto3" json:"commission,omitempty"`                                     // Commission reported by the source event. The enclave does not use it.
@@ -1370,13 +1369,6 @@ func (x *RgbSource) GetConsignmentValid() bool {
 		return x.ConsignmentValid
 	}
 	return false
-}
-
-func (x *RgbSource) GetAssetId() string {
-	if x != nil {
-		return x.AssetId
-	}
-	return ""
 }
 
 func (x *RgbSource) GetConsignment() []byte {
@@ -1659,7 +1651,6 @@ func (x *LzReleaseParams) GetRecipient() []byte {
 type RgbDestination struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	PsbtBytes []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"` // Serialized PSBT to sign.
-	AssetId   string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`       // RGB asset identifier associated with the transfer.
 	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
 	Fascia        []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1701,13 +1692,6 @@ func (x *RgbDestination) GetPsbtBytes() []byte {
 		return x.PsbtBytes
 	}
 	return nil
-}
-
-func (x *RgbDestination) GetAssetId() string {
-	if x != nil {
-		return x.AssetId
-	}
-	return ""
 }
 
 func (x *RgbDestination) GetFascia() []byte {
@@ -1886,7 +1870,6 @@ func (x *SignBtcRequest) GetPsbtBytes() []byte {
 type SignRightsRefillRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	PsbtBytes []byte                 `protobuf:"bytes,1,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`
-	AssetId   string                 `protobuf:"bytes,4,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`
 	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
 	Fascia        []byte `protobuf:"bytes,6,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1928,13 +1911,6 @@ func (x *SignRightsRefillRequest) GetPsbtBytes() []byte {
 		return x.PsbtBytes
 	}
 	return nil
-}
-
-func (x *SignRightsRefillRequest) GetAssetId() string {
-	if x != nil {
-		return x.AssetId
-	}
-	return ""
 }
 
 func (x *SignRightsRefillRequest) GetFascia() []byte {
@@ -3558,15 +3534,14 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\n" +
 	"commission\x18\x06 \x01(\x04R\n" +
 	"commission\x121\n" +
-	"\x15funds_in_operation_id\x18\a \x01(\fR\x12fundsInOperationId\"\xeb\x01\n" +
+	"\x15funds_in_operation_id\x18\a \x01(\fR\x12fundsInOperationId\"\xe0\x01\n" +
 	"\tRgbSource\x12+\n" +
-	"\x11consignment_valid\x18\x01 \x01(\bR\x10consignmentValid\x12\x19\n" +
-	"\basset_id\x18\x03 \x01(\tR\aassetId\x12 \n" +
+	"\x11consignment_valid\x18\x01 \x01(\bR\x10consignmentValid\x12 \n" +
 	"\vconsignment\x18\x04 \x01(\fR\vconsignment\x12)\n" +
 	"\x10consignment_hash\x18\x05 \x01(\fR\x0fconsignmentHash\x12\x1e\n" +
 	"\n" +
 	"commission\x18\a \x01(\x04R\n" +
-	"commissionJ\x04\b\x06\x10\aJ\x04\b\b\x10\tR\rmerkle_proofsR\x0emint_ancestors\"\xa7\x03\n" +
+	"commissionJ\x04\b\x03\x10\x04J\x04\b\x06\x10\aJ\x04\b\b\x10\tR\basset_idR\rmerkle_proofsR\x0emint_ancestors\"\xa7\x03\n" +
 	"\x0eEvmDestination\x12\x1b\n" +
 	"\tcall_data\x18\x01 \x01(\fR\bcallData\x12\x14\n" +
 	"\x05nonce\x18\x02 \x01(\x04R\x05nonce\x12\x1a\n" +
@@ -3588,13 +3563,12 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\x0fLzReleaseParams\x12\x17\n" +
 	"\adst_eid\x18\x01 \x01(\rR\x06dstEid\x12\"\n" +
 	"\rmin_amount_ld\x18\x02 \x01(\x04R\vminAmountLd\x12\x1c\n" +
-	"\trecipient\x18\x03 \x01(\fR\trecipient\"\xfa\x01\n" +
+	"\trecipient\x18\x03 \x01(\fR\trecipient\"\xef\x01\n" +
 	"\x0eRgbDestination\x12\x1d\n" +
 	"\n" +
-	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12\x19\n" +
-	"\basset_id\x18\x04 \x01(\tR\aassetId\x12\x16\n" +
-	"\x06fascia\x18\t \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
-	"\x10\vR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia\"Q\n" +
+	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12\x16\n" +
+	"\x06fascia\x18\t \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\x04\x10\x05J\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
+	"\x10\vR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\basset_idR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia\"Q\n" +
 	"\x14EvmSignatureResponse\x12\x1c\n" +
 	"\tsignature\x18\x01 \x01(\fR\tsignature\x12\x1b\n" +
 	"\tcall_data\x18\x02 \x01(\fR\bcallData\"Z\n" +
@@ -3604,12 +3578,11 @@ const file_enclave_enclave_proto_rawDesc = "" +
 	"\rinputs_signed\x18\x02 \x01(\rR\finputsSigned\"/\n" +
 	"\x0eSignBtcRequest\x12\x1d\n" +
 	"\n" +
-	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xbe\x01\n" +
+	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xb3\x01\n" +
 	"\x17SignRightsRefillRequest\x12\x1d\n" +
 	"\n" +
-	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\x12\x19\n" +
-	"\basset_id\x18\x04 \x01(\tR\aassetId\x12\x16\n" +
-	"\x06fascia\x18\x06 \x01(\fR\x06fasciaJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\a\x10\bR\vconsignmentR\x10consignment_hashR\vparent_psbtR\rparent_fascia\"1\n" +
+	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\x12\x16\n" +
+	"\x06fascia\x18\x06 \x01(\fR\x06fasciaJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\a\x10\bR\vconsignmentR\x10consignment_hashR\basset_idR\vparent_psbtR\rparent_fascia\"1\n" +
 	"\x15SignRawMessageRequest\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\fR\amessage\"4\n" +
 	"\x14RawSignatureResponse\x12\x1c\n" +
