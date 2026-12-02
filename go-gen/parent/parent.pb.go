@@ -332,7 +332,6 @@ type RgbSource struct {
 	Consignment     []byte                 `protobuf:"bytes,1,opt,name=consignment,proto3" json:"consignment,omitempty"`                                // Raw RGB consignment bytes.
 	ConsignmentHash []byte                 `protobuf:"bytes,2,opt,name=consignment_hash,json=consignmentHash,proto3" json:"consignment_hash,omitempty"` // keccak256(consignment). The enclave checks it.
 	RgbAmount       uint64                 `protobuf:"varint,3,opt,name=rgb_amount,json=rgbAmount,proto3" json:"rgb_amount,omitempty"`                  // The parent does not read it: SourceProof.amount is the amount.
-	RgbAssetId      string                 `protobuf:"bytes,4,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"`              // RGB asset identifier. It must match the consignment's contract.
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -388,19 +387,11 @@ func (x *RgbSource) GetRgbAmount() uint64 {
 	return 0
 }
 
-func (x *RgbSource) GetRgbAssetId() string {
-	if x != nil {
-		return x.RgbAssetId
-	}
-	return ""
-}
-
 // The RGB destination of a TRANSACTION (enclave RgbDestination). A rights
 // refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses the same fields.
 type EnrichedRgbPayload struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	PsbtBytes  []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"`      // Serialized PSBT to sign.
-	RgbAssetId string                 `protobuf:"bytes,4,opt,name=rgb_asset_id,json=rgbAssetId,proto3" json:"rgb_asset_id,omitempty"` // RGB asset identifier of the transfer.
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PsbtBytes []byte                 `protobuf:"bytes,2,opt,name=psbt_bytes,json=psbtBytes,proto3" json:"psbt_bytes,omitempty"` // Serialized PSBT to sign.
 	// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
 	Fascia        []byte `protobuf:"bytes,9,opt,name=fascia,proto3" json:"fascia,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -442,13 +433,6 @@ func (x *EnrichedRgbPayload) GetPsbtBytes() []byte {
 		return x.PsbtBytes
 	}
 	return nil
-}
-
-func (x *EnrichedRgbPayload) GetRgbAssetId() string {
-	if x != nil {
-		return x.RgbAssetId
-	}
-	return ""
 }
 
 func (x *EnrichedRgbPayload) GetFascia() []byte {
@@ -1415,21 +1399,17 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x05chainJ\x04\b\f\x10\rR\x03ccd\"W\n" +
 	"\tEvmSource\x12\x17\n" +
 	"\atx_hash\x18\x01 \x01(\fR\x06txHash\x121\n" +
-	"\x15funds_in_operation_id\x18\x02 \x01(\fR\x12fundsInOperationId\"\xc4\x01\n" +
+	"\x15funds_in_operation_id\x18\x02 \x01(\fR\x12fundsInOperationId\"\xb6\x01\n" +
 	"\tRgbSource\x12 \n" +
 	"\vconsignment\x18\x01 \x01(\fR\vconsignment\x12)\n" +
 	"\x10consignment_hash\x18\x02 \x01(\fR\x0fconsignmentHash\x12\x1d\n" +
 	"\n" +
-	"rgb_amount\x18\x03 \x01(\x04R\trgbAmount\x12 \n" +
-	"\frgb_asset_id\x18\x04 \x01(\tR\n" +
-	"rgbAssetIdJ\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\rmerkle_proofsR\x0emint_ancestors\"\x85\x02\n" +
+	"rgb_amount\x18\x03 \x01(\x04R\trgbAmountJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\frgb_asset_idR\rmerkle_proofsR\x0emint_ancestors\"\xf7\x01\n" +
 	"\x12EnrichedRgbPayload\x12\x1d\n" +
 	"\n" +
-	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12 \n" +
-	"\frgb_asset_id\x18\x04 \x01(\tR\n" +
-	"rgbAssetId\x12\x16\n" +
-	"\x06fascia\x18\t \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
-	"\x10\vR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia\"3\n" +
+	"psbt_bytes\x18\x02 \x01(\fR\tpsbtBytes\x12\x16\n" +
+	"\x06fascia\x18\t \x01(\fR\x06fasciaJ\x04\b\x01\x10\x02J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\x04\x10\x05J\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
+	"\x10\vR\roperation_idxR\x12psbt_output_amountR\vconsignmentR\x10consignment_hashR\frgb_asset_idR\x0emint_ancestorsR\vparent_psbtR\rparent_fascia\"3\n" +
 	"\x12EnrichedBtcPayload\x12\x1d\n" +
 	"\n" +
 	"psbt_bytes\x18\x01 \x01(\fR\tpsbtBytes\"\xca\x03\n" +

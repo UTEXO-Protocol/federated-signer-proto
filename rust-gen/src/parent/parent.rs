@@ -78,9 +78,6 @@ pub struct RgbSource {
     /// The parent does not read it: SourceProof.amount is the amount.
     #[prost(uint64, tag="3")]
     pub rgb_amount: u64,
-    /// RGB asset identifier. It must match the consignment's contract.
-    #[prost(string, tag="4")]
-    pub rgb_asset_id: ::prost::alloc::string::String,
 }
 /// The RGB destination of a TRANSACTION (enclave RgbDestination). A rights
 /// refill (data_type RGB_RIGHTS_REFILL, no SourceProof) uses the same fields.
@@ -89,9 +86,6 @@ pub struct EnrichedRgbPayload {
     /// Serialized PSBT to sign.
     #[prost(bytes="vec", tag="2")]
     pub psbt_bytes: ::prost::alloc::vec::Vec<u8>,
-    /// RGB asset identifier of the transfer.
-    #[prost(string, tag="4")]
-    pub rgb_asset_id: ::prost::alloc::string::String,
     /// Strict-encoded rgb-lib fascia of psbt_bytes' tx: its bundles and MPC merkle block with the entropy.
     #[prost(bytes="vec", tag="9")]
     pub fascia: ::prost::alloc::vec::Vec<u8>,
