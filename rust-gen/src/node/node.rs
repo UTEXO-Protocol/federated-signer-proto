@@ -70,7 +70,7 @@ pub struct EvmSignData {
     /// burn_destination is the preimage of the hash in the burn's burnReason
     /// global (GS_BURN_REASON). The listener copies it to parent
     /// EnrichedEvmPayload.burn_destination. It cannot be rebuilt from call_data.
-    /// Absent for a V0 burn, whose burnReason holds the EVM address itself.
+    /// Required for every burn release.
     #[prost(message, optional, tag="4")]
     pub burn_destination: ::core::option::Option<BurnDestination>,
 }

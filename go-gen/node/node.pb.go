@@ -380,7 +380,7 @@ type EvmSignData struct {
 	// burn_destination is the preimage of the hash in the burn's burnReason
 	// global (GS_BURN_REASON). The listener copies it to parent
 	// EnrichedEvmPayload.burn_destination. It cannot be rebuilt from call_data.
-	// Absent for a V0 burn, whose burnReason holds the EVM address itself.
+	// Required for every burn release.
 	BurnDestination *BurnDestination `protobuf:"bytes,4,opt,name=burn_destination,json=burnDestination,proto3,oneof" json:"burn_destination,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache

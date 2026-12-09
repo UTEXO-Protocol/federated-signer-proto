@@ -1406,9 +1406,8 @@ type EvmDestination struct {
 	// crosscheck. Absent for direct fundsOutCall releases.
 	LzRelease *LzReleaseParams `protobuf:"bytes,8,opt,name=lz_release,json=lzRelease,proto3,oneof" json:"lz_release,omitempty"`
 	// burn_destination is the preimage of the hash in the burn's burnReason
-	// global (GS_BURN_REASON). Required for a V1+ burn. Absent for a V0 burn,
-	// whose burnReason holds the EVM address itself. Transport only: the enclave
-	// hashes the typed fields, never these protobuf bytes.
+	// global (GS_BURN_REASON). Required for every burn release. Transport only:
+	// the enclave hashes the typed fields, never these protobuf bytes.
 	BurnDestination *BurnDestination `protobuf:"bytes,9,opt,name=burn_destination,json=burnDestination,proto3,oneof" json:"burn_destination,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
