@@ -515,8 +515,7 @@ type EnrichedEvmPayload struct {
 	LzRelease *LzReleaseParams `protobuf:"bytes,9,opt,name=lz_release,json=lzRelease,proto3,oneof" json:"lz_release,omitempty"`
 	// burn_destination is the preimage of the hash in the burn's burnReason
 	// global (GS_BURN_REASON). The parent forwards it as enclave
-	// EvmDestination.burn_destination. Absent for a V0 burn, whose burnReason
-	// holds the EVM address itself.
+	// EvmDestination.burn_destination. Required for every burn release.
 	BurnDestination *BurnDestination `protobuf:"bytes,10,opt,name=burn_destination,json=burnDestination,proto3,oneof" json:"burn_destination,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache

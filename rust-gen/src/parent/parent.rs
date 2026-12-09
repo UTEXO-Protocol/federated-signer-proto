@@ -140,8 +140,7 @@ pub struct EnrichedEvmPayload {
     pub lz_release: ::core::option::Option<LzReleaseParams>,
     /// burn_destination is the preimage of the hash in the burn's burnReason
     /// global (GS_BURN_REASON). The parent forwards it as enclave
-    /// EvmDestination.burn_destination. Absent for a V0 burn, whose burnReason
-    /// holds the EVM address itself.
+    /// EvmDestination.burn_destination. Required for every burn release.
     #[prost(message, optional, tag="10")]
     pub burn_destination: ::core::option::Option<BurnDestination>,
 }

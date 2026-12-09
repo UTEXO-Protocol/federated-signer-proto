@@ -162,8 +162,7 @@ message EnrichedEvmPayload {
   optional LzReleaseParams lz_release = 9;
   // burn_destination is the preimage of the hash in the burn's burnReason
   // global (GS_BURN_REASON). The parent forwards it as enclave
-  // EvmDestination.burn_destination. Absent for a V0 burn, whose burnReason
-  // holds the EVM address itself.
+  // EvmDestination.burn_destination. Required for every burn release.
   optional BurnDestination burn_destination = 10;
 }
 
