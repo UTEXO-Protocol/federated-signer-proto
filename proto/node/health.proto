@@ -20,4 +20,9 @@ message HealthResponse {
   // 6 and 7 are reserved. Do not use them.
   reserved 6, 7;
   reserved "ccd_reachable", "ccd_last_final_block";
+  // The enclave parent reports that it and its enclave can sign now.
+  bool enclave_ready = 8;
+  // Why the enclave parent is not ready, or why the node could not ask it.
+  // Empty when ready.
+  string enclave_reason = 9;
 }

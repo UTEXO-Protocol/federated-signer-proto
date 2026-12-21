@@ -66,8 +66,13 @@ type HealthResponse struct {
 	GethHighestBlock   uint64                 `protobuf:"varint,3,opt,name=geth_highest_block,json=gethHighestBlock,proto3" json:"geth_highest_block,omitempty"`
 	EnclaveReachable   bool                   `protobuf:"varint,4,opt,name=enclave_reachable,json=enclaveReachable,proto3" json:"enclave_reachable,omitempty"`
 	LastFinalizedBlock uint64                 `protobuf:"varint,5,opt,name=last_finalized_block,json=lastFinalizedBlock,proto3" json:"last_finalized_block,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// The enclave parent reports that it and its enclave can sign now.
+	EnclaveReady bool `protobuf:"varint,8,opt,name=enclave_ready,json=enclaveReady,proto3" json:"enclave_ready,omitempty"`
+	// Why the enclave parent is not ready, or why the node could not ask it.
+	// Empty when ready.
+	EnclaveReason string `protobuf:"bytes,9,opt,name=enclave_reason,json=enclaveReason,proto3" json:"enclave_reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *HealthResponse) Reset() {
@@ -135,18 +140,34 @@ func (x *HealthResponse) GetLastFinalizedBlock() uint64 {
 	return 0
 }
 
+func (x *HealthResponse) GetEnclaveReady() bool {
+	if x != nil {
+		return x.EnclaveReady
+	}
+	return false
+}
+
+func (x *HealthResponse) GetEnclaveReason() string {
+	if x != nil {
+		return x.EnclaveReason
+	}
+	return ""
+}
+
 var File_node_health_proto protoreflect.FileDescriptor
 
 const file_node_health_proto_rawDesc = "" +
 	"\n" +
 	"\x11node/health.proto\x12\x06health\"\x0f\n" +
-	"\rHealthRequest\"\x9f\x02\n" +
+	"\rHealthRequest\"\xeb\x02\n" +
 	"\x0eHealthResponse\x12!\n" +
 	"\fgeth_syncing\x18\x01 \x01(\bR\vgethSyncing\x12,\n" +
 	"\x12geth_current_block\x18\x02 \x01(\x04R\x10gethCurrentBlock\x12,\n" +
 	"\x12geth_highest_block\x18\x03 \x01(\x04R\x10gethHighestBlock\x12+\n" +
 	"\x11enclave_reachable\x18\x04 \x01(\bR\x10enclaveReachable\x120\n" +
-	"\x14last_finalized_block\x18\x05 \x01(\x04R\x12lastFinalizedBlockJ\x04\b\x06\x10\aJ\x04\b\a\x10\bR\rccd_reachableR\x14ccd_last_final_block2I\n" +
+	"\x14last_finalized_block\x18\x05 \x01(\x04R\x12lastFinalizedBlock\x12#\n" +
+	"\renclave_ready\x18\b \x01(\bR\fenclaveReady\x12%\n" +
+	"\x0eenclave_reason\x18\t \x01(\tR\renclaveReasonJ\x04\b\x06\x10\aJ\x04\b\a\x10\bR\rccd_reachableR\x14ccd_last_final_block2I\n" +
 	"\x0eListenerHealth\x127\n" +
 	"\x06Health\x12\x15.health.HealthRequest\x1a\x16.health.HealthResponseBNZLgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/node/health;healthpbb\x06proto3"
 

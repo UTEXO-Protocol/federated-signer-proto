@@ -11,7 +11,7 @@ option go_package = "github.com/UTEXO-Protocol/federated-signer-proto/go-gen/par
 
 // ParentService runs in the parent, on the host of the enclave. With mTLS, the
 // pin of the client certificate gives a role. Every role may call PublicKey,
-// AttestedPublicKey and GetLastSavedBlock; the listener may also call Sign, and
+// AttestedPublicKey, GetLastSavedBlock and Health; the listener may also call Sign, and
 // the clone operator Clone. No role may call Initialize or SubmitHeaders.
 service ParentService {
   // Maps the request by common.data_type to one enclave request: TRANSACTION to
@@ -48,6 +48,12 @@ service ParentService {
   // it with a trusted verifier, approved PCRs and the expected policy. Refused
   // until the enclave has keys.
   rpc AttestedPublicKey(AttestedPublicKeyRequest) returns (AttestedPublicKeyResponse);
+
+  // Reports whether the parent and its enclave can sign now. It asks the enclave
+  // for its health and answers "not ready" with a reason when the enclave does
+  // not answer in time, refuses, or reports itself not ready. It returns no
+  // error status for "not ready".
+  rpc Health(HealthRequest) returns (HealthResponse);
 }
 
 message SignRequest {
@@ -267,4 +273,25 @@ message AttestedPublicKeyResponse {
   bytes evm_gas_tx_address = 13; // 20 bytes — Ethereum address of gas TX key
 
   bytes attested_policy = 15; // Policy bytes that attestation user_data commits with the key bundle
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  // The enclave answered and reports itself ready to sign. The only field a
+  // caller needs; the rest are diagnostics.
+  bool ready = 1;
+  // Why the parent is not ready. Empty when ready.
+  string reason = 2;
+  // The enclave's own answer, as in enclave.HealthResponse. All false or zero
+  // when the enclave did not answer.
+  bool endpoints_set = 3;
+  bool key_loaded = 4;
+  bool spv_synced = 5;
+  string phase = 6;
+  uint32 spv_tip_age_secs = 7;
+  uint32 spv_max_tip_age_secs = 8;
+  // State of the parent's header sync: "off", "unconfigured", "syncing",
+  // "synced" or "stalled".
+  string header_sync = 9;
 }
