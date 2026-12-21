@@ -3,7 +3,7 @@
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HealthRequest {
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HealthResponse {
     #[prost(bool, tag="1")]
     pub geth_syncing: bool,
@@ -15,13 +15,6 @@ pub struct HealthResponse {
     pub enclave_reachable: bool,
     #[prost(uint64, tag="5")]
     pub last_finalized_block: u64,
-    /// The enclave parent reports that it and its enclave can sign now.
-    #[prost(bool, tag="8")]
-    pub enclave_ready: bool,
-    /// Why the enclave parent is not ready, or why the node could not ask it.
-    /// Empty when ready.
-    #[prost(string, tag="9")]
-    pub enclave_reason: ::prost::alloc::string::String,
 }
 include!("health.tonic.rs");
 // @@protoc_insertion_point(module)
