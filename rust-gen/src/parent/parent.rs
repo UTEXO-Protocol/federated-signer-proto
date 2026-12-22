@@ -305,5 +305,36 @@ pub struct AttestedPublicKeyResponse {
     #[prost(bytes="vec", tag="15")]
     pub attested_policy: ::prost::alloc::vec::Vec<u8>,
 }
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HealthRequest {
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct HealthResponse {
+    /// The enclave answered and reports itself ready to sign. The only field a
+    /// caller needs; the rest are diagnostics.
+    #[prost(bool, tag="1")]
+    pub ready: bool,
+    /// Why the parent is not ready. Empty when ready.
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+    /// The enclave's own answer, as in enclave.HealthResponse. All false or zero
+    /// when the enclave did not answer.
+    #[prost(bool, tag="3")]
+    pub endpoints_set: bool,
+    #[prost(bool, tag="4")]
+    pub key_loaded: bool,
+    #[prost(bool, tag="5")]
+    pub spv_synced: bool,
+    #[prost(string, tag="6")]
+    pub phase: ::prost::alloc::string::String,
+    #[prost(uint32, tag="7")]
+    pub spv_tip_age_secs: u32,
+    #[prost(uint32, tag="8")]
+    pub spv_max_tip_age_secs: u32,
+    /// State of the parent's header sync: "off", "unconfigured", "syncing",
+    /// "synced" or "stalled".
+    #[prost(string, tag="9")]
+    pub header_sync: ::prost::alloc::string::String,
+}
 include!("parent.tonic.rs");
 // @@protoc_insertion_point(module)

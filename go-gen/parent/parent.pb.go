@@ -1371,6 +1371,157 @@ func (x *AttestedPublicKeyResponse) GetAttestedPolicy() []byte {
 	return nil
 }
 
+type HealthRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HealthRequest) Reset() {
+	*x = HealthRequest{}
+	mi := &file_enclave_parent_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HealthRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HealthRequest) ProtoMessage() {}
+
+func (x *HealthRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_parent_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HealthRequest.ProtoReflect.Descriptor instead.
+func (*HealthRequest) Descriptor() ([]byte, []int) {
+	return file_enclave_parent_proto_rawDescGZIP(), []int{19}
+}
+
+type HealthResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The enclave answered and reports itself ready to sign. The only field a
+	// caller needs; the rest are diagnostics.
+	Ready bool `protobuf:"varint,1,opt,name=ready,proto3" json:"ready,omitempty"`
+	// Why the parent is not ready. Empty when ready.
+	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// The enclave's own answer, as in enclave.HealthResponse. All false or zero
+	// when the enclave did not answer.
+	EndpointsSet     bool   `protobuf:"varint,3,opt,name=endpoints_set,json=endpointsSet,proto3" json:"endpoints_set,omitempty"`
+	KeyLoaded        bool   `protobuf:"varint,4,opt,name=key_loaded,json=keyLoaded,proto3" json:"key_loaded,omitempty"`
+	SpvSynced        bool   `protobuf:"varint,5,opt,name=spv_synced,json=spvSynced,proto3" json:"spv_synced,omitempty"`
+	Phase            string `protobuf:"bytes,6,opt,name=phase,proto3" json:"phase,omitempty"`
+	SpvTipAgeSecs    uint32 `protobuf:"varint,7,opt,name=spv_tip_age_secs,json=spvTipAgeSecs,proto3" json:"spv_tip_age_secs,omitempty"`
+	SpvMaxTipAgeSecs uint32 `protobuf:"varint,8,opt,name=spv_max_tip_age_secs,json=spvMaxTipAgeSecs,proto3" json:"spv_max_tip_age_secs,omitempty"`
+	// State of the parent's header sync: "off", "unconfigured", "syncing",
+	// "synced" or "stalled".
+	HeaderSync    string `protobuf:"bytes,9,opt,name=header_sync,json=headerSync,proto3" json:"header_sync,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HealthResponse) Reset() {
+	*x = HealthResponse{}
+	mi := &file_enclave_parent_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HealthResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HealthResponse) ProtoMessage() {}
+
+func (x *HealthResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_enclave_parent_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HealthResponse.ProtoReflect.Descriptor instead.
+func (*HealthResponse) Descriptor() ([]byte, []int) {
+	return file_enclave_parent_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *HealthResponse) GetReady() bool {
+	if x != nil {
+		return x.Ready
+	}
+	return false
+}
+
+func (x *HealthResponse) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *HealthResponse) GetEndpointsSet() bool {
+	if x != nil {
+		return x.EndpointsSet
+	}
+	return false
+}
+
+func (x *HealthResponse) GetKeyLoaded() bool {
+	if x != nil {
+		return x.KeyLoaded
+	}
+	return false
+}
+
+func (x *HealthResponse) GetSpvSynced() bool {
+	if x != nil {
+		return x.SpvSynced
+	}
+	return false
+}
+
+func (x *HealthResponse) GetPhase() string {
+	if x != nil {
+		return x.Phase
+	}
+	return ""
+}
+
+func (x *HealthResponse) GetSpvTipAgeSecs() uint32 {
+	if x != nil {
+		return x.SpvTipAgeSecs
+	}
+	return 0
+}
+
+func (x *HealthResponse) GetSpvMaxTipAgeSecs() uint32 {
+	if x != nil {
+		return x.SpvMaxTipAgeSecs
+	}
+	return 0
+}
+
+func (x *HealthResponse) GetHeaderSync() string {
+	if x != nil {
+		return x.HeaderSync
+	}
+	return ""
+}
+
 var File_enclave_parent_proto protoreflect.FileDescriptor
 
 const file_enclave_parent_proto_rawDesc = "" +
@@ -1481,7 +1632,21 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"rgbAssetId\x12<\n" +
 	"\x1bevm_gas_tx_uncompressed_pub\x18\f \x01(\fR\x17evmGasTxUncompressedPub\x12+\n" +
 	"\x12evm_gas_tx_address\x18\r \x01(\fR\x0fevmGasTxAddress\x12'\n" +
-	"\x0fattested_policy\x18\x0f \x01(\fR\x0eattestedPolicyJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x0e\x10\x0fR\x12btc_compressed_pubR\bbtc_xpubR\x0fccd_ed25519_pub2\x86\x04\n" +
+	"\x0fattested_policy\x18\x0f \x01(\fR\x0eattestedPolicyJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x0e\x10\x0fR\x12btc_compressed_pubR\bbtc_xpubR\x0fccd_ed25519_pub\"\x0f\n" +
+	"\rHealthRequest\"\xb1\x02\n" +
+	"\x0eHealthResponse\x12\x14\n" +
+	"\x05ready\x18\x01 \x01(\bR\x05ready\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12#\n" +
+	"\rendpoints_set\x18\x03 \x01(\bR\fendpointsSet\x12\x1d\n" +
+	"\n" +
+	"key_loaded\x18\x04 \x01(\bR\tkeyLoaded\x12\x1d\n" +
+	"\n" +
+	"spv_synced\x18\x05 \x01(\bR\tspvSynced\x12\x14\n" +
+	"\x05phase\x18\x06 \x01(\tR\x05phase\x12'\n" +
+	"\x10spv_tip_age_secs\x18\a \x01(\rR\rspvTipAgeSecs\x12.\n" +
+	"\x14spv_max_tip_age_secs\x18\b \x01(\rR\x10spvMaxTipAgeSecs\x12\x1f\n" +
+	"\vheader_sync\x18\t \x01(\tR\n" +
+	"headerSync2\xbf\x04\n" +
 	"\rParentService\x126\n" +
 	"\x04Sign\x12\x13.parent.SignRequest\x1a\x19.signer.SignatureResponse\x12@\n" +
 	"\tPublicKey\x12\x18.signer.PublicKeyRequest\x1a\x19.signer.PublicKeyResponse\x12C\n" +
@@ -1490,7 +1655,8 @@ const file_enclave_parent_proto_rawDesc = "" +
 	"\x05Clone\x12\x14.parent.CloneRequest\x1a\x15.parent.CloneResponse\x12X\n" +
 	"\x11GetLastSavedBlock\x12 .parent.GetLastSavedBlockRequest\x1a!.parent.GetLastSavedBlockResponse\x12L\n" +
 	"\rSubmitHeaders\x12\x1c.parent.SubmitHeadersRequest\x1a\x1d.parent.SubmitHeadersResponse\x12X\n" +
-	"\x11AttestedPublicKey\x12 .parent.AttestedPublicKeyRequest\x1a!.parent.AttestedPublicKeyResponseBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/parent;parentpbb\x06proto3"
+	"\x11AttestedPublicKey\x12 .parent.AttestedPublicKeyRequest\x1a!.parent.AttestedPublicKeyResponse\x127\n" +
+	"\x06Health\x12\x15.parent.HealthRequest\x1a\x16.parent.HealthResponseBIZGgithub.com/UTEXO-Protocol/federated-signer-proto/go-gen/parent;parentpbb\x06proto3"
 
 var (
 	file_enclave_parent_proto_rawDescOnce sync.Once
@@ -1504,7 +1670,7 @@ func file_enclave_parent_proto_rawDescGZIP() []byte {
 	return file_enclave_parent_proto_rawDescData
 }
 
-var file_enclave_parent_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_enclave_parent_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_enclave_parent_proto_goTypes = []any{
 	(*SignRequest)(nil),               // 0: parent.SignRequest
 	(*SourceProof)(nil),               // 1: parent.SourceProof
@@ -1525,13 +1691,15 @@ var file_enclave_parent_proto_goTypes = []any{
 	(*SubmitHeadersResponse)(nil),     // 16: parent.SubmitHeadersResponse
 	(*AttestedPublicKeyRequest)(nil),  // 17: parent.AttestedPublicKeyRequest
 	(*AttestedPublicKeyResponse)(nil), // 18: parent.AttestedPublicKeyResponse
-	(*signer.SignRequest)(nil),        // 19: signer.SignRequest
-	(*signer.PublicKeyRequest)(nil),   // 20: signer.PublicKeyRequest
-	(*signer.SignatureResponse)(nil),  // 21: signer.SignatureResponse
-	(*signer.PublicKeyResponse)(nil),  // 22: signer.PublicKeyResponse
+	(*HealthRequest)(nil),             // 19: parent.HealthRequest
+	(*HealthResponse)(nil),            // 20: parent.HealthResponse
+	(*signer.SignRequest)(nil),        // 21: signer.SignRequest
+	(*signer.PublicKeyRequest)(nil),   // 22: signer.PublicKeyRequest
+	(*signer.SignatureResponse)(nil),  // 23: signer.SignatureResponse
+	(*signer.PublicKeyResponse)(nil),  // 24: signer.PublicKeyResponse
 }
 var file_enclave_parent_proto_depIdxs = []int32{
-	19, // 0: parent.SignRequest.common:type_name -> signer.SignRequest
+	21, // 0: parent.SignRequest.common:type_name -> signer.SignRequest
 	1,  // 1: parent.SignRequest.source:type_name -> parent.SourceProof
 	6,  // 2: parent.SignRequest.evm_data:type_name -> parent.EnrichedEvmPayload
 	4,  // 3: parent.SignRequest.rgb_data:type_name -> parent.EnrichedRgbPayload
@@ -1541,21 +1709,23 @@ var file_enclave_parent_proto_depIdxs = []int32{
 	8,  // 7: parent.EnrichedEvmPayload.lz_release:type_name -> parent.LzReleaseParams
 	7,  // 8: parent.EnrichedEvmPayload.burn_destination:type_name -> parent.BurnDestination
 	0,  // 9: parent.ParentService.Sign:input_type -> parent.SignRequest
-	20, // 10: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
+	22, // 10: parent.ParentService.PublicKey:input_type -> signer.PublicKeyRequest
 	9,  // 11: parent.ParentService.Initialize:input_type -> parent.InitializeRequest
 	11, // 12: parent.ParentService.Clone:input_type -> parent.CloneRequest
 	13, // 13: parent.ParentService.GetLastSavedBlock:input_type -> parent.GetLastSavedBlockRequest
 	15, // 14: parent.ParentService.SubmitHeaders:input_type -> parent.SubmitHeadersRequest
 	17, // 15: parent.ParentService.AttestedPublicKey:input_type -> parent.AttestedPublicKeyRequest
-	21, // 16: parent.ParentService.Sign:output_type -> signer.SignatureResponse
-	22, // 17: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
-	10, // 18: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
-	12, // 19: parent.ParentService.Clone:output_type -> parent.CloneResponse
-	14, // 20: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
-	16, // 21: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
-	18, // 22: parent.ParentService.AttestedPublicKey:output_type -> parent.AttestedPublicKeyResponse
-	16, // [16:23] is the sub-list for method output_type
-	9,  // [9:16] is the sub-list for method input_type
+	19, // 16: parent.ParentService.Health:input_type -> parent.HealthRequest
+	23, // 17: parent.ParentService.Sign:output_type -> signer.SignatureResponse
+	24, // 18: parent.ParentService.PublicKey:output_type -> signer.PublicKeyResponse
+	10, // 19: parent.ParentService.Initialize:output_type -> parent.InitializeResponse
+	12, // 20: parent.ParentService.Clone:output_type -> parent.CloneResponse
+	14, // 21: parent.ParentService.GetLastSavedBlock:output_type -> parent.GetLastSavedBlockResponse
+	16, // 22: parent.ParentService.SubmitHeaders:output_type -> parent.SubmitHeadersResponse
+	18, // 23: parent.ParentService.AttestedPublicKey:output_type -> parent.AttestedPublicKeyResponse
+	20, // 24: parent.ParentService.Health:output_type -> parent.HealthResponse
+	17, // [17:25] is the sub-list for method output_type
+	9,  // [9:17] is the sub-list for method input_type
 	9,  // [9:9] is the sub-list for extension type_name
 	9,  // [9:9] is the sub-list for extension extendee
 	0,  // [0:9] is the sub-list for field type_name
@@ -1582,7 +1752,7 @@ func file_enclave_parent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_enclave_parent_proto_rawDesc), len(file_enclave_parent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

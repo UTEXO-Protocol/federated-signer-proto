@@ -31,6 +31,7 @@ const (
 	ParentService_GetLastSavedBlock_FullMethodName = "/parent.ParentService/GetLastSavedBlock"
 	ParentService_SubmitHeaders_FullMethodName     = "/parent.ParentService/SubmitHeaders"
 	ParentService_AttestedPublicKey_FullMethodName = "/parent.ParentService/AttestedPublicKey"
+	ParentService_Health_FullMethodName            = "/parent.ParentService/Health"
 )
 
 // ParentServiceClient is the client API for ParentService service.
@@ -39,7 +40,7 @@ const (
 //
 // ParentService runs in the parent, on the host of the enclave. With mTLS, the
 // pin of the client certificate gives a role. Every role may call PublicKey,
-// AttestedPublicKey and GetLastSavedBlock; the listener may also call Sign, and
+// AttestedPublicKey, GetLastSavedBlock and Health; the listener may also call Sign, and
 // the clone operator Clone. No role may call Initialize or SubmitHeaders.
 type ParentServiceClient interface {
 	// Maps the request by common.data_type to one enclave request: TRANSACTION to
@@ -70,6 +71,11 @@ type ParentServiceClient interface {
 	// it with a trusted verifier, approved PCRs and the expected policy. Refused
 	// until the enclave has keys.
 	AttestedPublicKey(ctx context.Context, in *AttestedPublicKeyRequest, opts ...grpc.CallOption) (*AttestedPublicKeyResponse, error)
+	// Reports whether the parent and its enclave can sign now. It asks the enclave
+	// for its health and answers "not ready" with a reason when the enclave does
+	// not answer in time, refuses, or reports itself not ready. It returns no
+	// error status for "not ready".
+	Health(ctx context.Context, in *HealthRequest, opts ...grpc.CallOption) (*HealthResponse, error)
 }
 
 type parentServiceClient struct {
@@ -150,13 +156,23 @@ func (c *parentServiceClient) AttestedPublicKey(ctx context.Context, in *Atteste
 	return out, nil
 }
 
+func (c *parentServiceClient) Health(ctx context.Context, in *HealthRequest, opts ...grpc.CallOption) (*HealthResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HealthResponse)
+	err := c.cc.Invoke(ctx, ParentService_Health_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ParentServiceServer is the server API for ParentService service.
 // All implementations should embed UnimplementedParentServiceServer
 // for forward compatibility.
 //
 // ParentService runs in the parent, on the host of the enclave. With mTLS, the
 // pin of the client certificate gives a role. Every role may call PublicKey,
-// AttestedPublicKey and GetLastSavedBlock; the listener may also call Sign, and
+// AttestedPublicKey, GetLastSavedBlock and Health; the listener may also call Sign, and
 // the clone operator Clone. No role may call Initialize or SubmitHeaders.
 type ParentServiceServer interface {
 	// Maps the request by common.data_type to one enclave request: TRANSACTION to
@@ -187,6 +203,11 @@ type ParentServiceServer interface {
 	// it with a trusted verifier, approved PCRs and the expected policy. Refused
 	// until the enclave has keys.
 	AttestedPublicKey(context.Context, *AttestedPublicKeyRequest) (*AttestedPublicKeyResponse, error)
+	// Reports whether the parent and its enclave can sign now. It asks the enclave
+	// for its health and answers "not ready" with a reason when the enclave does
+	// not answer in time, refuses, or reports itself not ready. It returns no
+	// error status for "not ready".
+	Health(context.Context, *HealthRequest) (*HealthResponse, error)
 }
 
 // UnimplementedParentServiceServer should be embedded to have
@@ -216,6 +237,9 @@ func (UnimplementedParentServiceServer) SubmitHeaders(context.Context, *SubmitHe
 }
 func (UnimplementedParentServiceServer) AttestedPublicKey(context.Context, *AttestedPublicKeyRequest) (*AttestedPublicKeyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AttestedPublicKey not implemented")
+}
+func (UnimplementedParentServiceServer) Health(context.Context, *HealthRequest) (*HealthResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Health not implemented")
 }
 func (UnimplementedParentServiceServer) testEmbeddedByValue() {}
 
@@ -363,6 +387,24 @@ func _ParentService_AttestedPublicKey_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ParentService_Health_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HealthRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ParentServiceServer).Health(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ParentService_Health_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ParentServiceServer).Health(ctx, req.(*HealthRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ParentService_ServiceDesc is the grpc.ServiceDesc for ParentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -397,6 +439,10 @@ var ParentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AttestedPublicKey",
 			Handler:    _ParentService_AttestedPublicKey_Handler,
+		},
+		{
+			MethodName: "Health",
+			Handler:    _ParentService_Health_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

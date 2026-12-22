@@ -32,6 +32,7 @@ Enclave (AWS Nitro TEE, vsock:5000)
 | `listener/listener.proto` | `listener` | `FederatedSignerNode` | Orchestrator → Listener |
 | `listener/health.proto` | `listener` | `ListenerHealth` | Orchestrator → Listener (health) |
 | `enclave/enclave.proto` | `enclave` | `EnclaveService` | Listener → Enclave (via Parent Adapter) |
+| `enclave/parent.proto` | `parent` | `ParentService` | Listener → Parent Adapter (sign, keys, health) |
 | `enriched/payload.proto` | `enriched` | — (messages only) | packed into `SignRequest.data` |
 
 ### Shared types (`signer/signer.proto`)
